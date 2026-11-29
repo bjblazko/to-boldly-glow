@@ -14,18 +14,14 @@ export function craftTurns(scene: Apollo11Scene, cast: CraftCast): { columbia: m
   const motionAt = (get: number) => scene.motionAt('columbia', get)
   const columbia = motion ? columbiaAttitude({ get: scene.get, ...motion, toOther: toward(columbiaKm, eagleKm), motionAt }) : null
   if (!cast.eagle || !eagleMotion) return { columbia, eagle: null }
-  // On the ground it stands as it landed, its ladder to the west (not along its way round the Sun).
-  const west = onTheGround(scene.get) ? siteWest(scene) : null
-  const motionNow = west ? { ...eagleMotion, velocity: west } : eagleMotion
-  const eagle = cast.eagle.frame === 'columbia' ? columbia : eagleAttitude({ get: scene.get, ...motionNow, toOther: toward(eagleKm, columbiaKm) })
+  // Coming down and on the ground its front faces west, as it landed (not along its way).
+  const heading = scene.get < T(124, 22, 0.79) ? (siteWest(scene) ?? undefined) : undefined
+  const eagle = cast.eagle.frame === 'columbia' ? columbia : eagleAttitude({ get: scene.get, ...eagleMotion, toOther: toward(eagleKm, columbiaKm), heading })
   return { columbia, eagle }
 }
 
 const T = (hours: number, minutes: number, seconds = 0) => hours * 3600 + minutes * 60 + seconds
-// From the landing (craftAttitude.ts's upright Eagle) to the liftoff.
-function onTheGround(get: number): boolean {
-  return get >= T(102, 45, 40) && get < T(124, 22, 0.79)
-}
+
 
 function toward(from: Vec3 | null, to: Vec3 | null): Vec3 | null {
   if (!from || !to) return null

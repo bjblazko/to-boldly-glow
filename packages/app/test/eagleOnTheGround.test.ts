@@ -19,4 +19,18 @@ describe('Eagle on the Moon', () => {
       expect(vec3.dot(vec3.normalize(ladder, ladder), west as vec3), `at ${get}`).toBeGreaterThan(0.99)
     }
   })
+
+  it('comes down without spinning: its front turns no more than a few degrees a second in the last minutes', () => {
+    const scene = new Apollo11Scene(realApollo11Trajectory())
+    let last: vec3 | null = null
+    let worst = 0
+    for (let get = T(102, 40); get < T(102, 46, 30); get += 0.5) {
+      scene.setMoment(get, 'eagle')
+      const front = vec3.transformMat4(vec3.create(), [0, 0, 1], craftTurns(scene, craftAt(get)).eagle!)
+      expect([...front].every(Number.isFinite), `at ${get}`).toBe(true)
+      if (last) worst = Math.max(worst, (Math.acos(Math.max(-1, Math.min(1, vec3.dot(front, last)))) * 180) / Math.PI / 0.5)
+      last = front
+    }
+    expect(worst).toBeLessThan(6)
+  })
 })

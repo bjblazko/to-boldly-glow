@@ -238,9 +238,10 @@ fn lampLight(worldPosition: vec3f, normal: vec3f, toCamera: vec3f, material: vec
     let direction = toLamp / max(distance, 1e-4);
     let falloff = 1.0 / (1.0 + 4.0 * distance * distance) * (1.0 - smoothstep(0.6 * place.w, place.w, distance));
     // Half Lambert: the light wraps softly round to the far side instead of stopping at a hard edge,
-    // so it models a scanned surface without tracing every triangle of it.
+    // so it models a scanned surface without tracing every triangle of it. In space (the tour) a lamp
+    // lights only what faces it: a cabin's floodlight, an engine's glare on its craft.
     let facing = dot(normal, direction);
-    let diffuse = (facing * 0.5 + 0.5) * (facing * 0.5 + 0.5);
+    let diffuse = select((facing * 0.5 + 0.5) * (facing * 0.5 + 0.5), max(facing, 0.0), uni.space.x > 0.5);
     let shine = pow(max(dot(normal, normalize(direction + toCamera)), 0.0), material.x) * material.y * step(0.0, facing);
     let shadowed = select(1.0, lampShadow(worldPosition), i == 0u && uni.space.z < 0.5);
     light += uni.lampColors[i].rgb * falloff * (diffuse + shine) * shadowed;

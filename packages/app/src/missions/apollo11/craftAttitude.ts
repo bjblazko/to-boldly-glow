@@ -23,6 +23,8 @@ export interface Kinematics {
   altitudeKm?: number
   // The craft's velocity and up at another mission time (to hold a burn's attitude after it).
   motionAt?: (get: number) => { velocity: Vec3; up: Vec3 } | null
+  // Where Eagle's front (its window, its ladder) faced as it came down and stood: west.
+  heading?: Vec3
 }
 
 type Rule = (k: Kinematics) => quat
@@ -81,12 +83,16 @@ export function columbiaAttitude(k: Kinematics): mat4 {
 
 // Eagle: engine-first while braking high up, rising to upright below about 2.5 km; upright on the
 // ground; climbing, tipping toward its way along; then its roof to Columbia.
+// Rising to upright, its front turns from along its way to the heading it lands on: low down,
+// where it hovers and drifts, no longer after its way (which swings round as it slows to nothing:
+// Armstrong moved Eagle sideways, without turning it).
 const descending: Rule = (k) => {
   const w = blend(Math.min(1, Math.max(0, (2.5 - (k.altitudeKm ?? 100)) / 2.4)))
   const braking = vec3.negate(vec3.create(), unit(k.velocity))
-  return pointing(vec3.lerp(vec3.create(), braking, k.up, w), k.velocity)
+  const front = k.heading ? vec3.lerp(vec3.create(), unit(k.velocity), k.heading, w) : k.velocity
+  return pointing(vec3.lerp(vec3.create(), braking, k.up, w), front)
 }
-const upright: Rule = (k) => pointing(k.up, k.velocity)
+const upright: Rule = (k) => pointing(k.up, k.heading ?? k.velocity)
 const climbing: Rule = (k) => {
   const w = 0.85 * blend(Math.min(1, Math.max(0, (k.get - T(124, 22, 10)) / 60)))
   return pointing(vec3.lerp(vec3.create(), k.up, unit(k.velocity), w), k.velocity)

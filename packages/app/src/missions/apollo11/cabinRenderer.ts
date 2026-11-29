@@ -17,8 +17,18 @@ import type { Craft } from './apollo11Scene'
 const COCKPITS: Record<Craft, VehicleModel> = { columbia: COLUMBIA.models[2], eagle: EAGLE.models[1] }
 // The panes (Eagle's own assembly; Columbia's cockpit has open windows).
 const GLASS = new Set(['windows'])
-// The Sun through a window: brighter than in the lessons' room, where it stands for daylight.
-const SUN_IN = 0.9
+// Lit as in flight, not as the lessons' film set: the Sun through the windows the main light (the
+// cockpit casting its own shadows), one floodlight left on and dimmed, next to no light from all
+// round - only what the sunlit panels throw back about the cabin, from the Sun's side.
+const SUN_IN = 1.5
+const FLOOD = 0.1
+const FILL = 0.012
+const SCATTER = { strength: 0.07, color: [1.0, 0.96, 0.9] as Vec3, cosRadius: 0 }
+// Eagle's cabin over the Moon: the sunlit ground below it the brightest thing in sight, its light
+// coming in through the two windows (forward and down) - the panels beside them seen against it.
+// Lamps just outside the panes (their middles at x +-0.6, 5.2 m up, z 1.6), in the ground's grey.
+const WINDOW_GLOW: Record<Craft, Vec3[]> = { eagle: [[0.65, 5.0, 2.15], [-0.65, 5.0, 2.15]], columbia: [] }
+const GROUND_LIGHT = { color: [0.62, 0.6, 0.57] as Vec3, strength: 4.5, reach: 3.2 }
 const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 
 interface Cockpit {
@@ -48,7 +58,6 @@ export class CabinRenderer {
     if (!this.shown) return
     const { config, data, renderer } = this.shown
     const assemblies = data.description.assemblies
-    const light = config.light ?? { sun: 0, fill: 0.1 }
     renderer.update(
       viewpoint,
       {
@@ -59,10 +68,10 @@ export class CabinRenderer {
         // Its parts are the inside kind, shown while a model is open (modelFile.ts): open all the way.
         cut: 1,
         visibility: assemblies.map(({ id }) => (GLASS.has(id) ? 0 : 1)),
-        light: { sun: SUN_IN * frame.sunlit, fill: light.fill },
+        light: { sun: SUN_IN * frame.sunlit, fill: FILL },
         materials: assemblies.map(({ id }) => config.materials?.[id]),
-        lamps: (config.lamps ?? []).map((lamp) => placedLamp(lamp, frame.world)),
-        space: { bounce: null },
+        lamps: [...(config.lamps ?? []).slice(0, 1).map((lamp) => placedLamp(lamp, frame.world)), ...windowGlow(frame.craft!, frame.world, frame.sunlit)],
+        space: { bounce: { ...SCATTER, strength: SCATTER.strength * frame.sunlit, direction: frame.toSun } },
       },
       assemblies.map((assembly) => assembly.explode),
     )
@@ -77,8 +86,18 @@ export class CabinRenderer {
   }
 }
 
-// A floodlight at its place in the cabin (fixed to the cockpit, which does not come apart here).
+// The light of the sunlit ground through a cabin's windows (its strength with the Sun's on it).
+function windowGlow(craft: Craft, world: mat4, sunlit: number): Lamp[] {
+  return WINDOW_GLOW[craft].map((place) => {
+    const at = vec3.transformMat4(vec3.create(), place, world)
+    return { place: [at[0], at[1], at[2]], reach: GROUND_LIGHT.reach, color: GROUND_LIGHT.color.map((c) => c * GROUND_LIGHT.strength * sunlit) as Vec3 }
+  })
+}
+
+// A floodlight at its place in the cabin (fixed to the cockpit, which does not come apart here),
+// dimmed.
 function placedLamp({ place, reach, color }: Lamp, world: mat4): Lamp {
   const at = vec3.transformMat4(vec3.create(), place, world)
-  return { place: [at[0], at[1], at[2]], reach, color }
+  return { place: [at[0], at[1], at[2]], reach, color: color.map((c) => c * FLOOD) as Vec3 }
 }
+
