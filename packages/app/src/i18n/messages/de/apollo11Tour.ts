@@ -81,7 +81,7 @@ export const apollo11Tour: typeof English = {
       text:
         'Eagle holt Columbia mit vier vorsichtigen Manövern ein, von unten und hinten kommend. Dreieinhalb ' +
         'Stunden nach dem Start docken die beiden wieder; Armstrong und Aldrin schweben mit den Proben zurück in ' +
-        'Columbia.',
+        'Columbia. Zwei Stunden später wird Eagle abgeworfen und treibt davon - es bleibt in der Mondumlaufbahn.',
     },
     tei: {
       title: 'Der Heimweg',

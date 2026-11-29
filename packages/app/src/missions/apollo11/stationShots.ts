@@ -154,6 +154,9 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // Eagle coming in, out of Columbia's window; then the docking from beside.
       { from: T(128, 2, 30), to: T(128, 2, 55), spec: inColumbia('ultraWide', COLUMBIA_WINDOW_EYE, COLUMBIA_AHEAD), seconds: 25, subject: 'columbia' },
       { from: T(128, 2, 55), to: T(128, 3, 20), spec: orbit('normal', [45, 90, 12]), seconds: 25, subject: 'columbia' },
+      // Docked (Eagle no craft of its own), on to the casting off; then Eagle drifting away.
+      { from: T(128, 3, 20), to: T(130, 9, 27), spec: orbit('tele', [300, 60, 8]), seconds: 30, subject: 'columbia' },
+      { from: T(130, 9, 27), to: T(130, 10, 30), spec: orbit('normal', [70, 130, 15]), seconds: 30, subject: 'columbia' },
     ],
   },
   tei: {

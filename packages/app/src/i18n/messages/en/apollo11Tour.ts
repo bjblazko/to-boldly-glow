@@ -80,7 +80,8 @@ export const apollo11Tour = {
       title: 'Rendezvous',
       text:
         'Eagle catches up with Columbia in four careful burns, rising from below and behind. Three and a half hours ' +
-        'after liftoff the two dock again; Armstrong and Aldrin float back into Columbia with the samples.',
+        'after liftoff the two dock again; Armstrong and Aldrin float back into Columbia with the samples. Two ' +
+        'hours later Eagle is cast off and drifts away - it stays behind in lunar orbit.',
     },
     tei: {
       title: 'The way home',

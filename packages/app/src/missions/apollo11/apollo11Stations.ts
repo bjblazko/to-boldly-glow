@@ -38,7 +38,8 @@ export const APOLLO11_STATIONS: TourStation[] = [
   },
   { id: 'columbiaAlone', from: T(111, 40), to: T(124, 10), seconds: 35, maxRate: 90 },
   { id: 'liftoff', from: T(124, 20), to: T(124, 40), seconds: 120, maxRate: 90, realTime: [around(T(124, 22, 0.79), 10, 50)] },
-  { id: 'rendezvous', from: T(125, 15), to: T(128, 4), seconds: 120, maxRate: 90, realTime: [around(T(128, 3), 30, 20)] },
+  // On to the ascent stage cast off: Eagle drifting away (130:09:31.2).
+  { id: 'rendezvous', from: T(125, 15), to: T(130, 10, 30), seconds: 150, maxRate: 90, realTime: [around(T(128, 3), 30, 20), around(T(130, 9, 31.2), 4, 26)] },
   { id: 'tei', from: T(135, 20), to: T(194, 40), seconds: 70, realTime: [around(T(135, 23, 42.28), 10, 20)] },
   { id: 'entry', from: T(194, 45), to: T(195, 3, 5.7), seconds: 120, realTime: [around(T(194, 49, 12.7), 10, 15), around(T(195, 3, 5.7), 15, 0)] },
 ]

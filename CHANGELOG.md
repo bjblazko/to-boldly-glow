@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - From inside the cabins: through Armstrong's window as he looks for a place to land, past
     the boulders, and as the ground falls away at liftoff; at Eagle's displays and keyboard; from
     Columbia's couch at its console and out of its window as it docks.
+  - Eagle closes in on Columbia along the docking axis, and after the docking it is cast off and
+    drifts away before the way home.
 - Apollo, the lesson "The Launch Tower and the Crawler": the Saturn V on its mobile launcher beside
   the 121 m umbilical tower, its nine service arms and the crew access arm, the hold-down arms that
   held it 8.9 s after ignition, the crawler-transporter that carried it all to the pad - and at

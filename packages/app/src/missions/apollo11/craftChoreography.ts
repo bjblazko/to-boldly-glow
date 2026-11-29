@@ -24,6 +24,13 @@ const LIFTOFF = T(124, 22, 0.79)
 const STATIONKEEPING = T(127, 52, 5.3)
 const DOCKED = T(128, 3)
 const JETTISON = T(130, 9, 31.2)
+const DRIFT_SECONDS = 300
+function drifting(seconds: number): ActorPose {
+  const away = 0.3 * seconds + 0.004 * seconds * seconds
+  return { ...DOCKED_LM, translation: [0, DOCKED_LM_Y + away, 0], rotation: { x: Math.PI + 0.004 * seconds, y: 0.01 * seconds } }
+}
+// How far off Eagle kept station before the docking (m): the reconstructed paths' distance then.
+const APPROACH_GAP = 30
 const CM_SM_SEPARATION = T(194, 49, 12.7)
 
 export interface EagleCast {
@@ -31,6 +38,10 @@ export interface EagleCast {
   // 'columbia': posed in Columbia's frame (close by it: undocking, the last approach) at Eagle's
   // own place; 'own': in its own attitude.
   frame: 'columbia' | 'own'
+  // In the last approach: drawn on Columbia's docking axis, `gap` metres short of docked, `onAxis`
+  // of the way there from its own path (0: on its path, 1: on the axis). craftTurns.ts's
+  // eaglePlaceKm places it.
+  approach?: { gap: number; onAxis: number }
 }
 
 export interface CraftCast {
@@ -98,14 +109,20 @@ function onItsOwn(get: number): CraftCast {
   const lifted = get >= LIFTOFF
   const site = lifted ? pose('lm', { visibility: { person: 0, ascent: 0, ascentInside: 0 } }) : null
   if (get < STATIONKEEPING) return { columbia: [pose('csm', {})], eagle: { pose: pose('lm', { visibility: lifted ? ASCENT_ONLY : { person: 0 } }), frame: 'own' }, site }
-  // The last approach: Eagle's place comes onto Columbia's nose as the two paths meet.
-  const closing = { ...DOCKED_LM, translation: [0, DOCKED_LM_Y * smooth(get, STATIONKEEPING, DOCKED), 0] as Vec3 }
-  return { columbia: [pose('csm', {})], eagle: { pose: closing, frame: 'columbia' }, site }
+  // The last approach: Eagle moves over onto Columbia's docking axis in the first minutes of the
+  // stationkeeping (slowly: the tour runs this stretch at 90 times real time) (the reconstructed paths have it some 30 m off to the side and behind), and
+  // closes along it - from about the paths' distance then - until it docks.
+  const closing = { ...DOCKED_LM, translation: [0, 0, 0] as Vec3 }
+  const approach = { gap: APPROACH_GAP * (1 - smooth(get, STATIONKEEPING, DOCKED)), onAxis: smooth(get, STATIONKEEPING, STATIONKEEPING + 400) }
+  return { columbia: [pose('csm', {})], eagle: { pose: closing, frame: 'columbia', approach }, site }
 }
 
 function home(get: number): CraftCast {
   const site = pose('lm', { visibility: { person: 0, ascent: 0, ascentInside: 0 } })
   if (get < JETTISON) return { columbia: [pose('csm', {}), DOCKED_LM], eagle: null, site }
+  // Cast off, the ascent stage drifts away ahead along the docking axis, turning slowly (APPROX:
+  // some 0.3 m/s, then Columbia's small separation burn opens the gap faster).
+  if (get < JETTISON + DRIFT_SECONDS) return { columbia: [pose('csm', {}), drifting(get - JETTISON)], eagle: null, site }
   if (get < CM_SM_SEPARATION) return { columbia: [pose('csm', {})], eagle: null, site }
   return { columbia: posesAt('entry', along(ENTRY, get)), eagle: null, site }
 }

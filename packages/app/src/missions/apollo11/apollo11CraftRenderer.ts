@@ -10,7 +10,7 @@ import type { Vec3 } from '../../math/tuples'
 import { hingeMatrix } from '../../spacecraft/modelHinge'
 import { ModelRenderer, type Lamp, type ModelContext } from '../../spacecraft/modelRenderer'
 import type { Apollo11Scene } from './apollo11Scene'
-import { craftViewpoint, squeezedProjection, sunlit } from './craftPass'
+import { CRAFT_DEPTH, craftViewpoint, squeezedProjection, sunlit } from './craftPass'
 import { lunarGround, type Site } from './lunarGround'
 import { withBoulders } from './boulders'
 import { boulderField, craterField } from './craterField'
@@ -35,7 +35,8 @@ const SHADOW_FILL = 0.22
 const GROUND_MATERIAL = { shininess: 4, shine: 0.02 }
 // The terrain's shadow map covers this much round the site (m): some 30 cm a texel.
 const SHADOW_FOCUS_M = 350
-const CABIN_NEAR = 0.03
+const CABIN_PLANES = { near: 0.03, far: 6 }
+const CABIN_DEPTH = 0.0005
 
 interface SceneLight {
   toSun: Vec3
@@ -127,12 +128,10 @@ export class Apollo11CraftRenderer {
     const ground = groundAt(scene, camera.km)
     const outside = items.filter((item) => !isCabinOf(item, camera.inside))
     const planes = metrePlanes(outside.map((item) => this.sphereOf(item)), ground ? heightOver(ground) : null)
-    // In a cabin, its walls a hand's breadth away.
-    if (camera.inside) planes.near = CABIN_NEAR
-    const viewpoint = craftViewpoint(world, squeezedProjection({ fov: camera.fov, aspect: world.pixels.width / Math.max(1, world.pixels.height), ...planes, lensShift: camera.lensShift }))
+    const [viewpoint, cabinView] = views(world, camera, planes)
     const light = this.preparePlumes(viewpoint, scene, camera.km)
     for (const item of outside) this.prepareOne(viewpoint, item, light, camera.km)
-    this.prepareCabin(viewpoint, items.find((item) => isCabinOf(item, camera.inside)), light, camera)
+    this.prepareCabin(cabinView, items.find((item) => isCabinOf(item, camera.inside)), light, camera)
     if (ground) this.prepareGround(viewpoint, ground.world, scene.toSun)
     this.prepareShadows(viewpoint, items, ground, scene.toSun)
     this.prepareEva(viewpoint, items, ground, scene)
@@ -247,4 +246,14 @@ export class Apollo11CraftRenderer {
 // its own.
 function isCabinOf(item: Placed, inside: Craft | null | undefined): boolean {
   return (inside === 'columbia' && item.slot === 'csm') || (inside === 'eagle' && item.slot === 'eagle')
+}
+
+// The metre pass's views: of what is outside, and of the cabin the camera may be in. A cabin's walls,
+// a hand's breadth away, get the front of the depth buffer's sliver to themselves; what is outside
+// its windows keeps its own planes behind them (one range from centimetres to the horizon would
+// leave the far ground no depth to tell its parts apart).
+function views(world: Viewpoint, camera: { fov: number; lensShift: { x: number; y: number }; inside?: Craft | null }, planes: { near: number; far: number }): [Viewpoint, Viewpoint] {
+  const lens = { fov: camera.fov, aspect: world.pixels.width / Math.max(1, world.pixels.height), lensShift: camera.lensShift }
+  const outside = squeezedProjection({ ...lens, ...planes, depth: camera.inside ? [CABIN_DEPTH, CRAFT_DEPTH] : undefined })
+  return [craftViewpoint(world, outside), craftViewpoint(world, squeezedProjection({ ...lens, ...CABIN_PLANES, depth: [0, CABIN_DEPTH] }))]
 }

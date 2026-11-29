@@ -20,11 +20,14 @@ describe('Eagle on the Moon', () => {
     }
   })
 
-  it('comes down without spinning: its front turns no more than a few degrees a second in the last minutes', () => {
+  it.each([
+    ['comes down', T(102, 40), T(102, 46, 30)],
+    ['lifts off and turns toward Columbia', T(124, 21, 50), T(124, 46)],
+  ])('%s without spinning: its front turns no more than a few degrees a second', (_, from, to) => {
     const scene = new Apollo11Scene(realApollo11Trajectory())
     let last: vec3 | null = null
     let worst = 0
-    for (let get = T(102, 40); get < T(102, 46, 30); get += 0.5) {
+    for (let get = from; get < to; get += 0.5) {
       scene.setMoment(get, 'eagle')
       const front = vec3.transformMat4(vec3.create(), [0, 0, 1], craftTurns(scene, craftAt(get)).eagle!)
       expect([...front].every(Number.isFinite), `at ${get}`).toBe(true)

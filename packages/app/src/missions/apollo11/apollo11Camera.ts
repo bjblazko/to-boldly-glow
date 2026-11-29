@@ -4,7 +4,7 @@ import type { Framing } from './chaseShot'
 import { craftAt, type CraftCast } from './craftChoreography'
 import { actorMatrix } from '../../learn/apolloRoute/closeupChoreography'
 import type { mat4 } from 'gl-matrix'
-import { craftTurns } from './craftTurns'
+import { craftPlaceKm, craftTurns } from './craftTurns'
 import { shotAt } from './director'
 import { flipShot, frame, type ShotContext, type ShotSpec } from './shots'
 import { sunlit } from './craftPass'
@@ -137,11 +137,11 @@ function inOrbitAt(context: ShotContext): boolean {
 }
 
 function shotContext(scene: Apollo11Scene, subject: Craft, seconds: number): ShotContext | null {
-  const [subjectKm, motion] = [scene.craftKm(subject), scene.motion(subject)]
-  if (!subjectKm || !motion) return null
-  const other: Craft = subject === 'eagle' ? 'columbia' : 'eagle'
   const cast = craftAt(scene.get)
   const turns = craftTurns(scene, cast)
+  const [subjectKm, motion] = [craftPlaceKm(scene, cast, turns, subject), scene.motion(subject)]
+  if (!subjectKm || !motion) return null
+  const other: Craft = subject === 'eagle' ? 'columbia' : 'eagle'
   const siteKm = scene.siteKm()
   return {
     seconds,
@@ -154,7 +154,7 @@ function shotContext(scene: Apollo11Scene, subject: Craft, seconds: number): Sho
     earthKm: scene.earthKm(),
     moonKm: scene.moonKm(),
     toSun: scene.toSun,
-    otherKm: scene.craftKm(other),
+    otherKm: craftPlaceKm(scene, cast, turns, other),
     otherTurn: turns[other],
     // Before the landing the ground camera stands at the site itself (where Eagle will land).
     siteKm: siteKm ?? scene.siteNowKm(),

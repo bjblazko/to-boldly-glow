@@ -41,6 +41,9 @@ describe("the craft along Apollo 11's mission", () => {
   it("puts Eagle's drawn place onto Columbia's nose while docked to it", () => {
     const eagle = at('128:02:59.9').eagle!
     expect(eagle.frame).toBe('columbia')
-    expect(eagle.pose.translation[1]).toBeGreaterThan(17)
+    // On the docking axis (craftTurns.ts's eaglePlaceKm puts it out along Columbia's nose), all but
+    // there.
+    expect(eagle.approach!.onAxis).toBeCloseTo(1, 6)
+    expect(eagle.approach!.gap).toBeLessThan(0.01)
   })
 })

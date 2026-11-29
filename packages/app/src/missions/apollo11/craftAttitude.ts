@@ -93,9 +93,13 @@ const descending: Rule = (k) => {
   return pointing(vec3.lerp(vec3.create(), braking, k.up, w), front)
 }
 const upright: Rule = (k) => pointing(k.up, k.heading ?? k.velocity)
+// Its front kept to the heading it stood on while it rises straight up (its way then points up, and
+// swings round as it gathers speed), turning to its way as it tips over to fly along it - west, as
+// it had come down.
 const climbing: Rule = (k) => {
   const w = 0.85 * blend(Math.min(1, Math.max(0, (k.get - T(124, 22, 10)) / 60)))
-  return pointing(vec3.lerp(vec3.create(), k.up, unit(k.velocity), w), k.velocity)
+  const front = k.heading ? vec3.lerp(vec3.create(), k.heading, unit(k.velocity), w) : k.velocity
+  return pointing(vec3.lerp(vec3.create(), k.up, unit(k.velocity), w), front)
 }
 const toColumbia: Rule = (k) => pointing(k.toOther ?? k.up, k.up)
 

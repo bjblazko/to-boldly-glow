@@ -12,9 +12,12 @@ import type { Vec3 } from '../../math/tuples'
 
 export const CRAFT_DEPTH = 0.01
 
-export function squeezedProjection({ fov, aspect, near, far, lensShift }: { fov: number; aspect: number; near: number; far: number; lensShift?: LensShift }): mat4 {
+// `depth`: the slice of the depth buffer its near and far planes go to (all of the craft's sliver
+// where not given; a cabin takes the front of it, what is outside its windows the rest).
+export function squeezedProjection({ fov, aspect, near, far, lensShift, depth = [0, CRAFT_DEPTH] }: { fov: number; aspect: number; near: number; far: number; lensShift?: LensShift; depth?: [number, number] }): mat4 {
   const m = mat4.perspectiveZO(mat4.create(), fov, aspect, near, far)
-  for (const i of [2, 6, 10, 14]) m[i] *= CRAFT_DEPTH
+  // Depth row times the slice's width, plus its start times w (the row below it).
+  for (const i of [2, 6, 10, 14]) m[i] = m[i] * (depth[1] - depth[0]) + depth[0] * m[i + 1]
   m[8] = -(lensShift?.x ?? 0)
   m[9] = -(lensShift?.y ?? 0)
   return m

@@ -5,7 +5,7 @@ import type { Vec3 } from '../../math/tuples'
 import type { Apollo11Scene, Craft } from './apollo11Scene'
 import { craftAt, type CraftCast } from './craftChoreography'
 import { eagleAttitude } from './craftAttitude'
-import { craftTurns } from './craftTurns'
+import { craftPlaceKm, craftTurns } from './craftTurns'
 import { burnsAt, NOZZLES } from './engineBurns'
 import type { Plume } from './enginePlume'
 import { siteWest } from './siteGround'
@@ -25,8 +25,7 @@ export interface Placed {
 const ON_THE_GROUND = 110 * 3600
 
 // Each craft's frame: at its place (camera-relative, metres) turned by its attitude.
-export function frameAt(scene: Apollo11Scene, craft: Craft, cameraKm: Vec3, turn: mat4): mat4 | null {
-  const km = scene.craftKm(craft)
+export function frameAt(km: Vec3 | null, cameraKm: Vec3, turn: mat4): mat4 | null {
   if (!km) return null
   const m = mat4.fromTranslation(mat4.create(), [(km[0] - cameraKm[0]) * 1000, (km[1] - cameraKm[1]) * 1000, (km[2] - cameraKm[2]) * 1000])
   return mat4.multiply(m, m, turn)
@@ -35,9 +34,10 @@ export function frameAt(scene: Apollo11Scene, craft: Craft, cameraKm: Vec3, turn
 export function placed(scene: Apollo11Scene, cast: CraftCast, cameraKm: Vec3): Placed[] {
   const turns = craftTurns(scene, cast)
   const out: Placed[] = []
-  const columbia = turns.columbia ? frameAt(scene, 'columbia', cameraKm, turns.columbia) : null
+  const placeOf = (craft: Craft) => craftPlaceKm(scene, cast, turns, craft)
+  const columbia = turns.columbia ? frameAt(placeOf('columbia'), cameraKm, turns.columbia) : null
   if (columbia) for (const actor of cast.columbia) out.push({ slot: actor.model, actor, world: columbia })
-  const eagle = cast.eagle && turns.eagle ? frameAt(scene, 'eagle', cameraKm, turns.eagle) : null
+  const eagle = cast.eagle && turns.eagle ? frameAt(placeOf('eagle'), cameraKm, turns.eagle) : null
   if (cast.eagle && eagle) out.push({ slot: 'eagle', actor: cast.eagle.pose, world: eagle })
   return out.concat(siteStage(scene, cast, cameraKm))
 }
@@ -51,7 +51,7 @@ export function plumesAt(scene: Apollo11Scene, cameraKm: Vec3): Plume[] {
     const nozzle = NOZZLES[engine]
     const turn = turns[nozzle.craft]
     if (!turn || (engine === 'j2' && !cast.columbia.some((actor) => actor.model === 'saturnV'))) return []
-    const frame = frameAt(scene, nozzle.craft, cameraKm, turn)
+    const frame = frameAt(craftPlaceKm(scene, cast, turns, nozzle.craft), cameraKm, turn)
     if (!frame) return []
     const exit = vec3.transformMat4(vec3.create(), nozzle.exit, frame)
     const way = vec3.normalize(vec3.create(), vec3.transformMat4(vec3.create(), [0, -1, 0], turn))
