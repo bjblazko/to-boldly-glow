@@ -67,7 +67,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   },
   docking: {
     focus: 'columbia',
-    shots: [shot(orbit('normal', [60, 70, 15]), 7), shot(detail('tele', CM_NOSE, [60, 80, 5]), 6), shot(orbit('tele', [250, 200, 15]), 7), shot(orbit('wide', [30, 100, -20]), 6), shot(body('tele', 'earth', 0.06, 0.6), 6)],
+    shots: [shot(orbit('normal', [60, 70, 15]), 7), shot(detail('tele', CM_NOSE, [60, 80, 5]), 6), shot(orbit('tele', [250, 200, 15]), 7), shot(orbit('wide', [30, 100, -20]), 6), shot(body('ultraWide', 'earth', 0.03, 0.6), 6)],
   },
   coast: {
     focus: 'columbia',
@@ -104,7 +104,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   },
   rendezvous: {
     focus: 'eagle',
-    shots: [shot(orbit('tele', [300, 40, 10]), 7), shot({ kind: 'watch', lens: 'normal', from: COLUMBIA_WINDOW }, 7), shot(orbit('wide', [40, 200, 20]), 7), shot(orbit('longTele', [1800, 120, -3]), 7), shot(orbit('normal', [70, 30, 15]), 6)],
+    shots: [shot(orbit('tele', [300, 40, 10]), 7), shot({ kind: 'watch', lens: 'normal', from: COLUMBIA_WINDOW }, 7), shot(orbit('wide', [40, 200, 20]), 7), shot(orbit('tele', [1000, 120, 5]), 7), shot(orbit('normal', [70, 30, 15]), 6)],
     pinned: [{ from: T(128, 2, 30), to: T(128, 3, 20), spec: orbit('normal', [45, 90, 12]), seconds: 50, subject: 'columbia' }],
   },
   tei: {

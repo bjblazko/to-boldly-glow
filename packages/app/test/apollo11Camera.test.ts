@@ -28,6 +28,10 @@ describe("the tour's camera over the whole tour", () => {
         if (step > 0.05 * distance + 1) problems.push(`a ${step.toFixed(0)} m jump at ${t.toFixed(1)} s (${camera.shotKey})`)
       }
       last = { key: camera.shotKey, eye: [...eyeKm] }
+      // Never under the Moon's ground (the landing site's level, the ground there is near it).
+      const moon = scene.moonKm()
+      const height = (Math.hypot(...eyeKm.map((v, k) => v - moon[k])) - Math.hypot(...scene.siteNowKm()!.map((v, k) => v - moon[k]))) * 1000
+      if (height < 1) problems.push(`${height.toFixed(0)} m under the ground at ${t.toFixed(1)} s (${camera.shotKey})`)
     }
     expect(problems.slice(0, 10)).toEqual([])
   }, 300_000)

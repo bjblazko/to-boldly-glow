@@ -30,7 +30,7 @@ import { bounceFrom, EARTH_LIGHT, MOON_LIGHT, SPACE_FILL, type BodyLight } from 
 const MODELS: Record<ActorModel, VehicleModel> = { saturnV: SATURN_V.models[0], csm: COLUMBIA.models[0], lm: EAGLE.models[0] }
 const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 const SUN_STRENGTH = 1.15
-const SHADOW_FILL = 0.12
+const SHADOW_FILL = 0.22
 const GROUND_MATERIAL = { shininess: 4, shine: 0.02 }
 // The terrain's shadow map covers this much round the site (m): some 30 cm a texel.
 const SHADOW_FOCUS_M = 350

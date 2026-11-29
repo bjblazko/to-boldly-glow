@@ -87,10 +87,28 @@ const aim = (c: ShotContext): Vec3 => modelPoint(c, c.centre)
 // degrees off it. Decided once when the shot starts (flipShot), kept while it runs: decided every
 // frame it would jump from side to side where the two are about as good.
 export function flipShot(spec: ShotSpec, c: ShotContext): boolean {
+  if (spec.kind === 'ground') return groundFlip(spec, c)
   if (spec.kind !== 'orbit' && spec.kind !== 'detail') return false
   const [a, b] = [orbitDirection(c, spec.azimuth, spec.elevation), orbitDirection(c, spec.azimuth + 180, spec.elevation)]
   const off = (d: Vec3) => Math.abs(d[0] * c.toSun[0] + d[1] * c.toSun[1] + d[2] * c.toSun[2] - 0.5)
   return off(b) < off(a)
+}
+
+// A camera on the ground stands on the Sun's side of the craft too (the east and north it was asked
+// for turned round otherwise): from the far side it looks into the light, at a black silhouette.
+function groundFlip(spec: Extract<ShotSpec, { kind: 'ground' }>, c: ShotContext): boolean {
+  if (!c.siteUp) return false
+  const east = unit(cross([0, 0, 1], c.siteUp))
+  const north = unit(cross(c.siteUp, east))
+  const toward = [0, 1, 2].map((k) => east[k] * spec.east + north[k] * spec.north)
+  return toward[0] * c.toSun[0] + toward[1] * c.toSun[1] + toward[2] * c.toSun[2] < 0
+}
+
+// The ground's highest point round a camera's place (a few metres): it stands clear of a bump or a
+// rock's edge there.
+function groundUnder(c: ShotContext, east: number, north: number): number {
+  const around = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]]
+  return Math.max(...around.map(([e, n]) => c.groundAt?.(east + e, north + n) ?? 0))
 }
 
 function litDirection(c: ShotContext, azimuth: number, elevation: number): Vec3 {
@@ -126,8 +144,10 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
     if (!c.siteKm || !c.siteUp) return FRAMINGS.orbit({ kind: 'orbit', lens: spec.lens, distance: 60, azimuth: 30, elevation: 10 }, c)
     const east = unit(cross([0, 0, 1], c.siteUp))
     const north = unit(cross(c.siteUp, east))
-    const standing = spec.height + (c.groundAt?.(spec.east, spec.north) ?? 0)
-    const eye = add(add(add(c.siteKm, east, spec.east / 1000), north, spec.north / 1000), c.siteUp, standing / 1000)
+    const sign = c.flipped ? -1 : 1
+    const [e, n] = [spec.east * sign, spec.north * sign]
+    const standing = spec.height + 0.6 + groundUnder(c, e, n)
+    const eye = add(add(add(c.siteKm, east, e / 1000), north, n / 1000), c.siteUp, standing / 1000)
     return at(eye, aim(c), c.siteUp, spec.lens)
   },
   watch: (spec, c) => {

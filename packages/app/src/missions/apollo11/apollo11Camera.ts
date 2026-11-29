@@ -60,10 +60,45 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   // way between Earth and the Moon, and nearly at rest (on the ground, touching down), it keeps the
   // directions the shot started with. Decided at the cut, with the side it stands on.
   if (memory.shot?.key !== running.key) memory.shot = rememberShot(running, context, at.inOrbit === true)
-  const spec = memory.shot.inShadow ? inTheDark(running.shot.spec) : running.shot.spec
+  const chosen = watchable(running.shot.spec, context)
+  const spec = memory.shot.inShadow ? inTheDark(chosen) : chosen
   const kept = { ...context, flipped: memory.shot.flipped }
   const steady = memory.shot.follows ? kept : { ...kept, velocity: memory.shot.velocity, up: memory.shot.up }
-  return { framing: frame(spec, steady), shotKey: running.key, subject }
+  return { framing: aboveGround(frame(spec, steady), scene, memory.groundAt), shotKey: running.key, subject }
+}
+
+// A camera low beside a craft near the Moon (just lifted off, touching down) stands a few metres
+// over the ground at least: lifted straight up where the shot would put it under it.
+const CLEARANCE_M = 3
+function aboveGround(framing: Framing, scene: Apollo11Scene, groundAt: ShotContext['groundAt']): Framing {
+  const moon = scene.moonKm()
+  const site = scene.siteNowKm()
+  if (!site) return framing
+  const fromMoon = framing.eyeKm.map((v, k) => v - moon[k])
+  const radius = Math.hypot(...fromMoon)
+  const siteRadius = Math.hypot(...site.map((v, k) => v - moon[k]))
+  const ground = (siteGround(framing.eyeKm, site, scene, groundAt) + CLEARANCE_M) / 1000
+  const lift = siteRadius + ground - radius
+  if (lift <= 0) return framing
+  return { ...framing, eyeKm: framing.eyeKm.map((v, k) => v + (fromMoon[k] / radius) * lift) as Vec3 }
+}
+
+// The ground's height (m over the site's level) under a point near the site; the site's level
+// farther off.
+function siteGround(pointKm: Vec3, siteKm: Vec3, scene: Apollo11Scene, groundAt: ShotContext['groundAt']): number {
+  if (!groundAt) return 0
+  const up = scene.moonUpAt(siteKm)
+  const east = unitOf(crossOf([0, 0, 1], up))
+  const north = crossOf(up, east)
+  const off = pointKm.map((v, k) => (v - siteKm[k]) * 1000)
+  const dot = (a: Vec3) => off[0] * a[0] + off[1] * a[1] + off[2] * a[2]
+  return groundAt(dot(east), dot(north)) ?? 0
+}
+
+const crossOf = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const unitOf = (v: Vec3): Vec3 => {
+  const length = Math.hypot(...v) || 1
+  return [v[0] / length, v[1] / length, v[2] / length]
 }
 
 // What a shot keeps from its start: the directions, its side, and whether it goes round with the
@@ -78,8 +113,17 @@ function rememberShot(running: { key: string; shot: { spec: ShotSpec } }, contex
 // In a body's shadow a far shot or a long lens would show a dim craft against a dark blur: the
 // camera comes in close instead (the craft gets a little more fill there, see the renderer).
 function inTheDark(spec: ShotSpec): ShotSpec {
-  const far = spec.kind === 'body' || spec.lens === 'tele' || spec.lens === 'longTele'
-  return far ? { kind: 'orbit', lens: 'normal', distance: 45, azimuth: spec.kind === 'orbit' ? spec.azimuth : 60, elevation: 15 } : spec
+  const unreadable = spec.kind === 'body' || spec.kind === 'hull' || spec.lens === 'tele' || spec.lens === 'longTele'
+  return unreadable ? { kind: 'orbit', lens: 'normal', distance: 45, azimuth: spec.kind === 'orbit' ? spec.azimuth : 60, elevation: 15 } : spec
+}
+
+// A look from one craft at the other is a shot only while the other is near: kilometres off it is
+// lost in the picture.
+const WATCH_KM = 2
+function watchable(spec: ShotSpec, context: ShotContext): ShotSpec {
+  if (spec.kind !== 'watch' || !context.otherKm) return spec
+  const apart = Math.hypot(...context.otherKm.map((v, k) => v - context.subjectKm[k]))
+  return apart < WATCH_KM ? spec : { kind: 'orbit', lens: 'normal', distance: 60, azimuth: 120, elevation: 15 }
 }
 
 const ORBIT_KM = 3000
