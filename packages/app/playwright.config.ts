@@ -10,6 +10,7 @@ export default defineConfig({
   },
   use: {
     baseURL: 'http://localhost:5173',
+    channel: 'chromium',
     launchOptions: {
       // --enable-unsafe-swiftshader lets GPU-less machines (CI runners) fall back to SwiftShader's
       // software Vulkan instead of reporting no WebGPU adapter; machines with a GPU still use it.

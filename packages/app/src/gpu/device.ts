@@ -7,8 +7,14 @@ export interface GpuContext {
   format: GPUTextureFormat
 }
 
+// The adapters in use, held here for good: the GpuContext alone does not keep its adapter alive
+// (the app keeps the device, not the context), and once the adapter is collected Chromium loses
+// the device - in headless test browsers within seconds of the start.
+const ADAPTERS_IN_USE: GPUAdapter[] = []
+
 export async function initWebGpu(canvas: HTMLCanvasElement): Promise<GpuContext> {
   const adapter = await requestAdapter()
+  ADAPTERS_IN_USE.push(adapter)
   const device = await adapter.requestDevice()
   rethrowUncapturedErrors(device)
   const context = canvas.getContext('webgpu')
