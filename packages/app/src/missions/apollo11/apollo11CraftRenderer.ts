@@ -1,6 +1,6 @@
 import { mat4, vec3 } from 'gl-matrix'
 import type { Viewpoint } from '../../camera/viewpoint'
-import { actorMatrix, type ActorModel, type ActorPose } from '../../learn/apolloRoute/closeupChoreography'
+import { actorMatrix, type ActorModel } from '../../learn/apolloRoute/closeupChoreography'
 import { COLUMBIA } from '../../learn/apollo/columbiaVehicle'
 import { EAGLE } from '../../learn/apollo/eagleVehicle'
 import { SATURN_V } from '../../learn/apollo/saturnVVehicle'
@@ -9,19 +9,19 @@ import type { VehicleModel } from '../../learn/vehicle/vehicleConfig'
 import type { Vec3 } from '../../math/tuples'
 import { hingeMatrix } from '../../spacecraft/modelHinge'
 import { ModelRenderer, type Lamp, type ModelContext } from '../../spacecraft/modelRenderer'
-import type { Apollo11Scene, Craft } from './apollo11Scene'
-import { craftAt, type CraftCast } from './craftChoreography'
-import { eagleAttitude } from './craftAttitude'
-import { craftTurns } from './craftTurns'
+import type { Apollo11Scene } from './apollo11Scene'
 import { craftViewpoint, squeezedProjection, sunlit } from './craftPass'
 import { lunarGround, type Site } from './lunarGround'
 import { withBoulders } from './boulders'
 import { boulderField, craterField } from './craterField'
 import { terrainHeight, tileCircle, tranquilityTerrain } from './tranquilityTerrain'
-import { flattenOnto, groundAt, heightOver, heightOverPlane, loadTerrain, siteWest, TERRAIN_FILES, type Ground } from './siteGround'
-import { EnginePlumes, type Plume } from './enginePlume'
+import { flattenOnto, groundAt, heightOver, heightOverPlane, loadTerrain, TERRAIN_FILES, type Ground } from './siteGround'
+import { placed, plumeLamp, plumesAt, type Placed, type Slot } from './craftPlacement'
+import { craftAt } from './craftChoreography'
+import { EnginePlumes } from './enginePlume'
 import { EvaRenderer } from './evaRenderer'
-import { burnsAt, NOZZLES } from './engineBurns'
+import { CabinRenderer } from './cabinRenderer'
+import type { Craft } from './apollo11Scene'
 import { bounceFrom, EARTH_LIGHT, MOON_LIGHT, SPACE_FILL, type BodyLight } from './spaceLight'
 
 // The craft on the GPU - the vehicle lessons' outside models (shared with them) - placed each frame
@@ -35,8 +35,7 @@ const SHADOW_FILL = 0.22
 const GROUND_MATERIAL = { shininess: 4, shine: 0.02 }
 // The terrain's shadow map covers this much round the site (m): some 30 cm a texel.
 const SHADOW_FOCUS_M = 350
-// A moment Eagle stood on the Moon (GET, s).
-const ON_THE_GROUND = 110 * 3600
+const CABIN_NEAR = 0.03
 
 interface SceneLight {
   toSun: Vec3
@@ -57,14 +56,6 @@ export function metrePlanes(spheres: { centre: Vec3; radius: number }[], groundM
   return { near, far: Math.max(near * 100, ...reach.map((r) => r * 1.5), groundM === null ? 0 : 60_000) }
 }
 
-type Slot = 'saturnV' | 'csm' | 'lm' | 'eagle' | 'site' | 'ground'
-interface Placed {
-  slot: Slot
-  actor: ActorPose
-  // Model frame to camera-relative metres.
-  world: mat4
-}
-
 export class Apollo11CraftRenderer {
   private loaded: Record<Slot, LoadedModel> | null = null
   private plumes: EnginePlumes | null = null
@@ -81,6 +72,8 @@ export class Apollo11CraftRenderer {
   private shown: Slot[] = []
   // The moonwalk on the terrain (evaRenderer.ts), and whether it is drawn this frame.
   private eva: EvaRenderer | null = null
+  // The cockpits, for a camera in one (cabinRenderer.ts).
+  private cabin: CabinRenderer | null = null
   private evaShown = false
 
   constructor(private readonly models: ModelContext) {}
@@ -97,6 +90,7 @@ export class Apollo11CraftRenderer {
     const ground = await this.loadGround(site)
     this.shadows = [await ModelRenderer.create(this.models, lm.data, MODELS.lm.url), await ModelRenderer.create(this.models, lm.data, MODELS.lm.url)]
     this.plumes = await EnginePlumes.create(this.models.device, this.models.format)
+    this.cabin = await CabinRenderer.create(this.models)
     this.loaded = { saturnV, csm, lm, eagle, site: siteStage, ground }
   }
 
@@ -121,22 +115,34 @@ export class Apollo11CraftRenderer {
     for (const slot of this.shown) this.loaded[slot].renderer.encodeShadow(encoder)
     if (this.terrainShown) this.terrain?.renderer.encodeShadow(encoder)
     if (this.evaShown) this.eva?.encodeShadows(encoder)
+    this.cabin?.encodeShadows(encoder)
   }
 
-  // `camera.km`: the camera relative to the scene's origin.
-  prepare(world: Viewpoint, scene: Apollo11Scene, camera: { km: Vec3; fov: number; lensShift: { x: number; y: number } }): void {
+  // `camera.km`: the camera relative to the scene's origin; `inside`: the craft whose cabin it is in.
+  prepare(world: Viewpoint, scene: Apollo11Scene, camera: { km: Vec3; fov: number; lensShift: { x: number; y: number }; inside?: Craft | null }): void {
     this.shown = []
     this.terrainShown = false
     if (!this.loaded) return
     const items = placed(scene, craftAt(scene.get), camera.km)
     const ground = groundAt(scene, camera.km)
-    const planes = metrePlanes(items.map((item) => this.sphereOf(item)), ground ? heightOver(ground) : null)
+    const outside = items.filter((item) => !isCabinOf(item, camera.inside))
+    const planes = metrePlanes(outside.map((item) => this.sphereOf(item)), ground ? heightOver(ground) : null)
+    // In a cabin, its walls a hand's breadth away.
+    if (camera.inside) planes.near = CABIN_NEAR
     const viewpoint = craftViewpoint(world, squeezedProjection({ fov: camera.fov, aspect: world.pixels.width / Math.max(1, world.pixels.height), ...planes, lensShift: camera.lensShift }))
     const light = this.preparePlumes(viewpoint, scene, camera.km)
-    for (const item of items) this.prepareOne(viewpoint, item, light, camera.km)
+    for (const item of outside) this.prepareOne(viewpoint, item, light, camera.km)
+    this.prepareCabin(viewpoint, items.find((item) => isCabinOf(item, camera.inside)), light, camera)
     if (ground) this.prepareGround(viewpoint, ground.world, scene.toSun)
     this.prepareShadows(viewpoint, items, ground, scene.toSun)
     this.prepareEva(viewpoint, items, ground, scene)
+  }
+
+  // The cockpit the camera is in (none: not in one).
+  private prepareCabin(viewpoint: Viewpoint, item: Placed | undefined, light: SceneLight, camera: { km: Vec3; inside?: Craft | null }): void {
+    const world = item ? mat4.multiply(mat4.create(), item.world, actorMatrix(item.actor)) : mat4.create()
+    const at: Vec3 = [world[12] / 1000 + camera.km[0], world[13] / 1000 + camera.km[1], world[14] / 1000 + camera.km[2]]
+    this.cabin?.prepare(viewpoint, { craft: item ? (camera.inside ?? null) : null, world, toSun: light.toSun, sunlit: sunlit(at, light.shadows, light.toSun) })
   }
 
   // The moonwalk round the site, while the ground is drawn (Eagle's frame for its ladder).
@@ -230,62 +236,15 @@ export class Apollo11CraftRenderer {
 
   draw(pass: GPURenderPassEncoder): void {
     if (!this.loaded) return
+    this.cabin?.draw(pass)
     for (const slot of this.shown) this.loaded[slot].renderer.draw(pass)
     this.drawGroundExtras(pass)
     if (this.plumesShown) this.plumes?.draw(pass)
   }
 }
 
-// Each craft's frame: at its place (camera-relative, metres) turned by its attitude.
-function frameAt(scene: Apollo11Scene, craft: Craft, cameraKm: Vec3, turn: mat4): mat4 | null {
-  const km = scene.craftKm(craft)
-  if (!km) return null
-  const m = mat4.fromTranslation(mat4.create(), [(km[0] - cameraKm[0]) * 1000, (km[1] - cameraKm[1]) * 1000, (km[2] - cameraKm[2]) * 1000])
-  return mat4.multiply(m, m, turn)
-}
-
-function placed(scene: Apollo11Scene, cast: CraftCast, cameraKm: Vec3): Placed[] {
-  const turns = craftTurns(scene, cast)
-  const out: Placed[] = []
-  const columbia = turns.columbia ? frameAt(scene, 'columbia', cameraKm, turns.columbia) : null
-  if (columbia) for (const actor of cast.columbia) out.push({ slot: actor.model, actor, world: columbia })
-  const eagle = cast.eagle && turns.eagle ? frameAt(scene, 'eagle', cameraKm, turns.eagle) : null
-  if (cast.eagle && eagle) out.push({ slot: 'eagle', actor: cast.eagle.pose, world: eagle })
-  return out.concat(siteStage(scene, cast, cameraKm))
-}
-
-// The engines burning now, in camera-relative metres: each nozzle on its craft as that is placed
-// and turned (the J-2 only while the third stage is still on).
-function plumesAt(scene: Apollo11Scene, cameraKm: Vec3): Plume[] {
-  const cast = craftAt(scene.get)
-  const turns = craftTurns(scene, cast)
-  return burnsAt(scene.get).flatMap(({ engine, strength }) => {
-    const nozzle = NOZZLES[engine]
-    const turn = turns[nozzle.craft]
-    if (!turn || (engine === 'j2' && !cast.columbia.some((actor) => actor.model === 'saturnV'))) return []
-    const frame = frameAt(scene, nozzle.craft, cameraKm, turn)
-    if (!frame) return []
-    const exit = vec3.transformMat4(vec3.create(), nozzle.exit, frame)
-    const way = vec3.normalize(vec3.create(), vec3.transformMat4(vec3.create(), [0, -1, 0], turn))
-    return [{ exit: [exit[0], exit[1], exit[2]], way: [way[0], way[1], way[2]], radius: nozzle.radius, length: nozzle.length, color: nozzle.color, strength }]
-  })
-}
-
-// An engine's light on its own craft: a lamp just behind the exit, warm and strong.
-const PLUME_LAMP = 260
-function plumeLamp(plume: Plume): Lamp {
-  const place: Vec3 = [0, 1, 2].map((k) => plume.exit[k] + plume.way[k] * plume.radius * 1.5) as Vec3
-  return { place, reach: 80, color: plume.color.map((c) => c * PLUME_LAMP * plume.strength) as Vec3 }
-}
-
-// The descent stage stands where Eagle landed, upright on the ground.
-function siteStage(scene: Apollo11Scene, cast: CraftCast, cameraKm: Vec3): Placed[] {
-  if (!cast.site) return []
-  const site = scene.siteKm()
-  if (!site) return []
-  const up = scene.moonUpAt(site)
-  const m = mat4.fromTranslation(mat4.create(), [(site[0] - cameraKm[0]) * 1000, (site[1] - cameraKm[1]) * 1000, (site[2] - cameraKm[2]) * 1000])
-  // Upright as Eagle stood on the ground (its attitude at a moment there), its ladder to the west.
-  mat4.multiply(m, m, eagleAttitude({ get: ON_THE_GROUND, velocity: siteWest(scene) ?? [1, 0, 0], up, toOther: null, altitudeKm: 0 }))
-  return [{ slot: 'site', actor: cast.site, world: m }]
+// The craft's outside the camera is inside of: Columbia's (the CSM), or Eagle's while it flies on
+// its own.
+function isCabinOf(item: Placed, inside: Craft | null | undefined): boolean {
+  return (inside === 'columbia' && item.slot === 'csm') || (inside === 'eagle' && item.slot === 'eagle')
 }

@@ -30,3 +30,11 @@ describe('a camera on the ground', () => {
     expect(framing.lookKm[2] * 1000).toBeCloseTo(5, 3)
   })
 })
+
+describe('a camera in the cabin', () => {
+  it('stands at its eye in the craft, looks at its point and says it is inside', () => {
+    const framing = frame({ kind: 'cabin', lens: 'wide', eye: [0.5, 5.28, 0.95], look: [0.6, 4.6, 3] }, context)
+    expect(framing.inside).toBe(true)
+    expect(framing.eyeKm.map((v) => v * 1000)).toEqual([0.501, 5.28, 0.95].map((v) => expect.closeTo(v, 3) as number))
+  })
+})

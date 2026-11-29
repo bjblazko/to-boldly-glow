@@ -1,7 +1,9 @@
 import type { Vec3 } from '../../math/tuples'
 import type { Apollo11Scene, Craft } from './apollo11Scene'
 import type { Framing } from './chaseShot'
-import { craftAt } from './craftChoreography'
+import { craftAt, type CraftCast } from './craftChoreography'
+import { actorMatrix } from '../../learn/apolloRoute/closeupChoreography'
+import type { mat4 } from 'gl-matrix'
 import { craftTurns } from './craftTurns'
 import { shotAt } from './director'
 import { flipShot, frame, type ShotContext, type ShotSpec } from './shots'
@@ -138,12 +140,14 @@ function shotContext(scene: Apollo11Scene, subject: Craft, seconds: number): Sho
   const [subjectKm, motion] = [scene.craftKm(subject), scene.motion(subject)]
   if (!subjectKm || !motion) return null
   const other: Craft = subject === 'eagle' ? 'columbia' : 'eagle'
-  const turns = craftTurns(scene, craftAt(scene.get))
+  const cast = craftAt(scene.get)
+  const turns = craftTurns(scene, cast)
   const siteKm = scene.siteKm()
   return {
     seconds,
     subjectKm,
     turn: turns[subject] ?? turns.columbia!,
+    model: ownModel(cast, subject),
     velocity: motion.velocity,
     up: motion.up,
     ...sizeOf(scene, subject),
@@ -156,4 +160,10 @@ function shotContext(scene: Apollo11Scene, subject: Craft, seconds: number): Sho
     siteKm: siteKm ?? scene.siteNowKm(),
     siteUp: siteKm ? scene.moonUpAt(siteKm) : scene.moonUpAt(subjectKm),
   }
+}
+
+// The subject's own model in its frame (actorMatrix): the CSM among Columbia's actors, Eagle's pose.
+function ownModel(cast: CraftCast, subject: Craft): mat4 | undefined {
+  const actor = subject === 'columbia' ? cast.columbia.find((a) => a.model === 'csm') : cast.eagle?.pose
+  return actor ? actorMatrix(actor) : undefined
 }

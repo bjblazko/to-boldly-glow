@@ -11,6 +11,8 @@ export interface Framing {
   up: Vec3
   // Vertical field of view (radians).
   fov: number
+  // In the subject's cabin (its outside is not drawn, its cockpit is).
+  inside?: boolean
 }
 
 const CHASE_M = { distance: 34, breathe: 12 }

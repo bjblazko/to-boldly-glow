@@ -22,7 +22,9 @@ describe("the tour's camera over the whole tour", () => {
       if (!camera) continue
       const { eyeKm, lookKm, up, fov } = camera.framing
       if (![...eyeKm, ...lookKm, ...up, fov].every(Number.isFinite)) problems.push(`not a number at ${t.toFixed(1)} s`)
-      if (last?.key === camera.shotKey) {
+      // In a cabin the camera is fixed to the cockpit as it is drawn, which may move in its craft's
+      // frame (the command module casting off its service module): no jump in the picture.
+      if (last?.key === camera.shotKey && !camera.framing.inside) {
         const step = Math.hypot(...eyeKm.map((v, i) => v - last!.eye[i])) * 1000
         const distance = Math.hypot(...eyeKm) * 1000
         if (step > 0.05 * distance + 1) problems.push(`a ${step.toFixed(0)} m jump at ${t.toFixed(1)} s (${camera.shotKey})`)
@@ -35,4 +37,28 @@ describe("the tour's camera over the whole tour", () => {
     }
     expect(problems.slice(0, 10)).toEqual([])
   }, 300_000)
+})
+
+describe("the tour's cabin shots", () => {
+  it('stand in the cockpit of the craft as it is drawn, also while Columbia turns round for Eagle', async () => {
+    const { mat4, vec3 } = await import('gl-matrix')
+    const { actorMatrix } = await import('../src/learn/apolloRoute/closeupChoreography')
+    const { craftAt } = await import('../src/missions/apollo11/craftChoreography')
+    const { craftTurns } = await import('../src/missions/apollo11/craftTurns')
+    const { STATION_SHOTS } = await import('../src/missions/apollo11/stationShots')
+    const scene = new Apollo11Scene(realApollo11Trajectory())
+    const pinned = STATION_SHOTS.docking.pinned![0]
+    const get = (pinned.from + pinned.to) / 2
+    const camera = tourCamera(scene, { stationId: 'docking', stationSeconds: 0, get }, { shot: null })!
+    expect(camera.framing.inside).toBe(true)
+    // Where the renderer draws Columbia's model (its CSM actor in Columbia's frame).
+    const cast = craftAt(get)
+    const actor = cast.columbia.find((a) => a.model === 'csm')!
+    const model = mat4.multiply(mat4.create(), craftTurns(scene, cast).columbia!, actorMatrix(actor))
+    const eyeInModel = vec3.transformMat4(vec3.create(), (pinned.spec as { eye: [number, number, number] }).eye, model)
+    const columbiaKm = scene.craftKm('columbia')!
+    const expected = [0, 1, 2].map((k) => columbiaKm[k] + eyeInModel[k] / 1000)
+    const off = Math.hypot(...camera.framing.eyeKm.map((v, k) => v - expected[k])) * 1000
+    expect(off).toBeLessThan(0.01)
+  })
 })

@@ -37,6 +37,8 @@ interface Running {
   scene: Apollo11Scene
   borrowed: { camera: CameraSnapshot; display: LessonDisplaySnapshot; maxRadius: number; fov: number }
   framing: Framing | null
+  // Whose shot it is (the craft whose cabin an inside shot is in).
+  subject?: Craft
   // The jog and shuttle's speed (0: the tour plays as it does).
   rate: number
   // The running shot's directions, kept for as long as it runs.
@@ -138,6 +140,7 @@ export class Apollo11TourSession implements ScenePlayer {
     const station = APOLLO11_STATIONS[moment.stationIndex]
     const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, inOrbit: station.maxRate !== undefined }, running)
     const focus: Craft = camera?.subject ?? 'columbia'
+    running.subject = focus
     if (camera) this.steer(running, camera.framing)
     this.parts.ui.update({ stationIndex: moment.stationIndex, fade: moment.fade, paused: running.rate === 0 && (moment.paused || moment.ended), travelling: false }, this.status(running, moment, focus))
     this.parts.shuttle.update()
@@ -153,7 +156,7 @@ export class Apollo11TourSession implements ScenePlayer {
     this.region.prepare(viewpoint, running.scene, running.framing.eyeKm)
     // The eye as the shot placed it, in double precision - read back from the view matrix (float32,
     // turning about a point far ahead) it would shake by metres.
-    this.craft.prepare(viewpoint, running.scene, { km: running.framing.eyeKm, fov: this.parts.lens.fov, lensShift: this.parts.lens.lensShift })
+    this.craft.prepare(viewpoint, running.scene, { km: running.framing.eyeKm, fov: this.parts.lens.fov, lensShift: this.parts.lens.lensShift, inside: running.framing.inside ? running.subject : null })
   }
 
   encodeBeforeScene(encoder: GPUCommandEncoder): void {

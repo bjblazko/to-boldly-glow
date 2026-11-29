@@ -38,6 +38,22 @@ const SIVB_SIDE_EYE: Vec3 = [3.9, -17, 1.3]
 const LM_TOP: Vec3 = [0, 6.8, 0]
 const LM_LADDER: Vec3 = [0, 1.4, 4.3]
 const FOOTPAD_EYE: Vec3 = [4.6, 0.6, 4.6]
+// In the cabins (the vehicle lessons' cockpits, their models' frames): in Eagle the Commander
+// standing at his window on the right (+X), eyes 5.28 m up - out of it, forward and down, at his
+// flight displays, at the guidance computer's keyboard low in the middle; in Columbia the
+// Commander lying on the left couch (-X), as the lesson has him - up at the main display console,
+// and out of his window, the one open way from there: left, forward (+Y) and toward the hatch
+// (found by casting rays through NASSP's cockpit).
+const EAGLE_EYE: Vec3 = [0.5, 5.28, 0.95]
+const EAGLE_OUT: Vec3 = [0.8, 4.0, 3.4]
+const EAGLE_DISPLAYS: Vec3 = [0.23, 5.21, 1.72]
+const EAGLE_DSKY: Vec3 = [0, 4.55, 1.55]
+// Lying on the couch, up is toward the head - toward the side hatch (+Z).
+const LYING_UP: Vec3 = [0, 0, 1]
+const COLUMBIA_EYE: Vec3 = [-0.5, 8.5, 0.95]
+const COLUMBIA_CONSOLE: Vec3 = [-0.5, 8.82, 0.62]
+const COLUMBIA_WINDOW_EYE: Vec3 = [-0.3, 8.45, 0.8]
+const COLUMBIA_AHEAD: Vec3 = [-1.54, 9.65, 1.8]
 // On the ground (m east, north of Eagle and over the ground): the foot of the ladder, the flag, the
 // laser reflector (evaTimeline.ts).
 const LADDER_FOOT: Vec3 = [-4.8, 0, 1.2]
@@ -54,6 +70,8 @@ const detail = (lens: ShotSpec['lens'], point: Vec3, [distance, azimuth, elevati
 const hull = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3): ShotSpec => ({ kind: 'hull', lens, eye, look })
 // ground(lens, [east m, north m, height m], the point it looks at)
 const ground = (lens: ShotSpec['lens'], [east, north, height]: number[], look?: Vec3): ShotSpec => ({ kind: 'ground', lens, east, north, height, look })
+const inEagle = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3): ShotSpec => ({ kind: 'cabin', lens, eye, look })
+const inColumbia = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3): ShotSpec => ({ kind: 'cabin', lens, eye, look, up: LYING_UP })
 const shot = (spec: ShotSpec, seconds: number, subject?: Craft): PlannedShot => ({ spec, seconds, subject })
 
 // Mostly cameras near by in good light - from the side, a little from behind, as at the landing's
@@ -68,11 +86,13 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   },
   tli: {
     focus: 'columbia',
-    shots: [shot(orbit('tele', [300, 30, 5]), 7), shot(detail('normal', SIVB_ENGINE, [35, 20, -15]), 7), shot(orbit('normal', [70, 140, 15]), 7), shot(body('ultraWide', 'earth', 0.03, 0.6), 7), shot(orbit('wide', [40, 300, 10]), 6), shot(hull('ultraWide', SIVB_SIDE_EYE, CM_NOSE), 6)],
+    shots: [shot(orbit('tele', [300, 30, 5]), 7), shot(detail('normal', SIVB_ENGINE, [35, 20, -15]), 7), shot(inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE), 6), shot(orbit('normal', [70, 140, 15]), 7), shot(body('ultraWide', 'earth', 0.03, 0.6), 7), shot(orbit('wide', [40, 300, 10]), 6), shot(hull('ultraWide', SIVB_SIDE_EYE, CM_NOSE), 6)],
     pinned: [{ from: T(2, 44, 6), to: T(2, 44, 30), spec: detail('normal', SIVB_ENGINE, [40, 25, -10]), seconds: 24 }],
   },
   docking: {
     focus: 'columbia',
+    // The last of the approach to Eagle in the third stage, out of Columbia's window.
+    pinned: [{ from: T(3, 23, 40), to: T(3, 24, 5), spec: inColumbia('ultraWide', COLUMBIA_WINDOW_EYE, COLUMBIA_AHEAD), seconds: 25 }],
     shots: [shot(orbit('normal', [60, 70, 15]), 7), shot(detail('tele', CM_NOSE, [60, 80, 5]), 6), shot(orbit('tele', [250, 200, 15]), 7), shot(orbit('wide', [30, 100, -20]), 6), shot(body('ultraWide', 'earth', 0.03, 0.6), 6)],
   },
   coast: {
@@ -81,7 +101,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   },
   loi: {
     focus: 'columbia',
-    shots: [shot(orbit('tele', [350, 120, 5]), 7), shot(detail('normal', SPS_BELL, [30, 170, -5]), 6), shot(orbit('normal', [70, 60, 10]), 7), shot(orbit('longTele', [1500, 100, -4]), 7), shot(orbit('wide', [40, 200, -10]), 6)],
+    shots: [shot(orbit('tele', [350, 120, 5]), 7), shot(detail('normal', SPS_BELL, [30, 170, -5]), 6), shot(inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE), 6), shot(orbit('normal', [70, 60, 10]), 7), shot(orbit('longTele', [1500, 100, -4]), 7), shot(orbit('wide', [40, 200, -10]), 6)],
   },
   undocking: {
     focus: 'eagle',
@@ -89,8 +109,10 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   },
   landing: {
     focus: 'eagle',
-    shots: [shot(orbit('tele', [400, 90, -5]), 7), shot(orbit('normal', [70, 150, 15]), 7), shot(detail('tele', FOOTPAD_EYE, [60, 40, 0]), 6), shot(orbit('longTele', [1200, 80, -3]), 7), shot(orbit('wide', [40, 200, 30]), 6)],
+    shots: [shot(orbit('tele', [400, 90, -5]), 7), shot(inEagle('wide', EAGLE_EYE, EAGLE_DSKY), 6), shot(orbit('normal', [70, 150, 15]), 7), shot(detail('tele', FOOTPAD_EYE, [60, 40, 0]), 6), shot(orbit('longTele', [1200, 80, -3]), 7), shot(orbit('wide', [40, 200, 30]), 6)],
     pinned: [
+      // Armstrong at his window, looking for a place to set down past the boulders.
+      { from: T(102, 43, 40), to: T(102, 44, 30), spec: inEagle('wide', EAGLE_EYE, EAGLE_OUT), seconds: 50 },
       { from: T(102, 44, 30), to: T(102, 45, 10), spec: ground('wide', [-180, 60, 1.7]), seconds: 40 },
       { from: T(102, 45, 10), to: T(102, 46, 10), spec: ground('normal', [70, -40, 1.7]), seconds: 60 },
     ],
@@ -118,20 +140,28 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   },
   liftoff: {
     focus: 'eagle',
-    shots: [shot(orbit('normal', [60, 120, 10]), 7), shot(orbit('tele', [400, 200, -5]), 7), shot(detail('normal', LM_TOP, [20, 60, 30]), 6), shot(orbit('longTele', [1500, 300, -3]), 7)],
-    pinned: [{ from: T(124, 21, 50), to: T(124, 22, 30), spec: ground('wide', [60, 45, 1.7]), seconds: 40 }],
+    shots: [shot(orbit('normal', [60, 120, 10]), 7), shot(orbit('tele', [400, 200, -5]), 7), shot(inEagle('wide', EAGLE_EYE, EAGLE_DISPLAYS), 6), shot(detail('normal', LM_TOP, [20, 60, 30]), 6), shot(orbit('longTele', [1500, 300, -3]), 7)],
+    pinned: [
+      { from: T(124, 21, 50), to: T(124, 22, 30), spec: ground('wide', [60, 45, 1.7]), seconds: 40 },
+      // Out of the window as the ground falls away.
+      { from: T(124, 22, 30), to: T(124, 22, 51), spec: inEagle('wide', EAGLE_EYE, EAGLE_OUT), seconds: 21 },
+    ],
   },
   rendezvous: {
     focus: 'eagle',
     shots: [shot(orbit('tele', [300, 40, 10]), 7), shot({ kind: 'watch', lens: 'normal', from: COLUMBIA_WINDOW }, 7), shot(orbit('wide', [40, 200, 20]), 7), shot(orbit('tele', [1000, 120, 5]), 7), shot(orbit('normal', [70, 30, 15]), 6)],
-    pinned: [{ from: T(128, 2, 30), to: T(128, 3, 20), spec: orbit('normal', [45, 90, 12]), seconds: 50, subject: 'columbia' }],
+    pinned: [
+      // Eagle coming in, out of Columbia's window; then the docking from beside.
+      { from: T(128, 2, 30), to: T(128, 2, 55), spec: inColumbia('ultraWide', COLUMBIA_WINDOW_EYE, COLUMBIA_AHEAD), seconds: 25, subject: 'columbia' },
+      { from: T(128, 2, 55), to: T(128, 3, 20), spec: orbit('normal', [45, 90, 12]), seconds: 25, subject: 'columbia' },
+    ],
   },
   tei: {
     focus: 'columbia',
-    shots: [shot(orbit('tele', [300, 160, 5]), 7), shot(detail('normal', SPS_BELL, [30, 160, -8]), 6), shot(orbit('wide', [45, 60, 10]), 7), shot(body('ultraWide', 'moon', 0.03, 0.6), 7), shot(hull('ultraWide', SM_SIDE_EYE, CM_NOSE), 6)],
+    shots: [shot(orbit('tele', [300, 160, 5]), 7), shot(detail('normal', SPS_BELL, [30, 160, -8]), 6), shot(orbit('wide', [45, 60, 10]), 7), shot(body('ultraWide', 'moon', 0.03, 0.6), 7), shot(hull('ultraWide', SM_SIDE_EYE, CM_NOSE), 6), shot(inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE), 6)],
   },
   entry: {
     focus: 'columbia',
-    shots: [shot(orbit('normal', [60, 120, 10]), 7), shot(body('ultraWide', 'earth', 0.05, 0.6), 7), shot(orbit('tele', [300, 30, 5]), 6), shot(detail('normal', HEAT_SHIELD, [20, 20, 10]), 6), shot(orbit('wide', [35, 200, 15]), 6)],
+    shots: [shot(orbit('normal', [60, 120, 10]), 7), shot(body('ultraWide', 'earth', 0.05, 0.6), 7), shot(inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE), 6), shot(orbit('tele', [300, 30, 5]), 6), shot(detail('normal', HEAT_SHIELD, [20, 20, 10]), 6), shot(orbit('wide', [35, 200, 15]), 6)],
   },
 }

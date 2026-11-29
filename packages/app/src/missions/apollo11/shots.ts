@@ -10,7 +10,8 @@ import type { Framing } from './chaseShot'
 // - hull: a wide lens right against the hull, the hull itself in the foreground;
 // - detail: a close-up of a part (an engine bell, the docking probe, a footpad);
 // - ground: a camera standing on the Moon near Tranquility Base;
-// - watch: from one craft at the other (the rendezvous, the undocking).
+// - watch: from one craft at the other (the rendezvous, the undocking);
+// - cabin: inside, where the crew were - at the controls, out of a window.
 
 export const LENSES = { ultraWide: 14, wide: 24, normal: 50, tele: 200, longTele: 800 } as const
 export type Lens = keyof typeof LENSES
@@ -28,6 +29,9 @@ export type ShotSpec =
   // look: the point it looks at (m east, north and over the ground there), the craft where not given.
   | { kind: 'ground'; lens: Lens; east: number; north: number; height: number; look?: Vec3 }
   | { kind: 'watch'; lens: Lens; from: Vec3 }
+  // eye and look: points of the subject's model (m), in its cockpit; up: the crew's up there (its
+  // model's +Y where not given: standing in Eagle - lying in Columbia it is toward their heads).
+  | { kind: 'cabin'; lens: Lens; eye: Vec3; look: Vec3; up?: Vec3 }
 
 // What a shot needs to know at a moment (km relative to the scene's origin).
 export interface ShotContext {
@@ -54,6 +58,9 @@ export interface ShotContext {
   groundAt?: (east: number, north: number) => number | null
   // A camera beside the craft on the other side from its azimuth (decided once, at the cut).
   flipped?: boolean
+  // Where the subject's own model sits in its frame (the CSM in Columbia's while it turns round for
+  // Eagle, say): what a cabin shot's points are measured in.
+  model?: mat4
 }
 
 const DEG = Math.PI / 180
@@ -113,6 +120,20 @@ function groundUnder(c: ShotContext, east: number, north: number): number {
   return Math.max(...around.map(([e, n]) => c.groundAt?.(east + e, north + n) ?? 0))
 }
 
+// A point of the subject's own model in its craft's frame.
+function inModel(c: ShotContext, point: Vec3): Vec3 {
+  if (!c.model) return point
+  const p = vec3.transformMat4(vec3.create(), point, c.model)
+  return [p[0], p[1], p[2]]
+}
+
+// The crew's up in the cabin (a direction of its model): their view, not the orbit's.
+function cabinUp(c: ShotContext, crewUp: Vec3): Vec3 {
+  const [o, y] = [inModel(c, [0, 0, 0]), inModel(c, crewUp)]
+  const up = vec3.transformMat4(vec3.create(), [y[0] - o[0], y[1] - o[1], y[2] - o[2]], c.turn)
+  return unit([up[0], up[1], up[2]])
+}
+
 function litDirection(c: ShotContext, azimuth: number, elevation: number): Vec3 {
   return orbitDirection(c, azimuth + (c.flipped ? 180 : 0), elevation)
 }
@@ -138,6 +159,7 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
     return at(add(middle, back, distance / 1000), middle, c.up, spec.lens)
   },
   hull: (spec, c) => at(modelPoint(c, spec.eye), modelPoint(c, spec.look), c.up, spec.lens),
+  cabin: (spec, c) => ({ ...at(modelPoint(c, inModel(c, spec.eye)), modelPoint(c, inModel(c, spec.look)), cabinUp(c, spec.up ?? [0, 1, 0]), spec.lens), inside: true }),
   detail: (spec, c) => {
     const point = modelPoint(c, spec.point)
     return at(add(point, litDirection(c, spec.azimuth, spec.elevation), spec.distance / 1000), point, c.up, spec.lens)
