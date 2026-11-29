@@ -25,7 +25,18 @@ export const APOLLO11_STATIONS: TourStation[] = [
   { id: 'undocking', from: T(100, 11, 30), to: T(101, 40), seconds: 70, maxRate: 90, realTime: [around(T(100, 12), 10, 20), around(T(101, 36, 14), 10, 10)] },
   { id: 'landing', from: T(102, 33), to: T(102, 46, 10), seconds: 180, maxRate: 90, realTime: [{ from: T(102, 44, 30), to: T(102, 46, 10) }] },
   { id: 'firstStep', from: T(109, 23), to: T(109, 25, 15), seconds: 90, realTime: [around(T(109, 24, 15), 25, 60)] },
-  { id: 'columbiaAlone', from: T(109, 40), to: T(124, 10), seconds: 35, maxRate: 90 },
+  // The moonwalk, from Aldrin's climb down to the hatch closing: Aldrin stepping off the footpad,
+  // the flag going up and his salute, the President's call, the laser reflector set down - the
+  // walking between in takes at no more than 30 times real time (spec 2026-11-29).
+  {
+    id: 'moonwalk',
+    from: T(109, 40),
+    to: T(111, 40),
+    seconds: 105,
+    maxRate: 30,
+    realTime: [around(T(109, 43, 47), 15, 8), { from: T(110, 10, 30), to: T(110, 11, 5) }, around(T(110, 16, 30), 5, 10), around(T(110, 59, 15), 8, 6)],
+  },
+  { id: 'columbiaAlone', from: T(111, 40), to: T(124, 10), seconds: 35, maxRate: 90 },
   { id: 'liftoff', from: T(124, 20), to: T(124, 40), seconds: 120, maxRate: 90, realTime: [around(T(124, 22, 0.79), 10, 50)] },
   { id: 'rendezvous', from: T(125, 15), to: T(128, 4), seconds: 120, maxRate: 90, realTime: [around(T(128, 3), 30, 20)] },
   { id: 'tei', from: T(135, 20), to: T(194, 40), seconds: 70, realTime: [around(T(135, 23, 42.28), 10, 20)] },

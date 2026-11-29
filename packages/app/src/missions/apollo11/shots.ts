@@ -25,7 +25,8 @@ export type ShotSpec =
   | { kind: 'body'; lens: Lens; body: 'earth' | 'moon' | 'sun'; share: number; aside?: number }
   | { kind: 'hull'; lens: Lens; eye: Vec3; look: Vec3 }
   | { kind: 'detail'; lens: Lens; point: Vec3; distance: number; azimuth: number; elevation: number }
-  | { kind: 'ground'; lens: Lens; east: number; north: number; height: number }
+  // look: the point it looks at (m east, north and over the ground there), the craft where not given.
+  | { kind: 'ground'; lens: Lens; east: number; north: number; height: number; look?: Vec3 }
   | { kind: 'watch'; lens: Lens; from: Vec3 }
 
 // What a shot needs to know at a moment (km relative to the scene's origin).
@@ -97,7 +98,8 @@ export function flipShot(spec: ShotSpec, c: ShotContext): boolean {
 // A camera on the ground stands on the Sun's side of the craft too (the east and north it was asked
 // for turned round otherwise): from the far side it looks into the light, at a black silhouette.
 function groundFlip(spec: Extract<ShotSpec, { kind: 'ground' }>, c: ShotContext): boolean {
-  if (!c.siteUp) return false
+  // A camera set to look at something placed stands where it was put.
+  if (!c.siteUp || spec.look) return false
   const east = unit(cross([0, 0, 1], c.siteUp))
   const north = unit(cross(c.siteUp, east))
   const toward = [0, 1, 2].map((k) => east[k] * spec.east + north[k] * spec.north)
@@ -147,8 +149,10 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
     const sign = c.flipped ? -1 : 1
     const [e, n] = [spec.east * sign, spec.north * sign]
     const standing = spec.height + 0.6 + groundUnder(c, e, n)
-    const eye = add(add(add(c.siteKm, east, e / 1000), north, n / 1000), c.siteUp, standing / 1000)
-    return at(eye, aim(c), c.siteUp, spec.lens)
+    const onSite = (de: number, dn: number, up: number) => add(add(add(c.siteKm!, east, de / 1000), north, dn / 1000), c.siteUp!, up / 1000)
+    const eye = onSite(e, n, standing)
+    const look = spec.look ? onSite(spec.look[0], spec.look[1], spec.look[2] + (c.groundAt?.(spec.look[0], spec.look[1]) ?? 0)) : aim(c)
+    return at(eye, look, c.siteUp, spec.lens)
   },
   watch: (spec, c) => {
     if (!c.otherKm || !c.otherTurn) return FRAMINGS.orbit({ kind: 'orbit', lens: spec.lens, distance: 40, azimuth: 0, elevation: 15 }, c)

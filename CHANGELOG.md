@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Apollo 11, the tour at true scale: from Earth orbit to entry on the reconstructed path, with
+  cameras that cut between lenses and sides, a jog and shuttle to move through it, and
+  Tranquility Base on NASA's terrain. The moonwalk has a station of its own:
+  - Armstrong climbs down and steps off; Aldrin follows.
+  - The flag goes up, and both stand by it for the President's call.
+  - The TV camera, the solar wind collector, the seismometer and the laser reflector are set out
+    where and when the record has them, and footprints spread round Eagle.
 - Apollo, the lesson "The Launch Tower and the Crawler": the Saturn V on its mobile launcher beside
   the 121 m umbilical tower, its nine service arms and the crew access arm, the hold-down arms that
   held it 8.9 s after ignition, the crawler-transporter that carried it all to the pad - and at

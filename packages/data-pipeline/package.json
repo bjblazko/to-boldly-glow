@@ -32,7 +32,8 @@
     "fetch-columbia-photos": "tsx src/fetchColumbiaPhotos.ts",
     "build-tranquility": "tsx src/buildTranquility.ts",
     "build-regolith": "tsx src/buildRegolith.ts",
-    "build-moon-maps": "tsx src/buildMoonMaps.ts"
+    "build-moon-maps": "tsx src/buildMoonMaps.ts",
+    "build-eva": "tsx src/buildEva.ts"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

@@ -397,6 +397,16 @@ carries no third-party license. The positions of the nebulae, dark clouds and ga
 it are their published J2000 coordinates (NGC/IC, Sharpless and Lynds catalogs); their shapes,
 sizes and brightnesses are artistic.
 
+## Apollo 11's moonwalk
+
+The astronauts, the flag, the TV camera, the solar wind collector, the seismometer and the laser
+reflector in the Apollo 11 tour (`packages/app/public/models/eva/`) are built for this project from
+simple shapes by `packages/data-pipeline/src/buildEva.ts` - no third-party models, no mission patch
+or NASA insignia. The US flag is drawn by that code (the flag itself is in the public domain). The
+times and places of the moonwalk are facts from the Apollo Lunar Surface Journal (its text is
+copyright Eric M. Jones and is not reproduced), NASA's Apollo 11 Mission Report and the NASA
+contractor report on the flags (Platoff, NASA CR 188251, 1993).
+
 ## Comets, dwarf planets and asteroids
 
 The orbital elements of the named comets, dwarf planets and asteroids

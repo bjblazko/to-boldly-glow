@@ -21,7 +21,7 @@ export const credits: Messages['credits'] = {
     orbitalData: 'Drehachsen der Körper; Bahnen der Kometen, Zwergplaneten und Asteroiden',
     agx: 'Wie helles Licht zu Bildschirmfarben wird',
     qwenTts: 'Hat die Erzählung der Tour gesprochen, auf unserem eigenen Rechner beim Bauen der App: Die Stimme ist synthetisch',
-    toBoldlyGlow: 'Die App, ihr Logo, die gemalte Milchstraße, die Korona der Sonne und die Polarlichter',
+    toBoldlyGlow: 'Die App, ihr Logo, die gemalte Milchstraße, die Korona der Sonne, die Polarlichter und der Mondspaziergang von Apollo 11',
     voyagerModel: 'Die Raumsonde Voyager in den Voyager-Lektionen',
     goldenRecord: 'Hülle und Platte der Goldenen Schallplatte (Fotos)',
     voyagerPhotos: 'Die Fotos der Voyager-Lektionen und -Touren, aufgenommen von den Sonden (und von den Starts)',

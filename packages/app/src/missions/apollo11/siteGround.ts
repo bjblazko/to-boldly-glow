@@ -62,3 +62,16 @@ export function groundAt(scene: Apollo11Scene, cameraKm: Vec3): Ground | null {
   return { world: mat4.multiply(m, m, axes), up: scene.moonUpAt(siteKm) }
 }
 
+
+// West at the landing site (the scene's axes): Eagle stood with its ladder, its +Z, to the west
+// ("The ladder is mounted on the west strut", ALSJ), and so did the descent stage it left.
+export function siteWest(scene: Apollo11Scene): Vec3 | null {
+  const site = scene.siteNowKm()
+  if (!site) return null
+  const axes = scene.moonAxesNow()
+  const pole: Vec3 = [axes[8], axes[9], axes[10]]
+  const up = scene.moonUpAt(site)
+  const east: Vec3 = [pole[1] * up[2] - pole[2] * up[1], pole[2] * up[0] - pole[0] * up[2], pole[0] * up[1] - pole[1] * up[0]]
+  const length = Math.hypot(...east) || 1
+  return [-east[0] / length, -east[1] / length, -east[2] / length]
+}

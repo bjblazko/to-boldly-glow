@@ -9,15 +9,17 @@ const trajectory = realApollo11Trajectory()
 const inWindow = (id: string, time: string) => APOLLO11_STATIONS.find((s) => s.id === id)!.realTime!.some((w) => w.from <= getSeconds(time) && getSeconds(time) <= w.to)
 
 describe("the Apollo 11 tour's stations", () => {
-  it('are the thirteen of the spec, in mission order, not overlapping', () => {
-    expect(APOLLO11_STATIONS.map((s) => s.id)).toEqual(['earthOrbit', 'tli', 'docking', 'coast', 'loi', 'undocking', 'landing', 'firstStep', 'columbiaAlone', 'liftoff', 'rendezvous', 'tei', 'entry'])
+  it('are the fourteen of the specs (the moonwalk added 2026-11-29), in mission order, not overlapping', () => {
+    expect(APOLLO11_STATIONS.map((s) => s.id)).toEqual(['earthOrbit', 'tli', 'docking', 'coast', 'loi', 'undocking', 'landing', 'firstStep', 'moonwalk', 'columbiaAlone', 'liftoff', 'rendezvous', 'tei', 'entry'])
     APOLLO11_STATIONS.slice(1).forEach((s, i) => expect(s.from).toBeGreaterThanOrEqual(APOLLO11_STATIONS[i].to))
   })
 
-  it('last some 18 to 22 minutes outside, the quiet stretches short', () => {
+  // As long as its stations need (the owner, 2026-11-29: not stretched or squeezed to a length);
+  // only a check that nothing ran away.
+  it('last as long as a tour may, the quiet stretches short', () => {
     const minutes = APOLLO11_STATIONS.reduce((sum, s) => sum + s.seconds, 0) / 60
-    expect(minutes).toBeGreaterThanOrEqual(18)
-    expect(minutes).toBeLessThanOrEqual(22)
+    expect(minutes).toBeGreaterThanOrEqual(15)
+    expect(minutes).toBeLessThanOrEqual(40)
   })
 
   it('lie on the reconstructed path', () => {

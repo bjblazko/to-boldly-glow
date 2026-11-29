@@ -38,6 +38,11 @@ const SIVB_SIDE_EYE: Vec3 = [3.9, -17, 1.3]
 const LM_TOP: Vec3 = [0, 6.8, 0]
 const LM_LADDER: Vec3 = [0, 1.4, 4.3]
 const FOOTPAD_EYE: Vec3 = [4.6, 0.6, 4.6]
+// On the ground (m east, north of Eagle and over the ground): the foot of the ladder, the flag, the
+// laser reflector (evaTimeline.ts).
+const LADDER_FOOT: Vec3 = [-4.8, 0, 1.2]
+const AT_FLAG: Vec3 = [-8.5, 2.6, 1.3]
+const AT_LRRR: Vec3 = [-3.5, -20.8, 0.8]
 // From Columbia's left rendezvous window, ahead along its nose.
 const COLUMBIA_WINDOW: Vec3 = [0.6, 10.2, 0.4]
 
@@ -47,7 +52,8 @@ const body = (lens: ShotSpec['lens'], which: 'earth' | 'moon' | 'sun', share: nu
 // detail(lens, point, [distance m, azimuth°, elevation°])
 const detail = (lens: ShotSpec['lens'], point: Vec3, [distance, azimuth, elevation]: number[]): ShotSpec => ({ kind: 'detail', lens, point, distance, azimuth, elevation })
 const hull = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3): ShotSpec => ({ kind: 'hull', lens, eye, look })
-const ground = (lens: ShotSpec['lens'], east: number, north: number, height: number): ShotSpec => ({ kind: 'ground', lens, east, north, height })
+// ground(lens, [east m, north m, height m], the point it looks at)
+const ground = (lens: ShotSpec['lens'], [east, north, height]: number[], look?: Vec3): ShotSpec => ({ kind: 'ground', lens, east, north, height, look })
 const shot = (spec: ShotSpec, seconds: number, subject?: Craft): PlannedShot => ({ spec, seconds, subject })
 
 // Mostly cameras near by in good light - from the side, a little from behind, as at the landing's
@@ -85,13 +91,26 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'eagle',
     shots: [shot(orbit('tele', [400, 90, -5]), 7), shot(orbit('normal', [70, 150, 15]), 7), shot(detail('tele', FOOTPAD_EYE, [60, 40, 0]), 6), shot(orbit('longTele', [1200, 80, -3]), 7), shot(orbit('wide', [40, 200, 30]), 6)],
     pinned: [
-      { from: T(102, 44, 30), to: T(102, 45, 10), spec: ground('wide', -180, 60, 1.7), seconds: 40 },
-      { from: T(102, 45, 10), to: T(102, 46, 10), spec: ground('normal', 70, -40, 1.7), seconds: 60 },
+      { from: T(102, 44, 30), to: T(102, 45, 10), spec: ground('wide', [-180, 60, 1.7]), seconds: 40 },
+      { from: T(102, 45, 10), to: T(102, 46, 10), spec: ground('normal', [70, -40, 1.7]), seconds: 60 },
     ],
   },
   firstStep: {
     focus: 'eagle',
-    shots: [shot(ground('wide', 40, 25, 1.6), 8), shot(detail('normal', LM_LADDER, [12, 180, 5]), 7), shot(ground('ultraWide', 12, -8, 1.2), 7), shot(ground('tele', -260, 140, 12), 7)],
+    shots: [shot(ground('wide', [40, 25, 1.6]), 8), shot(detail('normal', LM_LADDER, [12, 180, 5]), 7), shot(ground('ultraWide', [12, -8, 1.2]), 7), shot(ground('tele', [-260, 140, 12]), 7)],
+    // Armstrong's step off the footpad, from the southwest, the ladder in Eagle's shadow.
+    pinned: [{ from: T(109, 23, 55), to: T(109, 24, 45), spec: ground('normal', [-12, -7, 1.6], LADDER_FOOT), seconds: 50 }],
+  },
+  // Mostly from the Sun's side (east of what it looks at): the suits lit, the shadows long.
+  moonwalk: {
+    focus: 'eagle',
+    shots: [shot(ground('wide', [8, 14, 1.7]), 7), shot(ground('tele', [70, 25, 3]), 7), shot(ground('ultraWide', [4, -9, 1.2]), 6), shot(ground('normal', [-2, 11, 1.6], AT_FLAG), 6)],
+    pinned: [
+      { from: T(109, 43, 32), to: T(109, 43, 55), spec: ground('normal', [-11, -6, 1.6], LADDER_FOOT), seconds: 23 },
+      { from: T(110, 10, 30), to: T(110, 11, 5), spec: ground('normal', [-4, 10, 1.6], AT_FLAG), seconds: 35 },
+      { from: T(110, 16, 25), to: T(110, 16, 40), spec: ground('wide', [-1, 12, 1.7], AT_FLAG), seconds: 15 },
+      { from: T(110, 59, 7), to: T(110, 59, 21), spec: ground('normal', [3, -18, 1.6], AT_LRRR), seconds: 14 },
+    ],
   },
   columbiaAlone: {
     focus: 'columbia',
@@ -100,7 +119,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   liftoff: {
     focus: 'eagle',
     shots: [shot(orbit('normal', [60, 120, 10]), 7), shot(orbit('tele', [400, 200, -5]), 7), shot(detail('normal', LM_TOP, [20, 60, 30]), 6), shot(orbit('longTele', [1500, 300, -3]), 7)],
-    pinned: [{ from: T(124, 21, 50), to: T(124, 22, 30), spec: ground('wide', 60, 45, 1.7), seconds: 40 }],
+    pinned: [{ from: T(124, 21, 50), to: T(124, 22, 30), spec: ground('wide', [60, 45, 1.7]), seconds: 40 }],
   },
   rendezvous: {
     focus: 'eagle',

@@ -4,7 +4,7 @@ import type { apollo11Tour as English } from '../en/apollo11Tour'
 
 export const apollo11Tour: typeof English = {
   title: 'Apollo 11: zum Mond und zurück, im echten Maßstab',
-  meta: 'Vom Erdorbit bis zur Wasserung auf der echten Bahn · 13 Stationen · etwa 25 Minuten',
+  meta: 'Vom Erdorbit bis zur Wasserung auf der echten Bahn · 14 Stationen · etwa 22 Minuten',
   stations: {
     earthOrbit: {
       title: 'Im Erdorbit',
@@ -56,6 +56,13 @@ export const apollo11Tour: typeof English = {
       text:
         'Sechseinhalb Stunden später steigt Armstrong die Leiter hinab. Um 2:56 Uhr Weltzeit am 21. Juli 1969 ' +
         'betritt er den Mond. Aldrin folgt zwanzig Minuten später.',
+    },
+    moonwalk: {
+      title: 'Der Mondspaziergang',
+      text:
+        'Aldrin steigt aus, und zweieinhalb Stunden lang arbeiten die beiden auf dem Mond: die Fernsehkamera auf ' +
+        'ihrem Stativ, die Flagge, ein Anruf des Präsidenten, dann die Experimente - ein Seismometer und ein ' +
+        'Spiegel für Laser von der Erde, der bis heute antwortet.',
     },
     columbiaAlone: {
       title: 'Columbia allein',

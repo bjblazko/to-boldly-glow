@@ -18,8 +18,9 @@ import { lunarGround, type Site } from './lunarGround'
 import { withBoulders } from './boulders'
 import { boulderField, craterField } from './craterField'
 import { terrainHeight, tileCircle, tranquilityTerrain } from './tranquilityTerrain'
-import { flattenOnto, groundAt, heightOver, heightOverPlane, loadTerrain, TERRAIN_FILES, type Ground } from './siteGround'
+import { flattenOnto, groundAt, heightOver, heightOverPlane, loadTerrain, siteWest, TERRAIN_FILES, type Ground } from './siteGround'
 import { EnginePlumes, type Plume } from './enginePlume'
+import { EvaRenderer } from './evaRenderer'
 import { burnsAt, NOZZLES } from './engineBurns'
 import { bounceFrom, EARTH_LIGHT, MOON_LIGHT, SPACE_FILL, type BodyLight } from './spaceLight'
 
@@ -34,6 +35,8 @@ const SHADOW_FILL = 0.22
 const GROUND_MATERIAL = { shininess: 4, shine: 0.02 }
 // The terrain's shadow map covers this much round the site (m): some 30 cm a texel.
 const SHADOW_FOCUS_M = 350
+// A moment Eagle stood on the Moon (GET, s).
+const ON_THE_GROUND = 110 * 3600
 
 interface SceneLight {
   toSun: Vec3
@@ -76,6 +79,9 @@ export class Apollo11CraftRenderer {
   private shadowsShown: number[] = []
   private plumesShown = false
   private shown: Slot[] = []
+  // The moonwalk on the terrain (evaRenderer.ts), and whether it is drawn this frame.
+  private eva: EvaRenderer | null = null
+  private evaShown = false
 
   constructor(private readonly models: ModelContext) {}
 
@@ -104,6 +110,7 @@ export class Apollo11CraftRenderer {
       this.groundHeight = terrainHeight(tile.tile, tile.raw, site)
       const terrainData = withBoulders(tranquilityTerrain(tile.tile, tile.raw, site), boulderField(craterField()), { ...site, heightAt: this.groundHeight, bounds: tile.tile.bounds })
       this.terrain = { model: terrainData.description, data: terrainData, renderer: await ModelRenderer.create(this.models, terrainData, TERRAIN_FILES, { shadows: true, detail }) }
+      this.eva = await EvaRenderer.create(this.models, site, this.groundHeight)
     }
     return { model: groundData.description, data: groundData, renderer: await ModelRenderer.create(this.models, groundData, 'textures', { detail }) }
   }
@@ -113,6 +120,7 @@ export class Apollo11CraftRenderer {
     if (!this.loaded) return
     for (const slot of this.shown) this.loaded[slot].renderer.encodeShadow(encoder)
     if (this.terrainShown) this.terrain?.renderer.encodeShadow(encoder)
+    if (this.evaShown) this.eva?.encodeShadows(encoder)
   }
 
   // `camera.km`: the camera relative to the scene's origin.
@@ -128,6 +136,15 @@ export class Apollo11CraftRenderer {
     for (const item of items) this.prepareOne(viewpoint, item, light, camera.km)
     if (ground) this.prepareGround(viewpoint, ground.world, scene.toSun)
     this.prepareShadows(viewpoint, items, ground, scene.toSun)
+    this.prepareEva(viewpoint, items, ground, scene)
+  }
+
+  // The moonwalk round the site, while the ground is drawn (Eagle's frame for its ladder).
+  private prepareEva(viewpoint: Viewpoint, items: Placed[], ground: Ground | null, scene: Apollo11Scene): void {
+    this.evaShown = ground !== null && this.eva !== null
+    if (!ground || !this.eva) return
+    const eagle = items.find((item) => item.slot === 'eagle')
+    this.eva.prepare(viewpoint, { get: scene.get, ground, eagle: eagle ? mat4.multiply(mat4.create(), eagle.world, actorMatrix(eagle.actor)) : null, toSun: scene.toSun })
   }
 
   // The burning engines' plumes, and the light on the craft: the Sun (and the bodies in its way),
@@ -208,6 +225,7 @@ export class Apollo11CraftRenderer {
   private drawGroundExtras(pass: GPURenderPassEncoder): void {
     if (this.terrainShown) this.terrain?.renderer.draw(pass)
     for (const i of this.shadowsShown) this.shadows?.[i].draw(pass)
+    if (this.evaShown) this.eva?.draw(pass)
   }
 
   draw(pass: GPURenderPassEncoder): void {
@@ -267,6 +285,7 @@ function siteStage(scene: Apollo11Scene, cast: CraftCast, cameraKm: Vec3): Place
   if (!site) return []
   const up = scene.moonUpAt(site)
   const m = mat4.fromTranslation(mat4.create(), [(site[0] - cameraKm[0]) * 1000, (site[1] - cameraKm[1]) * 1000, (site[2] - cameraKm[2]) * 1000])
-  mat4.multiply(m, m, eagleAttitude({ get: 1e9, velocity: [1, 0, 0], up, toOther: null, altitudeKm: 0 }))
+  // Upright as Eagle stood on the ground (its attitude at a moment there), its ladder to the west.
+  mat4.multiply(m, m, eagleAttitude({ get: ON_THE_GROUND, velocity: siteWest(scene) ?? [1, 0, 0], up, toOther: null, altitudeKm: 0 }))
   return [{ slot: 'site', actor: cast.site, world: m }]
 }

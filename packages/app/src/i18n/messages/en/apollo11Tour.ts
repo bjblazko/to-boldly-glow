@@ -4,7 +4,7 @@
 
 export const apollo11Tour = {
   title: 'Apollo 11: to the Moon and back, at true scale',
-  meta: 'Earth orbit to splashdown on the real path · 13 stations · about 25 minutes',
+  meta: 'Earth orbit to splashdown on the real path · 14 stations · about 22 minutes',
   stations: {
     earthOrbit: {
       title: 'In Earth orbit',
@@ -56,6 +56,13 @@ export const apollo11Tour = {
       text:
         'Six and a half hours later Armstrong climbs down the ladder. At 2:56 in the morning, Universal Time, on ' +
         '21 July 1969, he steps onto the Moon. Aldrin follows twenty minutes later.',
+    },
+    moonwalk: {
+      title: 'The moonwalk',
+      text:
+        'Aldrin climbs down, and for two hours and a half the two of them work on the Moon: the TV camera on its ' +
+        'tripod, the flag, a call from the President, then the experiments - a seismometer, and a mirror for ' +
+        'lasers from Earth that still answers today.',
     },
     columbiaAlone: {
       title: 'Columbia alone',
