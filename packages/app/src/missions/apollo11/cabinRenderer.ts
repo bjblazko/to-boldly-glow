@@ -5,9 +5,10 @@ import { EAGLE } from '../../learn/apollo/eagleVehicle'
 import { loadVehicleModel } from '../../learn/vehicle/vehicleAssets'
 import type { VehicleModel } from '../../learn/vehicle/vehicleConfig'
 import type { Vec3 } from '../../math/tuples'
-import type { ModelData } from '../../spacecraft/modelFile'
+import { loadModel, type ModelData } from '../../spacecraft/modelFile'
 import { ModelRenderer, type Lamp, type ModelContext } from '../../spacecraft/modelRenderer'
 import type { Craft } from './apollo11Scene'
+import { dskyAt } from './dskyTimeline'
 
 // The tour's cabins (shots.ts's cabin shots): Columbia's and Eagle's cockpits from the vehicle
 // lessons (Project Apollo - NASSP's), in their craft's model frame, drawn instead of the craft's
@@ -30,6 +31,12 @@ const SCATTER = { strength: 0.07, color: [1.0, 0.96, 0.9] as Vec3, cosRadius: 0 
 const WINDOW_GLOW: Record<Craft, Vec3[]> = { eagle: [[0.65, 5.0, 2.15], [-0.65, 5.0, 2.15]], columbia: [] }
 const GROUND_LIGHT = { color: [0.62, 0.6, 0.57] as Vec3, strength: 4.5, reach: 3.2 }
 const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
+const MATTE = { shininess: 1, shine: 0 }
+
+// Eagle's DSKY as it showed in the landing (dskyTimeline.ts): a face laid over the cockpit's own,
+// glowing - its lamps and its green display give their own light.
+const DSKY_FILES = 'models/eagle'
+const GLOW = 1.15
 
 interface Cockpit {
   config: VehicleModel
@@ -39,22 +46,27 @@ interface Cockpit {
 
 export class CabinRenderer {
   private shown: Cockpit | null = null
+  private dskyShown = false
 
-  private constructor(private readonly cockpits: Record<Craft, Cockpit>) {}
+  private constructor(
+    private readonly cockpits: Record<Craft, Cockpit>,
+    private readonly dsky: { data: ModelData; renderer: ModelRenderer },
+  ) {}
 
   static async create(models: ModelContext): Promise<CabinRenderer> {
     const load = async (config: VehicleModel): Promise<Cockpit> => {
       const { data } = await loadVehicleModel(models, config)
       return { config, data, renderer: await ModelRenderer.create(models, data, config.url, { shadows: true }) }
     }
-    const [columbia, eagle] = await Promise.all([load(COCKPITS.columbia), load(COCKPITS.eagle)])
-    return new CabinRenderer({ columbia, eagle })
+    const [columbia, eagle, dsky] = await Promise.all([load(COCKPITS.columbia), load(COCKPITS.eagle), loadModel(`${DSKY_FILES}/dsky`)])
+    return new CabinRenderer({ columbia, eagle }, { data: dsky, renderer: await ModelRenderer.create(models, dsky, DSKY_FILES) })
   }
 
   // `world`: the craft's model frame, camera-relative metres; `sunlit`: how much of the Sun reaches
   // the craft (0 in a body's shadow).
-  prepare(viewpoint: Viewpoint, frame: { craft: Craft | null; world: mat4; toSun: Vec3; sunlit: number }): void {
+  prepare(viewpoint: Viewpoint, frame: { craft: Craft | null; world: mat4; toSun: Vec3; sunlit: number; get: number }): void {
     this.shown = frame.craft ? this.cockpits[frame.craft] : null
+    this.prepareDsky(viewpoint, frame)
     if (!this.shown) return
     const { config, data, renderer } = this.shown
     const assemblies = data.description.assemblies
@@ -77,12 +89,22 @@ export class CabinRenderer {
     )
   }
 
+  private prepareDsky(viewpoint: Viewpoint, frame: { craft: Craft | null; world: mat4; toSun: Vec3; get: number }): void {
+    const state = frame.craft === 'eagle' ? dskyAt(frame.get) : null
+    this.dskyShown = state !== null
+    if (!state) return
+    const assemblies = this.dsky.data.description.assemblies
+    const pose = { world: frame.world, toSun: frame.toSun, explode: 0, highlight: NO_HIGHLIGHT, cut: 0, visibility: assemblies.map(({ id }) => (id === state ? 1 : 0)), light: { sun: 0, fill: GLOW }, materials: assemblies.map(() => MATTE), space: { bounce: null } }
+    this.dsky.renderer.update(viewpoint, pose, assemblies.map((assembly) => assembly.explode))
+  }
+
   encodeShadows(encoder: GPUCommandEncoder): void {
     this.shown?.renderer.encodeShadow(encoder)
   }
 
   draw(pass: GPURenderPassEncoder): void {
     this.shown?.renderer.draw(pass)
+    if (this.dskyShown) this.dsky.renderer.draw(pass)
   }
 }
 

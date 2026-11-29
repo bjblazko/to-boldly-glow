@@ -131,17 +131,17 @@ export class Apollo11CraftRenderer {
     const [viewpoint, cabinView] = views(world, camera, planes)
     const light = this.preparePlumes(viewpoint, scene, camera.km)
     for (const item of outside) this.prepareOne(viewpoint, item, light, camera.km)
-    this.prepareCabin(cabinView, items.find((item) => isCabinOf(item, camera.inside)), light, camera)
+    this.prepareCabin(cabinView, items.find((item) => isCabinOf(item, camera.inside)), light, { ...camera, get: scene.get })
     if (ground) this.prepareGround(viewpoint, ground.world, scene.toSun)
     this.prepareShadows(viewpoint, items, ground, scene.toSun)
     this.prepareEva(viewpoint, items, ground, scene)
   }
 
   // The cockpit the camera is in (none: not in one).
-  private prepareCabin(viewpoint: Viewpoint, item: Placed | undefined, light: SceneLight, camera: { km: Vec3; inside?: Craft | null }): void {
+  private prepareCabin(viewpoint: Viewpoint, item: Placed | undefined, light: SceneLight, camera: { km: Vec3; inside?: Craft | null; get: number }): void {
     const world = item ? mat4.multiply(mat4.create(), item.world, actorMatrix(item.actor)) : mat4.create()
     const at: Vec3 = [world[12] / 1000 + camera.km[0], world[13] / 1000 + camera.km[1], world[14] / 1000 + camera.km[2]]
-    this.cabin?.prepare(viewpoint, { craft: item ? (camera.inside ?? null) : null, world, toSun: light.toSun, sunlit: sunlit(at, light.shadows, light.toSun) })
+    this.cabin?.prepare(viewpoint, { craft: item ? (camera.inside ?? null) : null, world, toSun: light.toSun, sunlit: sunlit(at, light.shadows, light.toSun), get: camera.get })
   }
 
   // The moonwalk round the site, while the ground is drawn (Eagle's frame for its ladder).

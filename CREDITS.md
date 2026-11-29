@@ -407,6 +407,10 @@ times and places of the moonwalk are facts from the Apollo Lunar Surface Journal
 copyright Eric M. Jones and is not reproduced), NASA's Apollo 11 Mission Report and the NASA
 contractor report on the flags (Platoff, NASA CR 188251, 1993).
 
+The faces of Eagle's DSKY in the landing (`packages/app/public/models/eagle/dsky*`) are drawn for
+this project by `packages/data-pipeline/src/buildDsky.ts`; the programs and alarm codes and their
+times are facts from the Apollo Lunar Surface Journal's landing transcript.
+
 ## Comets, dwarf planets and asteroids
 
 The orbital elements of the named comets, dwarf planets and asteroids

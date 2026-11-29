@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - From inside the cabins: through Armstrong's window as he looks for a place to land, past
     the boulders, and as the ground falls away at liftoff; at Eagle's displays and keyboard; from
     Columbia's couch at its console and out of its window as it docks.
+  - Eagle's DSKY through the landing: P63, P64, P66 and P68 as they came, and the program
+    alarms - the first 1202 at 102:38:26 in real time, seen over Aldrin's shoulder.
   - Eagle closes in on Columbia along the docking axis, and after the docking it is cast off and
     drifts away before the way home.
 - Apollo, the lesson "The Launch Tower and the Crawler": the Saturn V on its mobile launcher beside

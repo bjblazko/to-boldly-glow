@@ -33,7 +33,8 @@
     "build-tranquility": "tsx src/buildTranquility.ts",
     "build-regolith": "tsx src/buildRegolith.ts",
     "build-moon-maps": "tsx src/buildMoonMaps.ts",
-    "build-eva": "tsx src/buildEva.ts"
+    "build-eva": "tsx src/buildEva.ts",
+    "build-dsky": "tsx src/buildDsky.ts"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

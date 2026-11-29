@@ -23,7 +23,8 @@ export const APOLLO11_STATIONS: TourStation[] = [
   { id: 'coast', from: T(4, 40), to: T(75, 40), seconds: 60 },
   { id: 'loi', from: T(75, 45), to: T(80, 20), seconds: 70, maxRate: 90, realTime: [around(T(75, 49, 50.37), 5, 20)] },
   { id: 'undocking', from: T(100, 11, 30), to: T(101, 40), seconds: 70, maxRate: 90, realTime: [around(T(100, 12), 10, 20), around(T(101, 36, 14), 10, 10)] },
-  { id: 'landing', from: T(102, 33), to: T(102, 46, 10), seconds: 180, maxRate: 90, realTime: [{ from: T(102, 44, 30), to: T(102, 46, 10) }] },
+  // With the first program alarm (1202, 102:38:26) in real time.
+  { id: 'landing', from: T(102, 33), to: T(102, 46, 10), seconds: 210, maxRate: 90, realTime: [{ from: T(102, 38, 20), to: T(102, 38, 50) }, { from: T(102, 44, 30), to: T(102, 46, 10) }] },
   { id: 'firstStep', from: T(109, 23), to: T(109, 25, 15), seconds: 90, realTime: [around(T(109, 24, 15), 25, 60)] },
   // The moonwalk, from Aldrin's climb down to the hatch closing: Aldrin stepping off the footpad,
   // the flag going up and his salute, the President's call, the laser reflector set down - the

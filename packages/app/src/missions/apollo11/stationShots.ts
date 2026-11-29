@@ -48,6 +48,10 @@ const EAGLE_EYE: Vec3 = [0.5, 5.28, 0.95]
 const EAGLE_OUT: Vec3 = [0.8, 4.0, 3.4]
 const EAGLE_DISPLAYS: Vec3 = [0.23, 5.21, 1.72]
 const EAGLE_DSKY: Vec3 = [0, 4.55, 1.55]
+// Over Aldrin's shoulder (the LM Pilot stood on the left, -X) at the DSKY's display (its upper half,
+// 4.71 m up), close.
+const ALDRIN_SHOULDER: Vec3 = [-0.3, 5.15, 1.05]
+const DSKY_DISPLAY: Vec3 = [0, 4.707, 1.494]
 // Lying on the couch, up is toward the head - toward the side hatch (+Z).
 const LYING_UP: Vec3 = [0, 0, 1]
 const COLUMBIA_EYE: Vec3 = [-0.5, 8.5, 0.95]
@@ -111,6 +115,8 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'eagle',
     shots: [shot(orbit('tele', [400, 90, -5]), 7), shot(inEagle('wide', EAGLE_EYE, EAGLE_DSKY), 6), shot(orbit('normal', [70, 150, 15]), 7), shot(detail('tele', FOOTPAD_EYE, [60, 40, 0]), 6), shot(orbit('longTele', [1200, 80, -3]), 7), shot(orbit('wide', [40, 200, 30]), 6)],
     pinned: [
+      // The first program alarm: 1202 on the DSKY, the PROG lamp lit.
+      { from: T(102, 38, 20), to: T(102, 38, 50), spec: inEagle('normal', ALDRIN_SHOULDER, DSKY_DISPLAY), seconds: 30 },
       // Armstrong at his window, looking for a place to set down past the boulders.
       { from: T(102, 43, 40), to: T(102, 44, 30), spec: inEagle('wide', EAGLE_EYE, EAGLE_OUT), seconds: 50 },
       { from: T(102, 44, 30), to: T(102, 45, 10), spec: ground('wide', [-180, 60, 1.7]), seconds: 40 },

@@ -1,0 +1,113 @@
+{
+ "vertexCount": 28,
+ "indexCount": 42,
+ "indexFormat": "uint16",
+ "draws": [
+  {
+   "texture": "dsky/p63.png",
+   "firstIndex": 0,
+   "indexCount": 6
+  },
+  {
+   "texture": "dsky/alarm1202.png",
+   "firstIndex": 6,
+   "indexCount": 6
+  },
+  {
+   "texture": "dsky/p64.png",
+   "firstIndex": 12,
+   "indexCount": 6
+  },
+  {
+   "texture": "dsky/alarm1201.png",
+   "firstIndex": 18,
+   "indexCount": 6
+  },
+  {
+   "texture": "dsky/alarm1202p64.png",
+   "firstIndex": 24,
+   "indexCount": 6
+  },
+  {
+   "texture": "dsky/p66.png",
+   "firstIndex": 30,
+   "indexCount": 6
+  },
+  {
+   "texture": "dsky/p68.png",
+   "firstIndex": 36,
+   "indexCount": 6
+  }
+ ],
+ "bounds": {
+  "min": [
+   -0.07400000095367432,
+   4.670584201812744,
+   1.4528414011001587
+  ],
+  "max": [
+   0.07400000095367432,
+   4.747658729553223,
+   1.5299160480499268
+  ]
+ },
+ "assemblies": [
+  {
+   "id": "p63",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "alarm1202",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "p64",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "alarm1201",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "alarm1202p64",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "p66",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "p68",
+   "explode": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "anchors": {}
+}
