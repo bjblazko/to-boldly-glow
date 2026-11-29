@@ -1,7 +1,29 @@
 import { defineConfig } from '@playwright/test'
 
+// Tests that need a real GPU: they read what lands in the frame, load a heavy scene (the large
+// models, the Apollo 11 tour) or boot the app twice. The CI runners have none - their software
+// WebGPU takes far too long or loses its device - so CI leaves them out; they run on a machine with
+// a GPU (npm run test:e2e). A single test elsewhere carries the tag @gpu instead.
+const GPU_SPECS = [
+  'apollo11Tour.spec.ts',
+  'columbiaLesson.spec.ts',
+  'coronaAndNightSide.spec.ts',
+  'eagleLesson.spec.ts',
+  'freeFlight.spec.ts',
+  'launcherLesson.spec.ts',
+  'moonPhasesLesson.spec.ts',
+  'rendering.spec.ts',
+  'saturnVLesson.spec.ts',
+  'skyAndSmallBodies.spec.ts',
+  'solarEclipseLesson.spec.ts',
+  'sunLook.spec.ts',
+]
+const withoutGpu = !!process.env.CI
+
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: withoutGpu ? GPU_SPECS : [],
+  grepInvert: withoutGpu ? /@gpu/ : undefined,
   forbidOnly: !!process.env.CI,
   webServer: {
     command: 'npm run dev',

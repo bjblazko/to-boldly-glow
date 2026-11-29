@@ -346,7 +346,7 @@ Run from the repo root:
 | `npm run build` | Builds the engine, then the app, for production |
 | `npm run build:offline --workspace=@toboldlyglow/app` | Builds the download that runs from the disk, and zips it (`packages/app/dist-offline/`) |
 | `npm test` | Unit tests across all three packages (Vitest) |
-| `npm run test:e2e` | Builds the app, then runs the Playwright e2e suite in a real browser |
+| `npm run test:e2e` | Builds the app, then runs the Playwright e2e suite in a real browser (all of it on a machine with a GPU; CI, which has none, leaves out the tests that need one - see `packages/app/playwright.config.ts`) |
 | `npm run typecheck` | `tsc --noEmit` for the app, its unit tests and e2e specs |
 | `npm run lint` | ESLint across the whole repo, including type-aware rules and clean-code limits |
 
