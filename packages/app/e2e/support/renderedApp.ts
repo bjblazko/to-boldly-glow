@@ -20,6 +20,10 @@ export async function openRenderedApp(page: Page, start: Date = DEFAULT_START): 
     if (await page.evaluate(() => document.querySelector<HTMLElement>('#scene')?.dataset.rendered === 'true')) break
     await page.waitForTimeout(50)
   }
+  // The bodies' name labels (off when Explore starts): tests find bodies in the picture by them.
+  // They lie over the canvas as page elements, so the rendered frames stay as they were.
+  await setDisplaySwitch(page, '#body-labels-toggle', true)
+  await renderFrames(page, 1)
   return errors
 }
 
@@ -80,6 +84,17 @@ export function meanAbsoluteDifference(a: CapturedFrame, b: CapturedFrame): numb
     sum += Math.abs(a.pixels[i] - b.pixels[i]) + Math.abs(a.pixels[i + 1] - b.pixels[i + 1]) + Math.abs(a.pixels[i + 2] - b.pixels[i + 2])
   }
   return sum / ((a.pixels.length / 4) * 3)
+}
+
+// How many pixels differ clearly between two frames (summed over red, green and blue by more than
+// `threshold`): a change in one small part of the picture, where the whole picture's mean hides it.
+export function changedPixels(a: CapturedFrame, b: CapturedFrame, threshold = 30): number {
+  let count = 0
+  for (let i = 0; i < a.pixels.length; i += 4) {
+    const d = Math.abs(a.pixels[i] - b.pixels[i]) + Math.abs(a.pixels[i + 1] - b.pixels[i + 1]) + Math.abs(a.pixels[i + 2] - b.pixels[i + 2])
+    if (d > threshold) count++
+  }
+  return count
 }
 
 // Drags the orbit camera from the canvas center by (dx, dy) pixels and renders the result.

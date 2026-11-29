@@ -7,10 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Links straight into every lesson and tour, down to the chapter or station:
+  `#lesson/apollo11/landing`, `#tour/voyager1/jupiter`, `#tour/grand/saturn`. The address bar
+  follows along, so it always holds a link to where one is.
+
 ## [0.8.0] - 2026-11-22
 
 ### Added
 
+- Apollo 11, the tour at true scale: from Earth orbit to entry on the reconstructed path, with
+  cameras that cut between lenses and sides, a jog and shuttle to move through it, and
+  Tranquility Base on NASA's terrain. The moonwalk has a station of its own:
+  - Armstrong climbs down and steps off; Aldrin follows.
+  - The flag goes up, and both stand by it for the President's call.
+  - The TV camera, the solar wind collector, the seismometer and the laser reflector are set out
+    where and when the record has them, and footprints spread round Eagle.
+  - From inside the cabins: through Armstrong's window as he looks for a place to land, past
+    the boulders, and as the ground falls away at liftoff; at Eagle's displays and keyboard; from
+    Columbia's couch at its console and out of its window as it docks.
+  - Eagle's DSKY through the landing: P63, P64, P66 and P68 as they came, and the program
+    alarms - the first 1202 at 102:38:26 in real time, seen over Aldrin's shoulder.
+  - Eagle closes in on Columbia along the docking axis, and after the docking it is cast off and
+    drifts away before the way home.
 - Apollo, the lesson "The Launch Tower and the Crawler": the Saturn V on its mobile launcher beside
   the 121 m umbilical tower, its nine service arms and the crew access arm, the hold-down arms that
   held it 8.9 s after ignition, the crawler-transporter that carried it all to the pad - and at

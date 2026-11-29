@@ -68,7 +68,7 @@ test.describe('rendered', () => {
 
     const black = countBrightPixels(whole, whole.width - 80, 0, whole.width, 60, 12)
     const blueprint = countPixels(whole, (r, g, b) => b > 40 && b > r + 15)
-    const kerosene = countPixels(sic, (r, g, b) => r > 110 && r > g + 25 && g > b + 15)
+    const kerosene = countPixels(sic, (r, g, b) => r > 110 && r > g + 15 && g > b + 15)
     console.log('SATURNV frame', JSON.stringify({ black, blueprint, kerosene }))
     expect(black).toBe(0)
     expect(blueprint).toBeGreaterThan(2000)

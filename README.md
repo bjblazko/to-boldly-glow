@@ -245,6 +245,9 @@ To run it from the source instead, or to work on it:
   through the chapters (the chapter counter lists them all to jump to), and the text card folds
   down to its title. Look around a scene as in Orbit - all the way round the Voyager probe and its
   record - and **Reset view** returns to the lesson's own.
+- **Links** — every lesson and tour can be linked straight into, down to the chapter or station
+  (`#lesson/apollo11/landing`, `#tour/voyager1/jupiter`, `#tour/grand/saturn`): the address bar
+  always holds the link to where you are.
 - **Things to look for** — fly behind Earth (or the Moon) until it covers the Sun: the exposure
   opens up and the Sun's corona appears in full, with its streamers and the red prominences at the
   limb. Earth's night side shows its city lights, and the aurora glows around both poles — best seen
@@ -343,7 +346,7 @@ Run from the repo root:
 | `npm run build` | Builds the engine, then the app, for production |
 | `npm run build:offline --workspace=@toboldlyglow/app` | Builds the download that runs from the disk, and zips it (`packages/app/dist-offline/`) |
 | `npm test` | Unit tests across all three packages (Vitest) |
-| `npm run test:e2e` | Builds the app, then runs the Playwright e2e suite in a real browser |
+| `npm run test:e2e` | Builds the app, then runs the Playwright e2e suite in a real browser (all of it on a machine with a GPU; CI, which has none, leaves out the tests that need one - see `packages/app/playwright.config.ts`) |
 | `npm run typecheck` | `tsc --noEmit` for the app, its unit tests and e2e specs |
 | `npm run lint` | ESLint across the whole repo, including type-aware rules and clean-code limits |
 

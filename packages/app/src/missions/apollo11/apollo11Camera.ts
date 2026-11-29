@@ -1,0 +1,169 @@
+import type { Vec3 } from '../../math/tuples'
+import type { Apollo11Scene, Craft } from './apollo11Scene'
+import type { Framing } from './chaseShot'
+import { craftAt, type CraftCast } from './craftChoreography'
+import { actorMatrix } from '../../learn/apolloRoute/closeupChoreography'
+import type { mat4 } from 'gl-matrix'
+import { craftPlaceKm, craftTurns } from './craftTurns'
+import { shotAt } from './director'
+import { flipShot, frame, type ShotContext, type ShotSpec } from './shots'
+import { sunlit } from './craftPass'
+import { STATION_SHOTS } from './stationShots'
+
+// The tour's camera at a moment: the director's shot for the station, framed on its craft. The
+// scene is centred on that craft first (its floating origin).
+
+export interface TourCamera {
+  framing: Framing
+  // Changes at a cut.
+  shotKey: string
+  subject: Craft
+}
+
+// How big each craft is (m), for a shot's share of the picture: the stack in Earth orbit, Columbia
+// with Eagle docked, Columbia, Eagle.
+// And its middle (m, model frame: the stack hangs the third stage below Columbia, Eagle docked
+// sits above its nose).
+function sizeOf(scene: Apollo11Scene, subject: Craft): { size: number; centre: Vec3 } {
+  if (subject === 'eagle') return { size: 8, centre: [0, 3.5, 0] }
+  const cast = craftAt(scene.get)
+  const models = cast.columbia.map((actor) => actor.model)
+  if (models.includes('saturnV')) return { size: 35, centre: [0, -12, 0] }
+  // Docked, or Eagle close by in Columbia's frame (the undocking, the last approach): the pair.
+  const pair = models.includes('lm') || cast.eagle?.frame === 'columbia'
+  return pair ? { size: 20, centre: [0, 9, 0] } : { size: 11, centre: [0, 5, 0] }
+}
+
+// A shot keeps the directions it started with - along the craft's way and up - for as long as it
+// runs: in sped-up time an orbit turns those round in seconds, and a camera tied to them would
+// whirl the stars round the picture. Kept between frames by the tour.
+export interface ShotMemory {
+  key: string
+  velocity: Vec3
+  up: Vec3
+  // Which side of the craft it stands on (shots.ts's flipShot), and whether it goes round with the
+  // orbit.
+  flipped: boolean
+  follows: boolean
+  // In a body's shadow when it started (it is shot against the Sun).
+  inShadow: boolean
+}
+
+export function tourCamera(scene: Apollo11Scene, at: { stationId: string; stationSeconds: number; get: number; take?: number; inOrbit?: boolean }, memory: { shot: ShotMemory | null; groundAt?: ShotContext['groundAt'] }): TourCamera | null {
+  const shot = shotAt(at.stationId, at.stationSeconds, at.get)
+  // A jump in mission time between takes is a cut, as a new shot is.
+  const running = { ...shot, key: `${shot.key}/${at.take ?? 0}` }
+  const subject: Craft = running.shot.subject ?? STATION_SHOTS[at.stationId].focus
+  scene.setMoment(at.get, subject)
+  const found = shotContext(scene, subject, running.seconds)
+  if (!found) return null
+  const context = { ...found, groundAt: memory.groundAt }
+  // In orbit the camera goes round with it, as the craft does (the ground stays put below); on the
+  // way between Earth and the Moon, and nearly at rest (on the ground, touching down), it keeps the
+  // directions the shot started with. Decided at the cut, with the side it stands on.
+  if (memory.shot?.key !== running.key) memory.shot = rememberShot(running, context, at.inOrbit === true)
+  const chosen = watchable(running.shot.spec, context)
+  const spec = memory.shot.inShadow ? inTheDark(chosen) : chosen
+  const kept = { ...context, flipped: memory.shot.flipped }
+  const steady = memory.shot.follows ? kept : { ...kept, velocity: memory.shot.velocity, up: memory.shot.up }
+  return { framing: aboveGround(frame(spec, steady), scene, memory.groundAt), shotKey: running.key, subject }
+}
+
+// A camera low beside a craft near the Moon (just lifted off, touching down) stands a few metres
+// over the ground at least: lifted straight up where the shot would put it under it.
+const CLEARANCE_M = 3
+function aboveGround(framing: Framing, scene: Apollo11Scene, groundAt: ShotContext['groundAt']): Framing {
+  const moon = scene.moonKm()
+  const site = scene.siteNowKm()
+  if (!site) return framing
+  const fromMoon = framing.eyeKm.map((v, k) => v - moon[k])
+  const radius = Math.hypot(...fromMoon)
+  const siteRadius = Math.hypot(...site.map((v, k) => v - moon[k]))
+  const ground = (siteGround(framing.eyeKm, site, scene, groundAt) + CLEARANCE_M) / 1000
+  const lift = siteRadius + ground - radius
+  if (lift <= 0) return framing
+  return { ...framing, eyeKm: framing.eyeKm.map((v, k) => v + (fromMoon[k] / radius) * lift) as Vec3 }
+}
+
+// The ground's height (m over the site's level) under a point near the site; the site's level
+// farther off.
+function siteGround(pointKm: Vec3, siteKm: Vec3, scene: Apollo11Scene, groundAt: ShotContext['groundAt']): number {
+  if (!groundAt) return 0
+  const up = scene.moonUpAt(siteKm)
+  const east = unitOf(crossOf([0, 0, 1], up))
+  const north = crossOf(up, east)
+  const off = pointKm.map((v, k) => (v - siteKm[k]) * 1000)
+  const dot = (a: Vec3) => off[0] * a[0] + off[1] * a[1] + off[2] * a[2]
+  return groundAt(dot(east), dot(north)) ?? 0
+}
+
+const crossOf = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const unitOf = (v: Vec3): Vec3 => {
+  const length = Math.hypot(...v) || 1
+  return [v[0] / length, v[1] / length, v[2] / length]
+}
+
+// What a shot keeps from its start: the directions, its side, and whether it goes round with the
+// orbit - in an orbit station, low over the body, and moving (not nearly at rest, touching down).
+function rememberShot(running: { key: string; shot: { spec: ShotSpec } }, context: ShotContext, orbitStation: boolean): ShotMemory {
+  const follows = orbitStation && Math.hypot(...context.velocity) > 0.05 && inOrbitAt(context)
+  const shadows = [{ centreKm: context.earthKm, radiusKm: 6378 }, { centreKm: context.moonKm, radiusKm: 1737.4 }]
+  const inShadow = running.shot.spec.kind !== 'ground' && sunlit(context.subjectKm, shadows, context.toSun) < 0.5
+  return { key: running.key, velocity: context.velocity, up: context.up, flipped: flipShot(running.shot.spec, context), follows, inShadow }
+}
+
+// In a body's shadow a far shot or a long lens would show a dim craft against a dark blur: the
+// camera comes in close instead (the craft gets a little more fill there, see the renderer).
+function inTheDark(spec: ShotSpec): ShotSpec {
+  const unreadable = spec.kind === 'body' || spec.kind === 'hull' || spec.lens === 'tele' || spec.lens === 'longTele'
+  return unreadable ? { kind: 'orbit', lens: 'normal', distance: 45, azimuth: spec.kind === 'orbit' ? spec.azimuth : 60, elevation: 15 } : spec
+}
+
+// A look from one craft at the other is a shot only while the other is near: kilometres off it is
+// lost in the picture.
+const WATCH_KM = 2
+function watchable(spec: ShotSpec, context: ShotContext): ShotSpec {
+  if (spec.kind !== 'watch' || !context.otherKm) return spec
+  const apart = Math.hypot(...context.otherKm.map((v, k) => v - context.subjectKm[k]))
+  return apart < WATCH_KM ? spec : { kind: 'orbit', lens: 'normal', distance: 60, azimuth: 120, elevation: 15 }
+}
+
+const ORBIT_KM = 3000
+// Whether the shot's craft is in orbit (low over its body).
+function inOrbitAt(context: ShotContext): boolean {
+  const earth = Math.hypot(...context.earthKm.map((v, k) => v - context.subjectKm[k])) - 6378
+  const moon = Math.hypot(...context.moonKm.map((v, k) => v - context.subjectKm[k])) - 1737.4
+  return Math.min(earth, moon) < ORBIT_KM
+}
+
+function shotContext(scene: Apollo11Scene, subject: Craft, seconds: number): ShotContext | null {
+  const cast = craftAt(scene.get)
+  const turns = craftTurns(scene, cast)
+  const [subjectKm, motion] = [craftPlaceKm(scene, cast, turns, subject), scene.motion(subject)]
+  if (!subjectKm || !motion) return null
+  const other: Craft = subject === 'eagle' ? 'columbia' : 'eagle'
+  const siteKm = scene.siteKm()
+  return {
+    seconds,
+    subjectKm,
+    turn: turns[subject] ?? turns.columbia!,
+    model: ownModel(cast, subject),
+    velocity: motion.velocity,
+    up: motion.up,
+    ...sizeOf(scene, subject),
+    earthKm: scene.earthKm(),
+    moonKm: scene.moonKm(),
+    toSun: scene.toSun,
+    otherKm: craftPlaceKm(scene, cast, turns, other),
+    otherTurn: turns[other],
+    // Before the landing the ground camera stands at the site itself (where Eagle will land).
+    siteKm: siteKm ?? scene.siteNowKm(),
+    siteUp: siteKm ? scene.moonUpAt(siteKm) : scene.moonUpAt(subjectKm),
+  }
+}
+
+// The subject's own model in its frame (actorMatrix): the CSM among Columbia's actors, Eagle's pose.
+function ownModel(cast: CraftCast, subject: Craft): mat4 | undefined {
+  const actor = subject === 'columbia' ? cast.columbia.find((a) => a.model === 'csm') : cast.eagle?.pose
+  return actor ? actorMatrix(actor) : undefined
+}
