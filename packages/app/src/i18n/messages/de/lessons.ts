@@ -68,6 +68,17 @@ export const lessons: Messages['lessons'] = {
           'und steiler einfallendes Sonnenlicht – Sommer. Ort A (Norden) bekommt kürzere Tage und flacheres ' +
           'Sonnenlicht – Winter.',
       },
+      'polar-day-night': {
+        title: 'Polartag und Polarnacht',
+        text:
+          'Um die Junisonnenwende ist der Norden so weit zur Sonne geneigt, dass alles innerhalb des ' +
+          'nördlichen Polarkreises (66,6° Nord, 90° minus die 23,4° Neigung) bei einer ganzen Drehung der ' +
+          'Erde im Licht bleibt: Ort A, auf der Breite Spitzbergens (78° Nord), kreist um den Pol, ohne je in ' +
+          'die Nachtseite zu kommen – die Sonne geht dort nicht unter. Ort B, ebenso weit im Süden innerhalb ' +
+          'des südlichen Polarkreises (von hier oben verdeckt), kommt nie aus dem Dunkeln: Polarnacht. Je näher am Pol, desto länger hält das an: am ' +
+          'Polarkreis selbst einen Tag, in Tromsø etwa zwei Monate, am Pol ein halbes Jahr. Im Dezember ist ' +
+          'es genau umgekehrt.',
+      },
     },
   },
   moonPhases: {

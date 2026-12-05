@@ -39,6 +39,8 @@ export const scene: Messages['scene'] = {
     equator: 'Äquator',
     reference: 'Bezug (⊥ zur Sonne)',
     towardSun: 'Richtung Sonne',
+    polarDay: 'Polarkreis: Polartag',
+    polarNight: 'Polarkreis: Polarnacht',
     moonOrbit: 'Mondbahn',
     earthOrbitPlane: 'Ebene der Erdbahn',
     eclipseGlasses: 'Durch die Finsternisbrille',

@@ -24,7 +24,7 @@ import type { ApolloRouteStage } from './apolloRoute/routeStage'
 export interface Chapter {
   id: string
   title: string
-  kind: 'orbit' | 'staged' | 'sizes' | EclipseChapterKind | PhasesChapterKind | VoyagerChapterKind | 'vehicle' | 'apolloRoute'
+  kind: 'orbit' | 'staged' | 'polar' | 'sizes' | EclipseChapterKind | PhasesChapterKind | VoyagerChapterKind | 'vehicle' | 'apolloRoute'
   seasonPhaseDegrees: number
   text: string
   // The eclipse lesson's chapters: how the Sun, Moon and Earth stand (see EclipseStage).

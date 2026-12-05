@@ -47,6 +47,14 @@ const CHAPTERS: Chapter[] = [
     kind: 'staged',
     seasonPhaseDegrees: 180,
   },
+  {
+    id: 'polar-day-night',
+    ...TEXT.chapters['polar-day-night'],
+    // At the June solstice, from above the north: the Arctic in daylight all round, the Antarctic
+    // in the dark (December is the same picture mirrored, as the text says).
+    kind: 'polar',
+    seasonPhaseDegrees: 0,
+  },
 ]
 
 export const SEASONS_LESSON: Lesson = {

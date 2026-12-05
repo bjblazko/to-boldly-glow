@@ -10,6 +10,8 @@ export class SeasonsLabels {
   readonly reference: HTMLElement
   readonly towardSun: HTMLElement
   readonly rightAngle: HTMLElement
+  readonly polarDay: HTMLElement
+  readonly polarNight: HTMLElement
 
   constructor(find: (selector: string) => HTMLElement) {
     this.locationA = find('#location-a-label')
@@ -20,6 +22,8 @@ export class SeasonsLabels {
     this.reference = find('#reference-line-label')
     this.towardSun = find('#toward-sun-label')
     this.rightAngle = find('#right-angle-label')
+    this.polarDay = find('#polar-day-label')
+    this.polarNight = find('#polar-night-label')
   }
 
   hideAll(): void {
@@ -32,6 +36,6 @@ export class SeasonsLabels {
   }
 
   private all(): HTMLElement[] {
-    return [this.locationA, this.locationB, this.tilt, this.axis, this.equator, this.reference, this.towardSun, this.rightAngle]
+    return [this.locationA, this.locationB, this.tilt, this.axis, this.equator, this.reference, this.towardSun, this.rightAngle, this.polarDay, this.polarNight]
   }
 }

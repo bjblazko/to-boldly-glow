@@ -17,37 +17,11 @@ import type { Chapter } from './lessonTypes'
 import { fitToRegion, sceneRegion } from './lessonFrame'
 import { lookAroundLimits, panLimitFor, ViewWatch, type ViewState } from './lookAround'
 import type { CameraPreset, ContentBounds, LessonShot } from './lessonShot'
-import { EARTH_STAGED_POSITION } from './seasons/seasonsScene'
+import { ORBIT_PRESET, POLAR_PRESET, STAGED_PRESET } from './seasons/seasonsShots'
 import { LINEUP_PLANETS_EXTENT, LINEUP_SUN_RADIUS, lineupSlot } from './sizes/sizesLineup'
 
 type ChapterKind = Chapter['kind']
 
-
-// Staged chapters: a true side profile. With world Y as the screen's up axis - exactly the axis
-// Earth's tilt leans away from - the tilt reads as an honest left/right lean in every chapter, and
-// elevation 0 keeps the view level instead of looking down on the equator. The target sits a few
-// units toward the Sun so Earth moves left, clearing its southern hemisphere of the lesson panel,
-// at the price of a slight (deliberately accepted) skew of the day/night line.
-const STAGED_PRESET: CameraPreset = {
-  target: [EARTH_STAGED_POSITION[0] - 4, 0, 0],
-  radius: 13,
-  azimuth: Math.PI / 2,
-  elevation: 0,
-  upAxis: [0, 1, 0],
-}
-
-// Orbit chapter: a fixed, shallow side view centered on the Sun, with the app's normal ecliptic-north
-// up. The camera stays still while Earth visibly glides around (a camera tracking Earth made it look
-// as if only the axis turned). The fixed axis leans within the world X-Z plane, so azimuth -PI/2
-// (looking along Y) shows its lean undistorted at every point of the orbit, and the low elevation
-// keeps the mostly-vertical axis from being foreshortened. Earth passes behind the Sun once a lap.
-const ORBIT_PRESET: CameraPreset = {
-  target: [0, 0, 0],
-  radius: 22,
-  azimuth: -Math.PI / 2,
-  elevation: 0.18,
-  upAxis: [...ECLIPTIC_NORTH],
-}
 
 // The eclipse lesson from space: a side view of the Sun, the Moon's orbit and Earth, a little
 // above the plane of Earth's orbit so the Moon's orbit opens up into an ellipse.
@@ -101,6 +75,7 @@ const MAX_ZOOM_OUT: Partial<Record<ChapterKind, number>> = { eclipseShadow: 1, e
 // groundPreset).
 const FIXED_PRESETS: Partial<Record<ChapterKind, CameraPreset>> = {
   staged: STAGED_PRESET,
+  polar: POLAR_PRESET,
   orbit: ORBIT_PRESET,
   eclipseOrbit: ECLIPSE_ORBIT_PRESET,
   eclipseShadow: ECLIPSE_SHADOW_PRESET,
@@ -184,6 +159,8 @@ interface Glide {
 const CONTENT_BOUNDS: Partial<Record<ChapterKind, ContentBounds>> = {
   // The axis's north end and label; Earth's southern limb and Location B; Earth's far limb and labels.
   staged: { top: 4.4, bottom: -2.7, halfWidth: 7.2 },
+  // The axis's north end; Earth's southern limb; the globe and its labels across.
+  polar: { top: 4.2, bottom: -2.8, halfWidth: 4 },
   // The axis above and below the orbit ellipse; sideways, the orbit circle plus labels.
   orbit: { top: 5.2, bottom: -5.2, halfWidth: 15 },
   // The lineup row and the labels under it; its width is already fitted by the preset.

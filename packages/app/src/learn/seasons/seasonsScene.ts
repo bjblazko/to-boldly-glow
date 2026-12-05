@@ -9,10 +9,11 @@ import type { Ephemeris } from '../../time/ephemeris'
 import { orbitPositionForPhase } from './overlayGeometry'
 import { OBLIQUITY_RADIANS, ORBIT_FIXED_POLE_DIRECTION, ORBIT_FIXED_TILT_MATRIX, seasonalPoleDirection, subsolarLatitude } from './seasonalPole'
 
-export type SeasonsChapterKind = 'staged' | 'orbit'
+// 'polar': a staged Earth at a solstice with the polar circles (stagedOverlay.ts's polar mode).
+export type SeasonsChapterKind = 'staged' | 'orbit' | 'polar'
 
 export function isSeasonsKind(kind: string): kind is SeasonsChapterKind {
-  return kind === 'staged' || kind === 'orbit'
+  return kind === 'staged' || kind === 'orbit' || kind === 'polar'
 }
 
 // The staged chapters are a diagram, not a scale model: Earth is held at a fixed spot next to the
@@ -82,7 +83,8 @@ export class SeasonsScene {
   // Laid out around a Compact-size Sun, whatever the explore view's scale toggle says.
   layout(kind: SeasonsChapterKind, ephemeris: Ephemeris): SceneLayout {
     const earth = kind === 'orbit' ? this.orbitingEarth() : this.stagedEarth()
-    return { sun: sunPose(ephemeris, 1), planets: [withHemisphereTints(earth)], moons: [] }
+    // The polar chapter is about day and night themselves: no tint over the line between them.
+    return { sun: sunPose(ephemeris, 1), planets: [kind === 'polar' ? earth : withHemisphereTints(earth)], moons: [] }
   }
 
   private snapToSeason(seasonPhaseDegrees: number): void {

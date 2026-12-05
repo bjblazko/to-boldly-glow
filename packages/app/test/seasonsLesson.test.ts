@@ -3,10 +3,10 @@ import { LESSONS_BY_ID } from '../src/learn/lessons/lessonCatalog'
 import { SEASONS_LESSON } from '../src/learn/lessons/seasons'
 
 describe('SEASONS_LESSON', () => {
-  it('has exactly 6 chapters in chronological order (1 continuously-animating real-orbit chapter, then the 5 staged ones)', () => {
-    expect(SEASONS_LESSON.chapters).toHaveLength(6)
+  it('has 7 chapters: the continuously-animating real-orbit chapter, the 5 staged ones in order, then polar day and night', () => {
+    expect(SEASONS_LESSON.chapters).toHaveLength(7)
     const ids = SEASONS_LESSON.chapters.map((c) => c.id)
-    expect(ids).toEqual(['orbit', 'intro', 'march-equinox', 'june-solstice', 'september-equinox', 'december-solstice'])
+    expect(ids).toEqual(['orbit', 'intro', 'march-equinox', 'june-solstice', 'september-equinox', 'december-solstice', 'polar-day-night'])
   })
 
   it('the orbit chapter is tagged kind "orbit" and the 5 staged chapters are tagged kind "staged"', () => {
@@ -22,6 +22,14 @@ describe('SEASONS_LESSON', () => {
       expect(chapter.seasonPhaseDegrees).toBeGreaterThanOrEqual(0)
       expect(chapter.seasonPhaseDegrees).toBeLessThan(360)
     }
+  })
+
+  it('shows polar day and night at the June solstice, naming both polar circles', () => {
+    const polar = SEASONS_LESSON.chapters.find((c) => c.id === 'polar-day-night')!
+    expect(polar.kind).toBe('polar')
+    expect(polar.seasonPhaseDegrees).toBe(0)
+    expect(polar.text).toContain('Arctic Circle')
+    expect(polar.text).toContain('Antarctic Circle')
   })
 
   it('the four staged solstice/equinox chapters use the four cardinal phases exactly once each', () => {

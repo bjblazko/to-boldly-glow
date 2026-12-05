@@ -2,7 +2,7 @@ import type { FilmLook } from '../bloom/filmLook'
 import type { CameraDirector, CameraSnapshot } from '../camera/cameraDirector'
 import type { Viewpoint } from '../camera/viewpoint'
 import type { DisplaySettings, LessonDisplaySnapshot } from '../hud/displaySettings'
-import { findPlanet, type SceneLayout } from '../scene/sceneLayout'
+import { findPlanet, type PlanetPose, type SceneLayout } from '../scene/sceneLayout'
 import type { Ephemeris } from '../time/ephemeris'
 import type { LearnModeController } from './learnModeController'
 import type { LessonCamera } from './lessonCamera'
@@ -172,17 +172,19 @@ export class LessonSession implements ScenePlayer {
   }
 
   updateOverlays(layout: SceneLayout, viewpoint: Viewpoint, { nowSeconds, sunBrightness }: LessonOverlayFrame): void {
-    const earth = findPlanet(layout, 'earth')
-    const kind = this.active ? this.chapter.kind : null
-    const frame = { viewpoint, nowSeconds, labels: this.parts.labels }
-    if (earth && kind === 'staged') this.stagedOverlay.update(earth, this.player.currentLesson.markerLatitudeDegrees, frame)
-    else if (earth && kind === 'orbit') this.orbitOverlay.update(earth, frame)
-    else this.parts.labels.hideAll()
-    const staged = this.stagedScene
+    this.updateSeasonsOverlay(findPlanet(layout, 'earth'), { viewpoint, nowSeconds, labels: this.parts.labels })
+    const shown = this.stagedScene
     for (const scene of this.parts.stagedScenes) {
-      if (scene === staged) scene.updateOverlays(layout, this.chapter, { viewpoint, nowSeconds, sunBrightness })
+      if (scene === shown) scene.updateOverlays(layout, this.chapter, { viewpoint, nowSeconds, sunBrightness })
       else scene.hideOverlays()
     }
+  }
+
+  private updateSeasonsOverlay(earth: PlanetPose | undefined, frame: { viewpoint: Viewpoint; nowSeconds: number; labels: SeasonsLabels }): void {
+    const kind = this.active ? this.chapter.kind : null
+    if (earth && (kind === 'staged' || kind === 'polar')) this.stagedOverlay.update(earth, { latitudeDegrees: this.player.currentLesson.markerLatitudeDegrees, polar: kind === 'polar' }, frame)
+    else if (earth && kind === 'orbit') this.orbitOverlay.update(earth, frame)
+    else this.parts.labels.hideAll()
   }
 
   // Right after the sky's backdrop, before the Sun, planets and moons.
@@ -207,7 +209,7 @@ export class LessonSession implements ScenePlayer {
   drawOverlays(pass: GPURenderPassEncoder): void {
     if (!this.active) return
     const { kind } = this.chapter
-    if (kind === 'staged') this.stagedOverlay.draw(pass)
+    if (kind === 'staged' || kind === 'polar') this.stagedOverlay.draw(pass)
     else if (kind === 'orbit') this.orbitOverlay.draw(pass)
     else this.stagedScene?.drawOverlays(pass, this.chapter)
   }

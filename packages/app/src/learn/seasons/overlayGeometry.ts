@@ -212,3 +212,22 @@ export function sunLeanLabel(subsolarLatitudeRadians: number): string {
   if (shown === '0.0') return labels.tiltSideways(formatFixed(0, 1))
   return (subsolarLatitudeRadians > 0 ? labels.tiltTowardSun : labels.tiltAwayFromSun)(formatFixed(degrees, 1))
 }
+
+// The Arctic and Antarctic circles: as far from the poles as the axis is tilted (23.4 degrees).
+// Inside them the Sun stays up all day around one solstice and down all day around the other.
+export const POLAR_CIRCLE_LATITUDE_DEGREES = 90 - 23.4
+
+// A closed ring along a circle of latitude (the equator at 0), in Earth's tilted frame.
+export function latitudeCirclePoints(earthWorld: mat4, radius: number, latitudeDegrees: number, segments: number): Float32Array {
+  const latitude = (latitudeDegrees * Math.PI) / 180
+  const ring = equatorRingPoints(mat4.create(), radius * Math.cos(latitude), segments)
+  const lifted = mat4.multiply(mat4.create(), earthWorld, mat4.fromTranslation(mat4.create(), [0, 0, radius * Math.sin(latitude)]))
+  for (let i = 0; i < ring.length; i += 3) ring.set(transformPoint(lifted, [ring[i], ring[i + 1], ring[i + 2]]), i)
+  return ring
+}
+
+// The longitude a spot fixed on the globe at `longitudeDegrees` has in the unspun tilted frame once
+// Earth has turned by `spinRadians` (the globe's model turns local +Y toward -X: sceneLayout.ts).
+export function spunLongitude(longitudeDegrees: number, spinRadians: number): number {
+  return longitudeDegrees - (spinRadians * 180) / Math.PI
+}
