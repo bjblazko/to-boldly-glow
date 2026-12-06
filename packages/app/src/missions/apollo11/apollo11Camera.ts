@@ -6,7 +6,7 @@ import { actorMatrix } from '../../learn/apolloRoute/closeupChoreography'
 import type { mat4 } from 'gl-matrix'
 import { craftPlaceKm, craftTurns } from './craftTurns'
 import { shotAt } from './director'
-import { flipShot, frame, type ShotContext, type ShotSpec } from './shots'
+import { aim, flipShot, frame, type ShotContext, type ShotSpec } from './shots'
 import { sunlit } from './craftPass'
 import { STATION_SHOTS } from './stationShots'
 
@@ -18,6 +18,11 @@ export interface TourCamera {
   // Changes at a cut.
   shotKey: string
   subject: Craft
+  // The subject's middle (km) and its size (m): where it is in the picture, and how big.
+  aimKm: Vec3
+  sizeM: number
+  // The shot as it was framed (after the stand-ins for the dark and for a craft too far to watch).
+  spec: ShotSpec
 }
 
 // How big each craft is (m), for a shot's share of the picture: the stack in Earth orbit, Columbia
@@ -49,7 +54,7 @@ export interface ShotMemory {
   inShadow: boolean
 }
 
-export function tourCamera(scene: Apollo11Scene, at: { stationId: string; stationSeconds: number; get: number; take?: number; inOrbit?: boolean }, memory: { shot: ShotMemory | null; groundAt?: ShotContext['groundAt'] }): TourCamera | null {
+export function tourCamera(scene: Apollo11Scene, at: { stationId: string; stationSeconds: number; get: number; take?: number; inOrbit?: boolean; aspect?: number }, memory: { shot: ShotMemory | null; groundAt?: ShotContext['groundAt'] }): TourCamera | null {
   const shot = shotAt(at.stationId, at.stationSeconds, at.get)
   // A jump in mission time between takes is a cut, as a new shot is.
   const running = { ...shot, key: `${shot.key}/${at.take ?? 0}` }
@@ -57,7 +62,7 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   scene.setMoment(at.get, subject)
   const found = shotContext(scene, subject, running.seconds)
   if (!found) return null
-  const context = { ...found, groundAt: memory.groundAt }
+  const context = { ...found, length: running.length, aspect: at.aspect, groundAt: memory.groundAt }
   // In orbit the camera goes round with it, as the craft does (the ground stays put below); on the
   // way between Earth and the Moon, and nearly at rest (on the ground, touching down), it keeps the
   // directions the shot started with. Decided at the cut, with the side it stands on.
@@ -66,7 +71,7 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   const spec = memory.shot.inShadow ? inTheDark(chosen) : chosen
   const kept = { ...context, flipped: memory.shot.flipped }
   const steady = memory.shot.follows ? kept : { ...kept, velocity: memory.shot.velocity, up: memory.shot.up }
-  return { framing: aboveGround(frame(spec, steady), scene, memory.groundAt), shotKey: running.key, subject }
+  return { framing: aboveGround(frame(spec, steady), scene, memory.groundAt), shotKey: running.key, subject, aimKm: aim(context), sizeM: context.size, spec }
 }
 
 // A camera low beside a craft near the Moon (just lifted off, touching down) stands a few metres

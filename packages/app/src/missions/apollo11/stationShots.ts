@@ -40,14 +40,13 @@ const LM_LADDER: Vec3 = [0, 1.4, 4.3]
 const FOOTPAD_EYE: Vec3 = [4.6, 0.6, 4.6]
 // In the cabins (the vehicle lessons' cockpits, their models' frames): in Eagle the Commander
 // standing at his window on the right (+X), eyes 5.28 m up - out of it, forward and down, at his
-// flight displays, at the guidance computer's keyboard low in the middle; in Columbia the
+// flight displays; in Columbia the
 // Commander lying on the left couch (-X), as the lesson has him - up at the main display console,
 // and out of his window, the one open way from there: left, forward (+Y) and toward the hatch
 // (found by casting rays through NASSP's cockpit).
 const EAGLE_EYE: Vec3 = [0.5, 5.28, 0.95]
 const EAGLE_OUT: Vec3 = [0.8, 4.0, 3.4]
 const EAGLE_DISPLAYS: Vec3 = [0.23, 5.21, 1.72]
-const EAGLE_DSKY: Vec3 = [0, 4.55, 1.55]
 // Over Aldrin's shoulder (the LM Pilot stood on the left, -X) at the DSKY's display (its upper half,
 // 4.71 m up), close.
 const ALDRIN_SHOULDER: Vec3 = [-0.3, 5.15, 1.05]
@@ -67,13 +66,13 @@ const AT_LRRR: Vec3 = [-3.5, -20.8, 0.8]
 const COLUMBIA_WINDOW: Vec3 = [0.6, 10.2, 0.4]
 
 // orbit(lens, [distance m, azimuth°, elevation°, drift °/s])
-const orbit = (lens: ShotSpec['lens'], [distance, azimuth, elevation, drift = 0]: number[]): ShotSpec => ({ kind: 'orbit', lens, distance, azimuth, elevation, drift })
+const orbit = (lens: ShotSpec['lens'], [distance, azimuth, elevation, drift = 0]: number[]): Extract<ShotSpec, { kind: 'orbit' }> => ({ kind: 'orbit', lens, distance, azimuth, elevation, drift })
 const body = (lens: ShotSpec['lens'], which: 'earth' | 'moon' | 'sun', share: number, aside = 0.5): ShotSpec => ({ kind: 'body', lens, body: which, share, aside })
 // detail(lens, point, [distance m, azimuth°, elevation°])
 const detail = (lens: ShotSpec['lens'], point: Vec3, [distance, azimuth, elevation]: number[]): ShotSpec => ({ kind: 'detail', lens, point, distance, azimuth, elevation })
 const hull = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3): ShotSpec => ({ kind: 'hull', lens, eye, look })
 // ground(lens, [east m, north m, height m], the point it looks at)
-const ground = (lens: ShotSpec['lens'], [east, north, height]: number[], look?: Vec3): ShotSpec => ({ kind: 'ground', lens, east, north, height, look })
+const ground = (lens: ShotSpec['lens'], [east, north, height]: number[], look?: Vec3): Extract<ShotSpec, { kind: 'ground' }> => ({ kind: 'ground', lens, east, north, height, look })
 const inEagle = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3): ShotSpec => ({ kind: 'cabin', lens, eye, look })
 const inColumbia = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3): ShotSpec => ({ kind: 'cabin', lens, eye, look, up: LYING_UP })
 const shot = (spec: ShotSpec, seconds: number, subject?: Craft): PlannedShot => ({ spec, seconds, subject })
@@ -111,16 +110,33 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'eagle',
     shots: [shot(orbit('normal', [60, 60, 20]), 7), shot({ kind: 'watch', lens: 'wide', from: COLUMBIA_WINDOW }, 7), shot(orbit('tele', [300, 200, 10]), 7), shot(detail('normal', FOOTPAD_EYE, [20, 40, 10]), 6), shot(orbit('longTele', [1500, 250, -3]), 7)],
   },
+  // The pilot of the camera language (spec 2026-12-06): the landing told beat by beat, each shot
+  // pinned to its stretch of the mission - no loop. Eagle came in from the east, flying west, the
+  // Sun low in the east behind it: the cameras on the ground stand east of it, the Sun at their back.
   landing: {
     focus: 'eagle',
-    shots: [shot(orbit('tele', [400, 90, -5]), 7), shot(inEagle('wide', EAGLE_EYE, EAGLE_DSKY), 6), shot(orbit('normal', [70, 150, 15]), 7), shot(detail('tele', FOOTPAD_EYE, [60, 40, 0]), 6), shot(orbit('longTele', [1200, 80, -3]), 7), shot(orbit('wide', [40, 200, 30]), 6)],
+    shots: [shot(orbit('normal', [80, 80, 10]), 10)],
     pinned: [
+      // Powered descent, engine first: from beside and above, the Moon's face below, arcing round.
+      { from: T(102, 33), to: T(102, 35), spec: { ...orbit('normal', [90, 60, 14]), to: { distance: 60, azimuth: 100 }, compose: [-0.3, 0.3] }, seconds: 15 },
+      // The two at their displays.
+      { from: T(102, 35), to: T(102, 37, 30), spec: inEagle('normal', EAGLE_EYE, EAGLE_DISPLAYS), seconds: 19 },
+      // From behind and above, the ground going by under it, pushing in.
+      { from: T(102, 37, 30), to: T(102, 38, 20), spec: { ...orbit('tele', [320, 165, 18]), to: { distance: 200 }, compose: [0, -0.3] }, seconds: 6 },
       // The first program alarm: 1202 on the DSKY, the PROG lamp lit.
       { from: T(102, 38, 20), to: T(102, 38, 50), spec: inEagle('normal', ALDRIN_SHOULDER, DSKY_DISPLAY), seconds: 30 },
-      // Armstrong at his window, looking for a place to set down past the boulders.
-      { from: T(102, 43, 40), to: T(102, 44, 30), spec: inEagle('wide', EAGLE_EYE, EAGLE_OUT), seconds: 50 },
-      { from: T(102, 44, 30), to: T(102, 45, 10), spec: ground('wide', [-180, 60, 1.7]), seconds: 40 },
-      { from: T(102, 45, 10), to: T(102, 46, 10), spec: ground('normal', [70, -40, 1.7]), seconds: 60 },
+      // Coming down, from the side, long lens: small over the ground.
+      { from: T(102, 38, 50), to: T(102, 41, 20), spec: { ...orbit('tele', [420, 95, 6]), compose: [0.3, 0.25] }, seconds: 19 },
+      // High gate: the pitch-over to upright (102:41:35), from beside, arcing.
+      { from: T(102, 41, 20), to: T(102, 42, 40), spec: { ...orbit('normal', [70, 85, 6]), to: { azimuth: 55 }, compose: [-0.3, 0.1] }, seconds: 10 },
+      // From the ground, far east, a tracking camera following it in.
+      { from: T(102, 42, 40), to: T(102, 43, 50), spec: { ...ground('tele', [900, -350, 2]), share: 0.12, compose: [-0.25, 0.2] }, seconds: 9 },
+      // Armstrong at his window, looking for a place past the boulders (in real time).
+      { from: T(102, 43, 50), to: T(102, 44, 40), spec: inEagle('wide', EAGLE_EYE, EAGLE_OUT), seconds: 50 },
+      // The last hundred feet, from the ground near by, the camera following it down.
+      { from: T(102, 44, 40), to: T(102, 45, 25), spec: { ...ground('normal', [70, -50, 1.7]), share: 0.22, compose: [0, 0.15] }, seconds: 45 },
+      // Contact light, engine stop: low beside a footpad, the dust settling.
+      { from: T(102, 45, 25), to: T(102, 46, 10), spec: { ...ground('wide', [16, -11, 0.8]), compose: [0.25, 0.2] }, seconds: 45 },
     ],
   },
   firstStep: {

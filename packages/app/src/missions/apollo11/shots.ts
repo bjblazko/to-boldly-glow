@@ -1,6 +1,7 @@
 import { mat4, vec3 } from 'gl-matrix'
 import type { Vec3 } from '../../math/tuples'
 import type { Framing } from './chaseShot'
+import { composeFraming } from './composition'
 
 // The tour's shots: what a camera does for a few seconds. Lenses as on 35 mm film (vertical field
 // of view 2 atan(12 / f)). Kinds:
@@ -20,23 +21,34 @@ export function lensFov(lens: Lens): number {
   return 2 * Math.atan(12 / LENSES[lens])
 }
 
+// compose: where the subject sits in the picture (composition.ts's screen point: -1..1 across and
+// up), the middle where not given.
+type Composed = { compose?: [number, number] }
+// to: where an orbit shot's camera has moved by the shot's end (eased): a push-in, an arc.
+type Moving = { to?: { distance?: number; azimuth?: number; elevation?: number } }
+
 export type ShotSpec =
-  | { kind: 'orbit'; lens: Lens; distance: number; azimuth: number; elevation: number; drift?: number }
+  | ({ kind: 'orbit'; lens: Lens; distance: number; azimuth: number; elevation: number; drift?: number } & Composed & Moving)
   // aside: where the body sits, a share of half the picture's height off the middle (0.5 if not given).
   | { kind: 'body'; lens: Lens; body: 'earth' | 'moon' | 'sun'; share: number; aside?: number }
   | { kind: 'hull'; lens: Lens; eye: Vec3; look: Vec3 }
-  | { kind: 'detail'; lens: Lens; point: Vec3; distance: number; azimuth: number; elevation: number }
-  // look: the point it looks at (m east, north and over the ground there), the craft where not given.
-  | { kind: 'ground'; lens: Lens; east: number; north: number; height: number; look?: Vec3 }
-  | { kind: 'watch'; lens: Lens; from: Vec3 }
+  | ({ kind: 'detail'; lens: Lens; point: Vec3; distance: number; azimuth: number; elevation: number } & Composed)
+  // look: the point it looks at (m east, north and over the ground there), the craft where not given;
+  // share: the lens zoomed to keep the craft that share of the picture's height as it comes and
+  // goes (a tracking camera's), between the widest and the longest lens.
+  | ({ kind: 'ground'; lens: Lens; east: number; north: number; height: number; look?: Vec3; share?: number } & Composed)
+  | ({ kind: 'watch'; lens: Lens; from: Vec3 } & Composed)
   // eye and look: points of the subject's model (m), in its cockpit; up: the crew's up there (its
   // model's +Y where not given: standing in Eagle - lying in Columbia it is toward their heads).
   | { kind: 'cabin'; lens: Lens; eye: Vec3; look: Vec3; up?: Vec3 }
 
 // What a shot needs to know at a moment (km relative to the scene's origin).
 export interface ShotContext {
-  // Tour seconds into the shot.
+  // Tour seconds into the shot (mission seconds for one pinned to mission time), and its length so.
   seconds: number
+  length?: number
+  // The picture's width over its height.
+  aspect?: number
   subjectKm: Vec3
   // The subject's attitude: its model frame to the scene's (rotation).
   turn: mat4
@@ -88,7 +100,8 @@ function modelPoint(c: ShotContext, point: Vec3, turn = c.turn, at = c.subjectKm
 }
 
 const at = (eyeKm: Vec3, lookKm: Vec3, up: Vec3, lens: Lens): Framing => ({ eyeKm, lookKm, up, fov: lensFov(lens) })
-const aim = (c: ShotContext): Vec3 => modelPoint(c, c.centre)
+// The subject's middle, what a shot aims at (km).
+export const aim = (c: ShotContext): Vec3 => modelPoint(c, c.centre)
 
 // A camera beside the craft sees it lit from the side, a little from behind - not from its dark
 // side: of the shot's azimuth and the one opposite, the one whose view has the Sun nearer to 60
@@ -138,10 +151,30 @@ function litDirection(c: ShotContext, azimuth: number, elevation: number): Vec3 
   return orbitDirection(c, azimuth + (c.flipped ? 180 : 0), elevation)
 }
 
+// How far into its move the shot is (0 to 1, eased in and out).
+function progress(c: ShotContext): number {
+  const t = c.length ? Math.min(1, Math.max(0, c.seconds / c.length)) : 0
+  return t * t * (3 - 2 * t)
+}
+
+function moved(spec: Extract<ShotSpec, { kind: 'orbit' }>, c: ShotContext): { distance: number; azimuth: number; elevation: number } {
+  const p = progress(c)
+  const lerp = (from: number, to: number | undefined) => from + ((to ?? from) - from) * p
+  return { distance: lerp(spec.distance, spec.to?.distance), azimuth: lerp(spec.azimuth, spec.to?.azimuth), elevation: lerp(spec.elevation, spec.to?.elevation) }
+}
+
+// The field of view that keeps the subject `share` of the picture's height from `eyeKm`.
+function zoomed(c: ShotContext, eyeKm: Vec3, lookKm: Vec3, share: number): number {
+  const distanceKm = Math.hypot(lookKm[0] - eyeKm[0], lookKm[1] - eyeKm[1], lookKm[2] - eyeKm[2])
+  const fov = 2 * Math.atan(c.size / 1000 / (2 * share * distanceKm))
+  return Math.min(lensFov('ultraWide'), Math.max(lensFov('longTele'), fov))
+}
+
 const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>, c: ShotContext) => Framing } = {
   orbit: (spec, c) => {
-    const direction = litDirection(c, spec.azimuth + (spec.drift ?? 0) * c.seconds, spec.elevation)
-    return at(add(aim(c), direction, spec.distance / 1000), aim(c), c.up, spec.lens)
+    const { distance, azimuth, elevation } = moved(spec, c)
+    const direction = litDirection(c, azimuth + (spec.drift ?? 0) * c.seconds, elevation)
+    return at(add(aim(c), direction, distance / 1000), aim(c), c.up, spec.lens)
   },
   body: (spec, c) => {
     const middle = aim(c)
@@ -174,7 +207,8 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
     const onSite = (de: number, dn: number, up: number) => add(add(add(c.siteKm!, east, de / 1000), north, dn / 1000), c.siteUp!, up / 1000)
     const eye = onSite(e, n, standing)
     const look = spec.look ? onSite(spec.look[0], spec.look[1], spec.look[2] + (c.groundAt?.(spec.look[0], spec.look[1]) ?? 0)) : aim(c)
-    return at(eye, look, c.siteUp, spec.lens)
+    const framing = at(eye, look, c.siteUp, spec.lens)
+    return spec.share ? { ...framing, fov: zoomed(c, eye, look, spec.share) } : framing
   },
   watch: (spec, c) => {
     if (!c.otherKm || !c.otherTurn) return FRAMINGS.orbit({ kind: 'orbit', lens: spec.lens, distance: 40, azimuth: 0, elevation: 15 }, c)
@@ -183,5 +217,9 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
 }
 
 export function frame(spec: ShotSpec, context: ShotContext): Framing {
-  return (FRAMINGS[spec.kind] as (spec: ShotSpec, c: ShotContext) => Framing)(spec, context)
+  const framing = (FRAMINGS[spec.kind] as (spec: ShotSpec, c: ShotContext) => Framing)(spec, context)
+  // Composed on the subject (a ground camera told where to look looks there).
+  const compose = 'compose' in spec ? spec.compose : undefined
+  if (!compose || (spec.kind === 'ground' && spec.look)) return framing
+  return composeFraming(framing, aim(context), compose, context.aspect ?? 16 / 9)
 }

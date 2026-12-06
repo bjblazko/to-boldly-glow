@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The seasons lesson: a chapter on polar day and polar night - Earth at the June solstice from
   above, the Arctic Circle lying all on the day side, a place at Svalbard's latitude going round
   the pole in daylight all day (its counterpart in the south in the dark). Not narrated yet.
+- Apollo 11 tour: the landing told shot by shot along its beats (descent, the displays, the first
+  alarm, the pitch-over, a tracking camera on the ground, Armstrong at his window in real time, the
+  last hundred feet, contact) instead of a loop of shots; shots composed off-centre, cameras that
+  move during a shot, ground cameras that zoom to keep Eagle in the picture.
+- `npm run storyboard` (packages/app): every shot of the Apollo 11 tour rendered at its start,
+  middle and end as contact sheets, with where the subject sits and how big it is.
 
 ## [0.8.0] - 2026-11-22
 

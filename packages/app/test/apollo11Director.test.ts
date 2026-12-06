@@ -8,10 +8,23 @@ import { APOLLO11_STATIONS } from '../src/missions/apollo11/apollo11Stations'
 const FAR = new Set(['body'])
 const CLOSE = new Set(['detail', 'hull', 'watch', 'ground'])
 
+// A station told beat by beat (the camera language's pilot, spec 2026-12-06): its pinned shots
+// cover all of it, one after the other; the others play their list round.
+function beats(stationId: string): boolean {
+  const station = APOLLO11_STATIONS.find((s) => s.id === stationId)!
+  const pins = [...(STATION_SHOTS[stationId].pinned ?? [])].sort((a, b) => a.from - b.from)
+  return pins.length > 0 && pins[0].from <= station.from && pins.at(-1)!.to >= station.to && pins.every((p, i) => i === 0 || p.from === pins[i - 1].to)
+}
+const sequence = (stationId: string) => (beats(stationId) ? [...STATION_SHOTS[stationId].pinned!].sort((a, b) => a.from - b.from) : STATION_SHOTS[stationId].shots)
+
 describe("the tour's shots", () => {
+  it('tells the landing beat by beat', () => {
+    expect(beats('landing')).toBe(true)
+  })
+
   it('has shots for every station, a far one and a close one among them', () => {
     for (const station of APOLLO11_STATIONS) {
-      const specs = STATION_SHOTS[station.id].shots.map((s) => s.spec)
+      const specs = sequence(station.id).map((s) => s.spec)
       const kinds = specs.map((s) => s.kind)
       // Far: a body behind the craft - or on the Moon's ground, a long lens from far off.
       const far = (s: (typeof specs)[number]) => FAR.has(s.kind) || (s.kind === 'ground' && (s.lens === 'tele' || s.lens === 'longTele')) || (s.kind === 'orbit' && s.distance >= 1000)
@@ -21,20 +34,22 @@ describe("the tour's shots", () => {
   })
 
   it('never cuts to the same lens and kind again', () => {
-    for (const [id, plan] of Object.entries(STATION_SHOTS)) {
-      plan.shots.forEach((shot, i) => {
-        const next = plan.shots[(i + 1) % plan.shots.length]
+    for (const id of Object.keys(STATION_SHOTS)) {
+      const shots = sequence(id)
+      // Played round, the last shot is followed by the first; told beat by beat, by nothing.
+      shots.slice(0, beats(id) ? -1 : undefined).forEach((shot, i) => {
+        const next = shots[(i + 1) % shots.length]
         expect(shot.spec.lens === next.spec.lens && shot.spec.kind === next.spec.kind, `${id} ${i}`).toBe(false)
       })
     }
   })
 
   it('plays them in turn, the same at the same place, and a pinned moment wins', () => {
-    const first = shotAt('landing', 0, 102 * 3600 + 33 * 60)
-    const later = shotAt('landing', 8, 102 * 3600 + 34 * 60)
+    const first = shotAt('liftoff', 0, 124 * 3600 + 20 * 60)
+    const later = shotAt('liftoff', 8, 124 * 3600 + 21 * 60)
     expect(first.key).not.toBe(later.key)
-    expect(shotAt('landing', 8, 102 * 3600 + 34 * 60)).toEqual(later)
-    expect(shotAt('landing', 150, 102 * 3600 + 45 * 60).shot.spec.kind).toBe('ground')
+    expect(shotAt('liftoff', 8, 124 * 3600 + 21 * 60)).toEqual(later)
+    expect(shotAt('liftoff', 30, 124 * 3600 + 22 * 60).shot.spec.kind).toBe('ground')
   })
 })
 

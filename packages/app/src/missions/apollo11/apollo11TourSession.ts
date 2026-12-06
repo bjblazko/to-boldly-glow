@@ -19,8 +19,9 @@ import { Apollo11Scene, KM_PER_UNIT, type Craft } from './apollo11Scene'
 import { APOLLO11_STATIONS } from './apollo11Stations'
 import { loadApollo11Trajectory } from './apollo11Trajectory'
 import { worldFloorUnits, type Framing } from './chaseShot'
-import { tourCamera, type ShotMemory } from './apollo11Camera'
+import { tourCamera, type ShotMemory, type TourCamera } from './apollo11Camera'
 import type { Site } from './lunarGround'
+import { exposeStoryboard } from './storyboardHook'
 
 export interface Apollo11TourParts {
   camera: CameraDirector
@@ -37,8 +38,9 @@ interface Running {
   scene: Apollo11Scene
   borrowed: { camera: CameraSnapshot; display: LessonDisplaySnapshot; maxRadius: number; fov: number }
   framing: Framing | null
-  // Whose shot it is (the craft whose cabin an inside shot is in).
+  // Whose shot it is (the craft whose cabin an inside shot is in), and the camera last placed.
   subject?: Craft
+  camera?: TourCamera | null
   // The jog and shuttle's speed (0: the tour plays as it does).
   rate: number
   // The running shot's directions, kept for as long as it runs.
@@ -138,9 +140,10 @@ export class Apollo11TourSession implements ScenePlayer {
     const moment = advance(running, deltaSeconds)
     running.groundAt = this.craft.groundHeight ?? undefined
     const station = APOLLO11_STATIONS[moment.stationIndex]
-    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, inOrbit: station.maxRate !== undefined }, running)
+    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, inOrbit: station.maxRate !== undefined, aspect: globalThis.innerWidth / Math.max(1, globalThis.innerHeight) }, running)
     const focus: Craft = camera?.subject ?? 'columbia'
     running.subject = focus
+    running.camera = camera
     if (camera) this.steer(running, camera.framing)
     this.parts.ui.update({ stationIndex: moment.stationIndex, fade: moment.fade, paused: running.rate === 0 && (moment.paused || moment.ended), travelling: false }, this.status(running, moment, focus))
     this.parts.shuttle.update()
@@ -242,8 +245,9 @@ function siteOf(scene: Apollo11Scene): Site {
 }
 
 // The tour as the jog and shuttle drive it: shuttling holds the tour's own play, letting go leaves
-// it standing where it got to.
+// it standing where it got to. (On the dev server the storyboard drives it too.)
 function scrubbable(running: Running): Scrubbable {
+  exposeStoryboard(running.clock, STATION_STARTS, () => running.camera ?? null)
   const texts = msg.missions.apollo11.stations
   let start = 0
   const stations = APOLLO11_STATIONS.map((station) => {
