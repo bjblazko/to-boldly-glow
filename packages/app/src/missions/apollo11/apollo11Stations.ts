@@ -14,16 +14,17 @@ export const APOLLO11_STATIONS: TourStation[] = [
   { id: 'earthOrbit', from: T(0, 11, 49.33), to: T(2, 44), seconds: 50, maxRate: 90 },
   // To the stack coasting out, some minutes after the burn (the docking station takes it up at 3:15).
   { id: 'tli', from: T(2, 44), to: T(2, 58), seconds: 90, realTime: [around(T(2, 44, 16.2), 16.2, 20)] },
+  // To Eagle pulled out of the third stage (the evasive manoeuvre after it is left out).
   {
     id: 'docking',
     from: T(3, 15),
-    to: T(4, 20),
-    seconds: 120,
-    realTime: [around(T(3, 15, 23), 8, 22), around(T(3, 24, 3.7), 25, 15), around(T(4, 17, 3), 10, 15)],
+    to: T(4, 17, 18),
+    seconds: 150,
+    realTime: [around(T(3, 15, 23), 23, 22), around(T(3, 24, 3.7), 25, 15), around(T(4, 17, 3), 10, 15)],
   },
   { id: 'coast', from: T(4, 40), to: T(75, 40), seconds: 60 },
-  { id: 'loi', from: T(75, 45), to: T(80, 20), seconds: 70, maxRate: 90, realTime: [around(T(75, 49, 50.37), 5, 20)] },
-  { id: 'undocking', from: T(100, 11, 30), to: T(101, 40), seconds: 70, maxRate: 90, realTime: [around(T(100, 12), 10, 20), around(T(101, 36, 14), 10, 10)] },
+  { id: 'loi', from: T(75, 49, 30), to: T(80, 20), seconds: 70, maxRate: 90, realTime: [around(T(75, 49, 50.37), 20.37, 20)] },
+  { id: 'undocking', from: T(100, 11, 30), to: T(101, 36, 24), seconds: 90, maxRate: 90, realTime: [around(T(100, 12), 30, 20), around(T(101, 36, 14), 10, 10)] },
   // With the first program alarm (1202, 102:38:26) in real time, and from Armstrong's look out for a
   // place to land on.
   { id: 'landing', from: T(102, 33), to: T(102, 46, 10), seconds: 250, maxRate: 90, realTime: [{ from: T(102, 38, 20), to: T(102, 38, 50) }, { from: T(102, 43, 50), to: T(102, 46, 10) }] },
@@ -43,7 +44,7 @@ export const APOLLO11_STATIONS: TourStation[] = [
   { id: 'liftoff', from: T(124, 20), to: T(124, 40), seconds: 120, maxRate: 90, realTime: [around(T(124, 22, 0.79), 10, 50)] },
   // On to the ascent stage cast off: Eagle drifting away (130:09:31.2).
   { id: 'rendezvous', from: T(125, 15), to: T(130, 10, 30), seconds: 150, maxRate: 90, realTime: [around(T(128, 3), 30, 20), around(T(130, 9, 31.2), 4, 26)] },
-  { id: 'tei', from: T(135, 20), to: T(194, 40), seconds: 70, realTime: [around(T(135, 23, 42.28), 10, 20)] },
+  { id: 'tei', from: T(135, 23, 32), to: T(194, 40), seconds: 70, realTime: [around(T(135, 23, 42.28), 10.28, 20)] },
   { id: 'entry', from: T(194, 45), to: T(195, 3, 5.7), seconds: 120, realTime: [around(T(194, 49, 12.7), 10, 15), around(T(195, 3, 5.7), 15, 0)] },
 ]
 

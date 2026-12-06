@@ -17,8 +17,8 @@ describe("the tour's camera over the whole tour", () => {
     // Ten frames a second, all but the last second (the path ends at entry interface).
     for (let t = 0; t < clock.length - 1; t += 0.1) {
       clock.seek(t)
-      const { stationIndex, get, take } = clock.moment
-      const camera = tourCamera(scene, { stationId: APOLLO11_STATIONS[stationIndex].id, stationSeconds: t - starts[stationIndex], get, take, inOrbit: APOLLO11_STATIONS[stationIndex].maxRate !== undefined }, memory)
+      const { stationIndex, get, take, piece } = clock.moment
+      const camera = tourCamera(scene, { stationId: APOLLO11_STATIONS[stationIndex].id, stationSeconds: t - starts[stationIndex], get, take, piece, inOrbit: APOLLO11_STATIONS[stationIndex].maxRate !== undefined }, memory)
       if (!camera) continue
       const { eyeKm, lookKm, up, fov } = camera.framing
       if (![...eyeKm, ...lookKm, ...up, fov].every(Number.isFinite)) problems.push(`not a number at ${t.toFixed(1)} s`)
@@ -39,18 +39,18 @@ describe("the tour's camera over the whole tour", () => {
   }, 300_000)
 })
 
-describe("the tour's cabin shots", () => {
-  it('stand in the cockpit of the craft as it is drawn, also while Columbia turns round for Eagle', async () => {
+describe("the tour's shots on the craft", () => {
+  it('stand on the craft as it is drawn, also while Columbia is turned round for Eagle', async () => {
     const { mat4, vec3 } = await import('gl-matrix')
     const { actorMatrix } = await import('../src/learn/apolloRoute/closeupChoreography')
     const { craftAt } = await import('../src/missions/apollo11/craftChoreography')
     const { craftTurns } = await import('../src/missions/apollo11/craftTurns')
     const { STATION_SHOTS } = await import('../src/missions/apollo11/stationShots')
     const scene = new Apollo11Scene(realApollo11Trajectory())
-    const pinned = STATION_SHOTS.docking.pinned![0]
+    // Over Columbia's shoulder to Eagle, while it is turned round in its frame.
+    const pinned = STATION_SHOTS.docking.pinned!.find((p) => p.spec.kind === 'hull')!
     const get = (pinned.from + pinned.to) / 2
     const camera = tourCamera(scene, { stationId: 'docking', stationSeconds: 0, get }, { shot: null })!
-    expect(camera.framing.inside).toBe(true)
     // Where the renderer draws Columbia's model (its CSM actor in Columbia's frame).
     const cast = craftAt(get)
     const actor = cast.columbia.find((a) => a.model === 'csm')!

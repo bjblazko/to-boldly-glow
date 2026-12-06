@@ -5,7 +5,7 @@ import { craftAt, type CraftCast } from './craftChoreography'
 import { actorMatrix } from '../../learn/apolloRoute/closeupChoreography'
 import type { mat4 } from 'gl-matrix'
 import { craftPlaceKm, craftTurns } from './craftTurns'
-import { shotAt } from './director'
+import { shotAt, type Take } from './director'
 import { aim, flipShot, frame, type ShotContext, type ShotSpec } from './shots'
 import { sunlit } from './craftPass'
 import { STATION_SHOTS } from './stationShots'
@@ -54,10 +54,15 @@ export interface ShotMemory {
   inShadow: boolean
 }
 
-export function tourCamera(scene: Apollo11Scene, at: { stationId: string; stationSeconds: number; get: number; take?: number; inOrbit?: boolean; aspect?: number }, memory: { shot: ShotMemory | null; groundAt?: ShotContext['groundAt'] }): TourCamera | null {
-  const shot = shotAt(at.stationId, at.stationSeconds, at.get)
-  // A jump in mission time between takes is a cut, as a new shot is.
-  const running = { ...shot, key: `${shot.key}/${at.take ?? 0}` }
+// The director's shot; a jump in mission time between takes is a cut, as a new shot is.
+function directed(at: { stationId: string; stationSeconds: number; get: number; take?: number; piece?: Omit<Take, 'index'> }): ReturnType<typeof shotAt> {
+  const take = at.take ?? 0
+  const shot = shotAt(at.stationId, at.stationSeconds, at.get, at.piece && { ...at.piece, index: take })
+  return { ...shot, key: `${shot.key}/${take}` }
+}
+
+export function tourCamera(scene: Apollo11Scene, at: { stationId: string; stationSeconds: number; get: number; take?: number; piece?: Omit<Take, 'index'>; inOrbit?: boolean; aspect?: number }, memory: { shot: ShotMemory | null; groundAt?: ShotContext['groundAt'] }): TourCamera | null {
+  const running = directed(at)
   const subject: Craft = running.shot.subject ?? STATION_SHOTS[at.stationId].focus
   scene.setMoment(at.get, subject)
   const found = shotContext(scene, subject, running.seconds)
@@ -124,8 +129,8 @@ function inTheDark(spec: ShotSpec, size: number): ShotSpec {
   const unreadable = spec.kind === 'body' || spec.kind === 'hull' || spec.lens === 'tele' || spec.lens === 'longTele'
   if (!unreadable) return spec
   // Near enough to read, far enough to see all of it (the stack is 35 m long, Columbia 11).
-  const close = { kind: 'orbit', lens: 'normal', distance: Math.max(45, size * 3.5), azimuth: 60, elevation: 15 } as const
-  return spec.kind === 'orbit' ? { ...spec, ...close, azimuth: spec.azimuth, elevation: spec.elevation, to: spec.to && { ...spec.to, distance: undefined } } : close
+  const close: Extract<ShotSpec, { kind: 'orbit' }> = { kind: 'orbit', lens: 'normal', distance: Math.max(45, size * 3.5), azimuth: 60, elevation: 15, compose: [-0.25, 0.1] }
+  return spec.kind === 'orbit' ? { ...spec, ...close, azimuth: spec.azimuth, elevation: spec.elevation, compose: spec.compose ?? close.compose, to: spec.to && { ...spec.to, distance: undefined } } : close
 }
 
 // A look from one craft at the other is a shot only while the other is near: kilometres off it is
@@ -134,7 +139,7 @@ const WATCH_KM = 2
 function watchable(spec: ShotSpec, context: ShotContext): ShotSpec {
   if (spec.kind !== 'watch' || !context.otherKm) return spec
   const apart = Math.hypot(...context.otherKm.map((v, k) => v - context.subjectKm[k]))
-  return apart < WATCH_KM ? spec : { kind: 'orbit', lens: 'normal', distance: 60, azimuth: 120, elevation: 15 }
+  return apart < WATCH_KM ? spec : { kind: 'orbit', lens: 'normal', distance: 60, azimuth: 120, elevation: 15, compose: [0.25, 0.1] }
 }
 
 const ORBIT_KM = 3000

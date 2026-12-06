@@ -23,6 +23,10 @@ describe('composing a shot', () => {
   })
 })
 
+// Shots that show something other than the craft's middle where they are composed: a body behind
+// it, a part of it, the hull from on it (and a ground camera looking at a place).
+const UNCOMPOSED = new Set(['body', 'detail', 'hull'])
+
 interface Seen {
   key: string
   tourSeconds: number
@@ -41,8 +45,8 @@ function shotsOf(stationId: string): Seen[] {
   const runs: { key: string; cameras: TourCamera[] }[] = []
   for (let t = 0; t < APOLLO11_STATIONS[index].seconds; t += 0.25) {
     clock.seek(start + t)
-    const { get, take } = clock.moment
-    const camera = tourCamera(scene, { stationId, stationSeconds: t, get, take, inOrbit: true }, memory)
+    const { get, take, piece } = clock.moment
+    const camera = tourCamera(scene, { stationId, stationSeconds: t, get, take, piece, inOrbit: true }, memory)
     if (!camera) continue
     if (runs.at(-1)?.key === camera.shotKey) runs.at(-1)!.cameras.push(camera)
     else runs.push({ key: camera.shotKey, cameras: [camera] })
@@ -50,7 +54,7 @@ function shotsOf(stationId: string): Seen[] {
   return runs.map(({ key, cameras }) => ({ key, tourSeconds: cameras.length * 0.25, middle: cameras[Math.floor(cameras.length / 2)] }))
 }
 
-describe.each(['landing', 'tli'])('%s, shot by shot', (stationId) => {
+describe.each(APOLLO11_STATIONS.map((s) => s.id))('%s, shot by shot', (stationId) => {
   const shots = shotsOf(stationId)
 
   it('holds every shot for at least 3 seconds', () => {
@@ -65,7 +69,7 @@ describe.each(['landing', 'tli'])('%s, shot by shot', (stationId) => {
 
   it('composes its outside shots rather than putting the craft dead centre (a far shot with a body behind it aside)', () => {
     const centred = shots
-      .filter((s) => !s.middle.framing.inside && s.middle.spec.kind !== 'body')
+      .filter((s) => !s.middle.framing.inside && !UNCOMPOSED.has(s.middle.spec.kind) && !(s.middle.spec.kind === 'ground' && s.middle.spec.look))
       .filter((s) => {
         const [x, y] = screenPoint(s.middle.framing, s.middle.aimKm, 16 / 9) ?? [1, 1]
         return Math.hypot(x, y) < 0.1

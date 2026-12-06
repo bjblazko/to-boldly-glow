@@ -140,7 +140,7 @@ export class Apollo11TourSession implements ScenePlayer {
     const moment = advance(running, deltaSeconds)
     running.groundAt = this.craft.groundHeight ?? undefined
     const station = APOLLO11_STATIONS[moment.stationIndex]
-    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, inOrbit: station.maxRate !== undefined, aspect: globalThis.innerWidth / Math.max(1, globalThis.innerHeight) }, running)
+    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, piece: moment.piece, inOrbit: station.maxRate !== undefined, aspect: globalThis.innerWidth / Math.max(1, globalThis.innerHeight) }, running)
     const focus: Craft = camera?.subject ?? 'columbia'
     running.subject = focus
     running.camera = camera

@@ -26,8 +26,12 @@ export interface ClockMoment {
   fade: number
   paused: boolean
   ended: boolean
-  // Which take of the station plays (a jump in mission time between two is a cut).
+  // Which take of the station plays: a new one where mission time jumps (a cut) - not where it only
+  // runs into or out of a real-time window.
   take: number
+  // The piece of the station playing: seconds into it and its length (tour s), and whether it is a
+  // take of a capped stretch (one shot each).
+  piece: { seconds: number; length: number; capped: boolean }
 }
 
 export interface ClockListener {
@@ -49,8 +53,10 @@ interface Piece {
   linear?: boolean
 }
 
-// How long a take of a capped stretch runs in the tour (s).
+// How long a take of a capped stretch runs in the tour (s), and the least it may: a stretch that
+// would get less is jumped over, its time given to the others.
 const TAKE_SECONDS = 7
+const MIN_TAKE_SECONDS = 3
 
 // A fast piece that would run faster than `maxRate`: takes at that speed, spread over its stretch.
 function capped(piece: Piece, maxRate: number): Piece[] {
@@ -77,16 +83,31 @@ function pieces(station: TourStation): Piece[] {
   }
   if (station.to > at) spans.push({ from: at, to: station.to, real: false })
   const real = windows.reduce((sum, w) => sum + (w.to - w.from), 0)
-  const [fastGet, fastSeconds] = [station.to - station.from - real, station.seconds - real]
+  const allotted = fastShares(spans, station.seconds - real, station.maxRate)
   let start = 0
-  return spans.map((span) => {
+  return spans.map((span, i) => {
     const length = span.to - span.from
-    const seconds = span.real ? length : fastGet > 0 ? (fastSeconds * length) / fastGet : 0
+    const seconds = span.real ? length : allotted[i]
     if (!span.real && seconds > length) throw new Error(`Apollo 11 tour: station ${station.id} would run slower than real time`)
     const piece = { start, seconds, from: span.from, to: span.to, slope: span.real || length === 0 ? 1 : seconds / length }
     start += seconds
     return piece
   }).flatMap((piece) => (station.maxRate ? capped(piece, station.maxRate) : [piece]))
+}
+
+// The tour seconds each fast span gets, by its share of the mission time; with time capped, a span
+// that would be played as a take too short to show anything gets none (jumped over), the rest
+// sharing its time.
+function fastShares(spans: { from: number; to: number; real: boolean }[], fastSeconds: number, maxRate?: number): number[] {
+  const kept = spans.map((span) => !span.real)
+  for (let round = 0; round < spans.length; round++) {
+    const fastGet = spans.reduce((sum, span, i) => sum + (kept[i] ? span.to - span.from : 0), 0)
+    const shares = spans.map((span, i) => (kept[i] && fastGet > 0 ? (fastSeconds * (span.to - span.from)) / fastGet : 0))
+    const tooShort = maxRate === undefined ? -1 : shares.findIndex((s, i) => kept[i] && s < MIN_TAKE_SECONDS && (spans[i].to - spans[i].from) / s > maxRate)
+    if (tooShort < 0) return shares
+    kept[tooShort] = false
+  }
+  return spans.map(() => 0)
 }
 
 function getIn(piece: Piece, t: number): number {
@@ -163,7 +184,16 @@ export class Apollo11Clock {
   }
 
   get moment(): ClockMoment {
-    return { stationIndex: this.index, get: this.get(), fade: this.fade(), paused: this.paused, ended: this.ended, take: this.take() }
+    const piece = this.piece()
+    return {
+      stationIndex: this.index,
+      get: this.get(),
+      fade: this.fade(),
+      paused: this.paused,
+      ended: this.ended,
+      take: this.take(),
+      piece: { seconds: this.elapsed - piece.start, length: piece.seconds, capped: piece.linear === true },
+    }
   }
 
   // Forward, or backward with a negative step (it stops at the start).
@@ -195,16 +225,20 @@ export class Apollo11Clock {
     this.elapsed = over
   }
 
+  private piece(): Piece {
+    const plan = this.plans[this.index]
+    return plan.find((p) => this.elapsed < p.start + p.seconds) ?? plan[plan.length - 1]
+  }
+
+  // The jumps in mission time before the piece playing.
   private take(): number {
     const plan = this.plans[this.index]
-    const i = plan.findIndex((p) => this.elapsed < p.start + p.seconds)
-    return i < 0 ? plan.length - 1 : i
+    const i = plan.indexOf(this.piece())
+    return plan.slice(1, i + 1).filter((p, j) => Math.abs(p.from - plan[j].to) > 1e-6).length
   }
 
   private get(): number {
-    const plan = this.plans[this.index]
-    const piece = plan.find((p) => this.elapsed < p.start + p.seconds) ?? plan[plan.length - 1]
-    return getIn(piece, this.elapsed)
+    return getIn(this.piece(), this.elapsed)
   }
 
   private fade(): number {

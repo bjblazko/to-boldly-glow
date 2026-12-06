@@ -10,6 +10,7 @@ import { composeFraming } from './composition'
 // - body: far off, a long lens or a wide one, the craft small, Earth, the Moon or the Sun behind it;
 // - hull: a wide lens right against the hull, the hull itself in the foreground;
 // - detail: a close-up of a part (an engine bell, the docking probe, a footpad);
+//   (their points, as a cabin shot's, on the subject's own model where it sits in its frame);
 // - ground: a camera standing on the Moon near Tranquility Base;
 // - watch: from one craft at the other (the rendezvous, the undocking);
 // - cabin: inside, where the crew were - at the controls, out of a window.
@@ -191,10 +192,10 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
     const back = unit([0, 1, 2].map((k) => -toBody[k] * Math.cos(aside) + side[k] * Math.sin(aside)))
     return at(add(middle, back, distance / 1000), middle, c.up, spec.lens)
   },
-  hull: (spec, c) => at(modelPoint(c, spec.eye), modelPoint(c, spec.look), c.up, spec.lens),
+  hull: (spec, c) => at(modelPoint(c, inModel(c, spec.eye)), modelPoint(c, inModel(c, spec.look)), c.up, spec.lens),
   cabin: (spec, c) => ({ ...at(modelPoint(c, inModel(c, spec.eye)), modelPoint(c, inModel(c, spec.look)), cabinUp(c, spec.up ?? [0, 1, 0]), spec.lens), inside: true }),
   detail: (spec, c) => {
-    const point = modelPoint(c, spec.point)
+    const point = modelPoint(c, inModel(c, spec.point))
     return at(add(point, litDirection(c, spec.azimuth, spec.elevation), spec.distance / 1000), point, c.up, spec.lens)
   },
   ground: (spec, c) => {
@@ -222,6 +223,6 @@ export function frame(spec: ShotSpec, context: ShotContext): Framing {
   // looks there).
   const compose = 'compose' in spec ? spec.compose : undefined
   if (!compose || (spec.kind === 'ground' && spec.look)) return framing
-  const shown = spec.kind === 'detail' ? modelPoint(context, spec.point) : aim(context)
+  const shown = spec.kind === 'detail' ? modelPoint(context, inModel(context, spec.point)) : aim(context)
   return composeFraming(framing, shown, compose, context.aspect ?? 16 / 9)
 }

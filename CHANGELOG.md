@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apollo 11 tour: the flight out of Earth orbit (TLI) told the same way - the whole stack over
   Earth's limb, the J-2 lighting, the burn from behind with Earth below, inside Columbia, from
   beside to cutoff, Earth falling away, and from ahead with Earth's limb rising behind it.
+- Apollo 11 tour: every station told the same way - 95 shots where there were 204, none under
+  3 seconds, the craft composed off the middle with the body it flies over in the picture: the
+  parting from the third stage, the turn and docking over Columbia's shoulder, Earth falling away
+  and the Moon coming on, the engine lighting behind the Moon, Eagle's legs from below, the
+  ascent stage rising out of the picture from a camera standing still, the heat shield ahead into
+  Earth's air. Where a station's time is capped, each take is one shot; a gap between two
+  real-time moments too short for a take of its own is jumped over.
 - `npm run storyboard` (packages/app): every shot of the Apollo 11 tour rendered at its start,
   middle and end as contact sheets, with where the subject sits and how big it is.
 

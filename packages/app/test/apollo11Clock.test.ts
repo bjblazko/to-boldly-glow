@@ -160,3 +160,39 @@ describe('a station in orbit, its time capped', () => {
     expect(last).toBeGreaterThan(30_000)
   })
 })
+
+describe('takes and the real-time windows', () => {
+  it('counts a take only where mission time jumps: running into and out of a real-time window is no cut', () => {
+    const c = new Apollo11Clock([{ id: 's', from: 0, to: 600, seconds: 60, realTime: [{ from: 100, to: 120 }] }], { arrived: () => {}, ended: () => {} }, true)
+    c.start()
+    const takes = new Set<number>()
+    for (let t = 0; t < 59.9; t += 0.1) takes.add(c.update(0.1).take)
+    expect([...takes]).toEqual([0])
+  })
+
+  it('tells how far into its take the moment is, and how long the take is', () => {
+    const c = new Apollo11Clock([{ id: 'o', from: 0, to: 36_000, seconds: 35, maxRate: 90 }], { arrived: () => {}, ended: () => {} }, true)
+    c.start()
+    c.seek(10)
+    const { piece } = c.moment
+    expect(piece.capped).toBe(true)
+    expect(piece.length).toBeCloseTo(7, 6)
+    expect(piece.seconds).toBeCloseTo(3, 6)
+  })
+})
+
+describe('a capped station with short gaps between its real-time windows', () => {
+  it('jumps over a gap too short for a take of its own (under 3 s), giving its time to the others', () => {
+    const station = { id: 'w', from: 0, to: 20_000, seconds: 60, maxRate: 30, realTime: [{ from: 100, to: 120 }, { from: 400, to: 420 }] }
+    const c = new Apollo11Clock([station], { arrived: () => {}, ended: () => {} }, true)
+    c.start()
+    const takes = new Map<number, number>()
+    for (let t = 0; t < 59.95; t += 0.05) {
+      const { take } = c.update(0.05)
+      takes.set(take, (takes.get(take) ?? 0) + 0.05)
+    }
+    const short = [...takes.entries()].filter(([, seconds]) => seconds < 2.9)
+    expect(short).toEqual([])
+    expect(c.position).toBeCloseTo(60, 0)
+  })
+})

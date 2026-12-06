@@ -1,8 +1,8 @@
 import { mat4 } from 'gl-matrix'
 import { describe, expect, it } from 'vitest'
 import { shotAt } from '../src/missions/apollo11/director'
-import { flipShot, frame, lensFov, type ShotContext } from '../src/missions/apollo11/shots'
-import { STATION_SHOTS } from '../src/missions/apollo11/stationShots'
+import { flipShot, frame, lensFov, type ShotContext, type ShotSpec } from '../src/missions/apollo11/shots'
+import { STATION_SHOTS, type PinnedShot, type PlannedShot } from '../src/missions/apollo11/stationShots'
 import { APOLLO11_STATIONS } from '../src/missions/apollo11/apollo11Stations'
 
 const FAR = new Set(['body'])
@@ -24,7 +24,8 @@ describe("the tour's shots", () => {
 
   it('has shots for every station, a far one and a close one among them', () => {
     for (const station of APOLLO11_STATIONS) {
-      const specs = sequence(station.id).map((s) => s.spec)
+      // With the shots of a stretch played as takes.
+      const specs: ShotSpec[] = sequence(station.id).flatMap((s: PinnedShot | PlannedShot) => [s.spec, ...('takes' in s ? (s.takes ?? []) : []).map((t) => t.spec)])
       const kinds = specs.map((s) => s.kind)
       // Far: a body behind the craft - or on the Moon's ground, a long lens from far off.
       const far = (s: (typeof specs)[number]) => FAR.has(s.kind) || (s.kind === 'ground' && (s.lens === 'tele' || s.lens === 'longTele')) || (s.kind === 'orbit' && s.distance >= 1000)
@@ -44,11 +45,13 @@ describe("the tour's shots", () => {
     }
   })
 
-  it('plays them in turn, the same at the same place, and a pinned moment wins', () => {
-    const first = shotAt('liftoff', 0, 124 * 3600 + 20 * 60)
-    const later = shotAt('liftoff', 8, 124 * 3600 + 21 * 60)
+  it('plays a shot a take where time is capped, the same at the same place, and a pinned moment wins', () => {
+    const take = (index: number) => ({ index, seconds: 2, length: 7, capped: true })
+    const first = shotAt('earthOrbit', 0, 3600, take(0))
+    const later = shotAt('earthOrbit', 8, 5000, take(1))
     expect(first.key).not.toBe(later.key)
-    expect(shotAt('liftoff', 8, 124 * 3600 + 21 * 60)).toEqual(later)
+    expect(first.shot).not.toBe(later.shot)
+    expect(shotAt('earthOrbit', 8, 5000, take(1))).toEqual(later)
     expect(shotAt('liftoff', 30, 124 * 3600 + 22 * 60).shot.spec.kind).toBe('ground')
   })
 })
