@@ -53,3 +53,30 @@ describe("the terrain's height for a camera on it", () => {
     expect(height(5000, 0)).toBeNull()
   })
 })
+
+describe('the height a camera stands on, against the terrain as it is drawn', () => {
+  const ground = { latitude: 0.67416, longitude: 23.47314, radiusKm: 1735.5 }
+  const height = terrainHeight(tile, raw, ground)
+  const R = ground.radiusKm * 1000
+  const cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+  const eastAxis = (() => {
+    const e = cross([0, 0, 1], up)
+    const l = Math.hypot(...e)
+    return e.map((x) => x / l)
+  })()
+  const northAxis = cross(up, eastAxis)
+  const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+  // Out where the tile runs out to the cap's level a camera standing on the bare tile's heights
+  // stood under the drawn ground (a tracking camera a kilometre out saw only ground).
+  it('agrees with the drawn ground out to where the tile meets the cap', () => {
+    const off: string[] = []
+    for (let i = 0; i < terrain.description.vertexCount; i += 7) {
+      const p = [v[i * 9], v[i * 9 + 1], v[i * 9 + 2]]
+      const drawn = Math.hypot(p[0] + up[0] * R, p[1] + up[1] * R, p[2] + up[2] * R) - R
+      const asked = height(dot(p, eastAxis), dot(p, northAxis))
+      if (asked !== null && Math.abs(asked - drawn) > 2) off.push(`${dot(p, eastAxis).toFixed(0)} E ${dot(p, northAxis).toFixed(0)} N: ${asked.toFixed(1)} against ${drawn.toFixed(1)}`)
+    }
+    expect(off.slice(0, 5)).toEqual([])
+  })
+})

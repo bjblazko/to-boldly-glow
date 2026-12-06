@@ -125,12 +125,12 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       { from: T(102, 37, 30), to: T(102, 38, 20), spec: { ...orbit('tele', [320, 165, 18]), to: { distance: 200 }, compose: [0, -0.3] }, seconds: 6 },
       // The first program alarm: 1202 on the DSKY, the PROG lamp lit.
       { from: T(102, 38, 20), to: T(102, 38, 50), spec: inEagle('normal', ALDRIN_SHOULDER, DSKY_DISPLAY), seconds: 30 },
-      // Coming down, from the side, long lens: small over the ground.
-      { from: T(102, 38, 50), to: T(102, 41, 20), spec: { ...orbit('tele', [420, 95, 6]), compose: [0.3, 0.25] }, seconds: 19 },
+      // Coming down, from the side and far off, the longest lens: small over the ground's curve.
+      { from: T(102, 38, 50), to: T(102, 41, 20), spec: { ...orbit('longTele', [1400, 95, 4]), compose: [0.3, 0.25] }, seconds: 19 },
       // High gate: the pitch-over to upright (102:41:35), from beside, arcing.
       { from: T(102, 41, 20), to: T(102, 42, 40), spec: { ...orbit('normal', [70, 85, 6]), to: { azimuth: 55 }, compose: [-0.3, 0.1] }, seconds: 10 },
-      // From the ground, far east, a tracking camera following it in.
-      { from: T(102, 42, 40), to: T(102, 43, 50), spec: { ...ground('tele', [900, -350, 2]), share: 0.12, compose: [-0.25, 0.2] }, seconds: 9 },
+      // Low over the ground now, from above and behind: the ground it is looking at going by.
+      { from: T(102, 42, 40), to: T(102, 43, 50), spec: { ...orbit('wide', [32, 150, 30]), to: { distance: 24 }, compose: [0.25, -0.2] }, seconds: 9 },
       // Armstrong at his window, looking for a place past the boulders (in real time).
       { from: T(102, 43, 50), to: T(102, 44, 40), spec: inEagle('wide', EAGLE_EYE, EAGLE_OUT), seconds: 50 },
       // The last hundred feet, from the ground near by, the camera following it down.

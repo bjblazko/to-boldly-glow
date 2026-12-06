@@ -44,19 +44,29 @@ const smooth = (u: number) => {
 
 type Ground = { latitude: number; longitude: number; radiusKm: number }
 
+// The tile's relief as drawn: run out to the cap's level round its middle, sunk under it beyond
+// (`fromMiddle`: m from the tile's middle).
+function blended(relief: number, fromMiddle: number): number {
+  return relief * (1 - smooth((fromMiddle - BLEND_FROM) / (BLEND_TO - BLEND_FROM))) - SUNK * smooth((fromMiddle - BLEND_TO) / 80)
+}
+
+// How far a place is from the tile's middle (m, along the ground).
+function fromTileMiddle(bounds: TerrainTile['bounds'], [latitude, longitude]: [number, number], radiusM: number): number {
+  const [d, middle] = [direction(latitude, longitude), direction((bounds.north + bounds.south) / 2, (bounds.west + bounds.east) / 2)]
+  return radiusM * Math.acos(Math.min(1, d[0] * middle[0] + d[1] * middle[1] + d[2] * middle[2]))
+}
+
 // One grid point (row and column in the heights): its place (m from the site) and its uv.
 function gridPoint(tile: TerrainTile, raw: Uint16Array, ground: Ground & { craters: (east: number, north: number) => number }, [row, column]: [number, number]): { position: number[]; uv: [number, number] } {
   const { bounds, heights, site } = tile
   const [u, v] = [column / (heights.width - 1), row / (heights.height - 1)]
-  const d = direction(bounds.north + (bounds.south - bounds.north) * v, bounds.west + (bounds.east - bounds.west) * u)
-  const middle = direction((bounds.north + bounds.south) / 2, (bounds.west + bounds.east) / 2)
-  const radius = ground.radiusKm * 1000
-  const fromMiddle = radius * Math.acos(Math.min(1, d[0] * middle[0] + d[1] * middle[1] + d[2] * middle[2]))
   const latitude = bounds.north + (bounds.south - bounds.north) * v
   const longitude = bounds.west + (bounds.east - bounds.west) * u
+  const d = direction(latitude, longitude)
+  const radius = ground.radiusKm * 1000
   const [east, north] = [(longitude - ground.longitude) * DEG * ground.radiusKm * 1000 * Math.cos(ground.latitude * DEG), (latitude - ground.latitude) * DEG * ground.radiusKm * 1000]
   const relief = heights.offset + raw[row * heights.width + column] * heights.scale - site.heightMetres + ground.craters(east, north)
-  const height = relief * (1 - smooth((fromMiddle - BLEND_FROM) / (BLEND_TO - BLEND_FROM))) - SUNK * smooth((fromMiddle - BLEND_TO) / 80)
+  const height = blended(relief, fromTileMiddle(bounds, [latitude, longitude], radius))
   const centre = direction(ground.latitude, ground.longitude)
   return { position: [0, 1, 2].map((k) => d[k] * (radius + height) - centre[k] * radius), uv: [u, v] }
 }
@@ -122,8 +132,8 @@ function gridNormals(positions: Float32Array, columns: number, rows: number): Fl
 }
 
 // The terrain's height (m, over the site's level) a way east and north of the site - for a camera
-// standing on it; null off the tile. Bilinear between the heights' grid points; level at the rim as
-// the drawn terrain is.
+// standing on it; null off the tile. Bilinear between the heights' grid points, run out to the
+// cap's level toward the tile's rim as the drawn terrain is.
 export function terrainHeight(tile: TerrainTile, raw: Uint16Array, ground: Ground): (east: number, north: number) => number | null {
   const { bounds, heights, site } = tile
   const radius = ground.radiusKm * 1000
@@ -139,6 +149,6 @@ export function terrainHeight(tile: TerrainTile, raw: Uint16Array, ground: Groun
     const [fx, fy] = [x - x0, y - y0]
     const top = value(y0, x0) * (1 - fx) + value(y0, x0 + 1) * fx
     const bottom = value(y0 + 1, x0) * (1 - fx) + value(y0 + 1, x0 + 1) * fx
-    return top * (1 - fy) + bottom * fy - site.heightMetres + craters(east, north)
+    return blended(top * (1 - fy) + bottom * fy - site.heightMetres + craters(east, north), fromTileMiddle(bounds, [latitude, longitude], radius))
   }
 }

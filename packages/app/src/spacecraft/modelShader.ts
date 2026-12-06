@@ -249,6 +249,16 @@ fn lampLight(worldPosition: vec3f, normal: vec3f, toCamera: vec3f, material: vec
   return light;
 }
 
+// The Sun's light on a surface: matte (Lambert), or for lunar ground as regolith scatters it -
+// Lommel-Seeliger (2 cos i / (cos i + cos e)), as bright as Lambert in light from straight behind
+// the eye, but not darkening as the ground is seen at a slant: the far ground under a low Sun as
+// bright as the Apollo photographs show it, not black.
+fn surfaceLight(normal: vec3f, toLight: vec3f, toCamera: vec3f, lunar: bool) -> f32 {
+  let incidence = max(dot(normal, toLight), 0.0);
+  let emergence = max(dot(normal, toCamera), 0.05);
+  return select(incidence, 2.0 * incidence / (incidence + emergence + 1e-4), lunar);
+}
+
 @fragment
 fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0) vec4f {
   var albedo = textureSample(modelTexture, modelSampler, in.uv).rgb;
@@ -264,7 +274,7 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
     albedo *= ground.w;
   }
   let toLight = normalize(uni.toLight.xyz);
-  let diffuse = max(dot(normal, toLight), 0.0);
+  let diffuse = surfaceLight(normal, toLight, toCamera, uni.space.w > 0.5);
   let halfway = normalize(toLight + toCamera);
   let mirror = uni.parts[in.assembly].z < 0.0;
   let material = vec2f(abs(uni.parts[in.assembly].z), uni.parts[in.assembly].w);

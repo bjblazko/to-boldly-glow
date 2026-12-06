@@ -22,6 +22,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `npm run storyboard` (packages/app): every shot of the Apollo 11 tour rendered at its start,
   middle and end as contact sheets, with where the subject sits and how big it is.
 
+### Fixed
+
+- The Moon's ground under a low Sun no longer goes black when seen at a slant (the tour's descent,
+  the far ground from near it): lunar ground now scatters light as regolith does
+  (Lommel-Seeliger), as the Apollo photographs show it.
+- Cameras standing on the ground round Tranquility Base out toward the terrain's edge stood up to
+  20 m under the drawn ground (the height they asked for left out where the terrain runs out to the
+  ground round it).
+
 ## [0.8.0] - 2026-11-22
 
 ### Added

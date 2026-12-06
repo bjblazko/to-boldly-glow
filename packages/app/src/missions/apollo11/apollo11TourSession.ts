@@ -247,7 +247,7 @@ function siteOf(scene: Apollo11Scene): Site {
 // The tour as the jog and shuttle drive it: shuttling holds the tour's own play, letting go leaves
 // it standing where it got to. (On the dev server the storyboard drives it too.)
 function scrubbable(running: Running): Scrubbable {
-  exposeStoryboard(running.clock, STATION_STARTS, () => running.camera ?? null)
+  exposeStoryboard(running.clock, STATION_STARTS, () => running.camera ?? null, running.scene)
   const texts = msg.missions.apollo11.stations
   let start = 0
   const stations = APOLLO11_STATIONS.map((station) => {
