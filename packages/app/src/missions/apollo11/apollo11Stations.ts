@@ -12,7 +12,8 @@ const around = (moment: number, before: number, after: number) => ({ from: momen
 
 export const APOLLO11_STATIONS: TourStation[] = [
   { id: 'earthOrbit', from: T(0, 11, 49.33), to: T(2, 44), seconds: 50, maxRate: 90 },
-  { id: 'tli', from: T(2, 44), to: T(3, 15), seconds: 90, realTime: [around(T(2, 44, 16.2), 10, 20)] },
+  // To the stack coasting out, some minutes after the burn (the docking station takes it up at 3:15).
+  { id: 'tli', from: T(2, 44), to: T(2, 58), seconds: 90, realTime: [around(T(2, 44, 16.2), 16.2, 20)] },
   {
     id: 'docking',
     from: T(3, 15),

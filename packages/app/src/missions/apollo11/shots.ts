@@ -218,8 +218,10 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
 
 export function frame(spec: ShotSpec, context: ShotContext): Framing {
   const framing = (FRAMINGS[spec.kind] as (spec: ShotSpec, c: ShotContext) => Framing)(spec, context)
-  // Composed on the subject (a ground camera told where to look looks there).
+  // Composed on what it shows: the subject, or a detail's part (a ground camera told where to look
+  // looks there).
   const compose = 'compose' in spec ? spec.compose : undefined
   if (!compose || (spec.kind === 'ground' && spec.look)) return framing
-  return composeFraming(framing, aim(context), compose, context.aspect ?? 16 / 9)
+  const shown = spec.kind === 'detail' ? modelPoint(context, spec.point) : aim(context)
+  return composeFraming(framing, shown, compose, context.aspect ?? 16 / 9)
 }

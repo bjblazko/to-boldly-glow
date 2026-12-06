@@ -68,7 +68,7 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   // directions the shot started with. Decided at the cut, with the side it stands on.
   if (memory.shot?.key !== running.key) memory.shot = rememberShot(running, context, at.inOrbit === true)
   const chosen = watchable(running.shot.spec, context)
-  const spec = memory.shot.inShadow ? inTheDark(chosen) : chosen
+  const spec = memory.shot.inShadow ? inTheDark(chosen, context.size) : chosen
   const kept = { ...context, flipped: memory.shot.flipped }
   const steady = memory.shot.follows ? kept : { ...kept, velocity: memory.shot.velocity, up: memory.shot.up }
   return { framing: aboveGround(frame(spec, steady), scene, memory.groundAt), shotKey: running.key, subject, aimKm: aim(context), sizeM: context.size, spec }
@@ -118,10 +118,14 @@ function rememberShot(running: { key: string; shot: { spec: ShotSpec } }, contex
 }
 
 // In a body's shadow a far shot or a long lens would show a dim craft against a dark blur: the
-// camera comes in close instead (the craft gets a little more fill there, see the renderer).
-function inTheDark(spec: ShotSpec): ShotSpec {
+// camera comes in close instead (the craft gets a little more fill there, see the renderer) - framed
+// and moving round as the shot was meant to.
+function inTheDark(spec: ShotSpec, size: number): ShotSpec {
   const unreadable = spec.kind === 'body' || spec.kind === 'hull' || spec.lens === 'tele' || spec.lens === 'longTele'
-  return unreadable ? { kind: 'orbit', lens: 'normal', distance: 45, azimuth: spec.kind === 'orbit' ? spec.azimuth : 60, elevation: 15 } : spec
+  if (!unreadable) return spec
+  // Near enough to read, far enough to see all of it (the stack is 35 m long, Columbia 11).
+  const close = { kind: 'orbit', lens: 'normal', distance: Math.max(45, size * 3.5), azimuth: 60, elevation: 15 } as const
+  return spec.kind === 'orbit' ? { ...spec, ...close, azimuth: spec.azimuth, elevation: spec.elevation, to: spec.to && { ...spec.to, distance: undefined } } : close
 }
 
 // A look from one craft at the other is a shot only while the other is near: kilometres off it is

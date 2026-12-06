@@ -50,8 +50,8 @@ function shotsOf(stationId: string): Seen[] {
   return runs.map(({ key, cameras }) => ({ key, tourSeconds: cameras.length * 0.25, middle: cameras[Math.floor(cameras.length / 2)] }))
 }
 
-describe('the landing, shot by shot', () => {
-  const shots = shotsOf('landing')
+describe.each(['landing', 'tli'])('%s, shot by shot', (stationId) => {
+  const shots = shotsOf(stationId)
 
   it('holds every shot for at least 3 seconds', () => {
     const short = shots.slice(0, -1).filter((s) => s.tourSeconds < 3).map((s) => `${s.key} ${s.tourSeconds} s`)
@@ -63,9 +63,9 @@ describe('the landing, shot by shot', () => {
     expect(repeated).toEqual([])
   })
 
-  it('composes its outside shots rather than putting Eagle dead centre', () => {
+  it('composes its outside shots rather than putting the craft dead centre (a far shot with a body behind it aside)', () => {
     const centred = shots
-      .filter((s) => !s.middle.framing.inside)
+      .filter((s) => !s.middle.framing.inside && s.middle.spec.kind !== 'body')
       .filter((s) => {
         const [x, y] = screenPoint(s.middle.framing, s.middle.aimKm, 16 / 9) ?? [1, 1]
         return Math.hypot(x, y) < 0.1
@@ -74,7 +74,7 @@ describe('the landing, shot by shot', () => {
     expect(centred).toEqual([])
   })
 
-  it("gives Armstrong's look out of his window for a place to land its time (in real time)", () => {
+  it.runIf(stationId === 'landing')("gives Armstrong's look out of his window for a place to land its time (in real time)", () => {
     const window = shots.find((s) => s.middle.framing.inside && JSON.stringify(s.middle.spec).includes('"look":[0.8,4,3.4]'))
     expect(window?.tourSeconds).toBeGreaterThanOrEqual(20)
   })

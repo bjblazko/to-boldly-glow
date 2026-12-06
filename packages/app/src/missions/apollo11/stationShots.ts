@@ -69,7 +69,7 @@ const COLUMBIA_WINDOW: Vec3 = [0.6, 10.2, 0.4]
 const orbit = (lens: ShotSpec['lens'], [distance, azimuth, elevation, drift = 0]: number[]): Extract<ShotSpec, { kind: 'orbit' }> => ({ kind: 'orbit', lens, distance, azimuth, elevation, drift })
 const body = (lens: ShotSpec['lens'], which: 'earth' | 'moon' | 'sun', share: number, aside = 0.5): ShotSpec => ({ kind: 'body', lens, body: which, share, aside })
 // detail(lens, point, [distance m, azimuth°, elevation°])
-const detail = (lens: ShotSpec['lens'], point: Vec3, [distance, azimuth, elevation]: number[]): ShotSpec => ({ kind: 'detail', lens, point, distance, azimuth, elevation })
+const detail = (lens: ShotSpec['lens'], point: Vec3, [distance, azimuth, elevation]: number[]): Extract<ShotSpec, { kind: 'detail' }> => ({ kind: 'detail', lens, point, distance, azimuth, elevation })
 const hull = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3): ShotSpec => ({ kind: 'hull', lens, eye, look })
 // ground(lens, [east m, north m, height m], the point it looks at)
 const ground = (lens: ShotSpec['lens'], [east, north, height]: number[], look?: Vec3): Extract<ShotSpec, { kind: 'ground' }> => ({ kind: 'ground', lens, east, north, height, look })
@@ -87,10 +87,29 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'columbia',
     shots: [shot(orbit('tele', [350, 60, 8]), 7), shot(hull('wide', SIVB_SIDE_EYE, CM_NOSE), 6), shot(orbit('normal', [80, 150, 20]), 7), shot(body('ultraWide', 'earth', 0.04, 0.6), 7), shot(orbit('wide', [40, 40, -15]), 6), shot(detail('normal', SIVB_ENGINE, [30, 30, -20]), 6)],
   },
+  // The flight out of Earth orbit, beat by beat (spec 2026-12-06): the stack whole over Earth, the
+  // third stage's J-2 lighting (2:44:16.2), the burn from behind and inside, its end (2:50:03),
+  // Earth falling away.
   tli: {
     focus: 'columbia',
-    shots: [shot(orbit('tele', [300, 30, 5]), 7), shot(detail('normal', SIVB_ENGINE, [35, 20, -15]), 7), shot(inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE), 6), shot(orbit('normal', [70, 140, 15]), 7), shot(body('ultraWide', 'earth', 0.03, 0.6), 7), shot(orbit('wide', [40, 300, 10]), 6), shot(hull('ultraWide', SIVB_SIDE_EYE, CM_NOSE), 6)],
-    pinned: [{ from: T(2, 44, 6), to: T(2, 44, 30), spec: detail('normal', SIVB_ENGINE, [40, 25, -10]), seconds: 24 }],
+    shots: [shot(orbit('normal', [90, 120, 10]), 10)],
+    pinned: [
+      // The whole stack over Earth's limb, before the burn: arcing slowly round it.
+      { from: T(2, 44), to: T(2, 44, 16), spec: { ...orbit('normal', [110, 120, 12]), to: { azimuth: 100 }, compose: [-0.3, 0.15] }, seconds: 16 },
+      // The J-2 lighting - to the real-time window's end exactly: the tour jumps on in mission time
+  // there (a new take, a cut), and a beat across it would be cut in two.
+      { from: T(2, 44, 16), to: T(2, 44, 36.2), spec: { ...detail('normal', SIVB_ENGINE, [40, 25, -10]), compose: [0.25, 0] }, seconds: 20 },
+      // The burn from behind and above, Earth below, closing in.
+      { from: T(2, 44, 36.2), to: T(2, 46), spec: { ...orbit('tele', [320, 160, 20]), to: { distance: 190 }, compose: [0.3, 0.2] }, seconds: 6 },
+      // In Columbia, pressed into the couches.
+      { from: T(2, 46), to: T(2, 47, 40), spec: inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE), seconds: 7 },
+      // From beside to the end of the burn, arcing toward its front.
+      { from: T(2, 47, 40), to: T(2, 50, 10), spec: { ...orbit('wide', [55, 100, 8]), to: { azimuth: 70 }, compose: [-0.3, 0.1] }, seconds: 10 },
+      // On the way: Earth behind it, smaller as it climbs.
+      { from: T(2, 50, 10), to: T(2, 54), spec: body('ultraWide', 'earth', 0.08, 0.6), seconds: 15 },
+      // From ahead and above, looking back: the stack coming on, Earth under it, arcing round.
+      { from: T(2, 54), to: T(2, 58), spec: { ...orbit('normal', [120, 150, 35]), to: { azimuth: 120 }, compose: [-0.3, -0.15] }, seconds: 16 },
+    ],
   },
   docking: {
     focus: 'columbia',

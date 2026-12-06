@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   alarm, the pitch-over, a tracking camera on the ground, Armstrong at his window in real time, the
   last hundred feet, contact) instead of a loop of shots; shots composed off-centre, cameras that
   move during a shot, ground cameras that zoom to keep Eagle in the picture.
+- Apollo 11 tour: the flight out of Earth orbit (TLI) told the same way - the whole stack over
+  Earth's limb, the J-2 lighting, the burn from behind with Earth below, inside Columbia, from
+  beside to cutoff, Earth falling away, and from ahead with Earth's limb rising behind it.
 - `npm run storyboard` (packages/app): every shot of the Apollo 11 tour rendered at its start,
   middle and end as contact sheets, with where the subject sits and how big it is.
 
