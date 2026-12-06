@@ -28,12 +28,20 @@ function point(site: Site, angle: number, bearing: number): { position: number[]
 }
 
 type Hole = { latitude: number; longitude: number; radius: number }
+// A region's maps (degrees) laid on the cap instead of the whole Moon's (moonRegion.ts).
+type Bounds = { west: number; east: number; south: number; north: number }
+
+// Where a point lies on the map: the whole Moon's, or the region's.
+function mapUv(lat: number, lon: number, bounds?: Bounds): [number, number] {
+  if (!bounds) return [0.5 + lon / (2 * Math.PI), 0.5 - lat / Math.PI]
+  return [(lon / DEG - bounds.west) / (bounds.east - bounds.west), (bounds.north - lat / DEG) / (bounds.north - bounds.south)]
+}
 
 // The ring's angle from the site (radians): crowded near it, out to the cap's reach.
 const ringAngle = (ring: number) => (ring === 0 ? 0 : INNERMOST_RADIANS * (REACH_RADIANS / INNERMOST_RADIANS) ** ((ring - 1) / (RINGS - 1)))
 
 // The cap's points (position from the site, normal, uv, assembly) and which fall in the hole.
-function capVertices(site: Site, hole?: Hole): { vertices: number[]; inside: boolean[] } {
+function capVertices(site: Site, hole?: Hole, bounds?: Bounds): { vertices: number[]; inside: boolean[] } {
   const centre = point(site, 0, 0).position
   const holeDirection = hole ? point({ latitude: hole.latitude, longitude: hole.longitude, radiusKm: 0.001 }, 0, 0).position : null
   const vertices: number[] = []
@@ -42,7 +50,7 @@ function capVertices(site: Site, hole?: Hole): { vertices: number[]; inside: boo
     for (let k = 0; k <= SEGMENTS; k++) {
       const { position, lat, lon } = point(site, ringAngle(ring), (k / SEGMENTS) * 2 * Math.PI)
       const length = Math.hypot(position[0], position[1], position[2])
-      vertices.push(position[0] - centre[0], position[1] - centre[1], position[2] - centre[2], position[0] / length, position[1] / length, position[2] / length, 0.5 + lon / (2 * Math.PI), 0.5 - lat / Math.PI, 0)
+      vertices.push(position[0] - centre[0], position[1] - centre[1], position[2] - centre[2], position[0] / length, position[1] / length, position[2] / length, ...mapUv(lat, lon, bounds), 0)
       const cosine = holeDirection ? (position[0] * holeDirection[0] + position[1] * holeDirection[1] + position[2] * holeDirection[2]) / length : -1
       inside.push(hole !== undefined && length * Math.acos(Math.min(1, cosine)) < hole.radius)
     }
@@ -64,9 +72,10 @@ function capIndices(inside: boolean[]): number[] {
   return indices
 }
 
-// `hole`: where the terrain lies - the cap leaves out what falls within it (its middle and radius, m).
-export function lunarGround(site: Site, texture = 'moon.jpg', hole?: Hole): ModelData {
-  const { vertices, inside } = capVertices(site, hole)
+// `hole`: where the terrain lies - the cap leaves out what falls within it (its middle and radius, m);
+// `bounds`: the texture is the region's map, not the whole Moon's.
+export function lunarGround(site: Site, texture = 'moon.jpg', hole?: Hole, bounds?: Bounds): ModelData {
+  const { vertices, inside } = capVertices(site, hole, bounds)
   const indices = capIndices(inside)
   const extent = site.radiusKm * 1000 * REACH_RADIANS
   return {

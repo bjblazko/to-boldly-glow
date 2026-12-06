@@ -131,6 +131,10 @@ async function main(): Promise<void> {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-webgpu'] })
   try {
     const page = await (await browser.newContext({ viewport: VIEWPORT, locale: 'de-DE' })).newPage()
+    // The app's warnings and errors (a shader that does not compile, a file that does not load).
+    page.on('console', (message) => {
+      if (message.type() === 'warning' || message.type() === 'error') console.log(`  [${message.type()}] ${message.text().slice(0, 600)}`)
+    })
     await boot(page, base)
     await page.goto(`${base}/?tour=off&lang=de#tour/apollo11/earthOrbit`)
     await page.waitForFunction(() => globalThis.__apollo11Storyboard?.frame(), null, { timeout: 120_000 })

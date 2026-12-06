@@ -11,6 +11,9 @@ import type { ModelData } from '../../spacecraft/modelFile'
 export interface RegionDescription {
   bounds: { west: number; east: number; south: number; north: number }
   heights: { width: number; height: number }
+  colour: { file: string }
+  // Slopes and heights at ~474 m (the data pipeline's moonRelief).
+  relief?: { file: string }
 }
 
 const DEG = Math.PI / 180
@@ -88,4 +91,24 @@ function smoothNormals(vertices: Float32Array, columns: number, rows: number): v
       vertices.set([normal[0] / length, normal[1] / length, normal[2] / length], (row * columns + column) * 9 + 3)
     }
   }
+}
+
+// The heights as a texture for the relief's shadows (reliefShader.ts): metres over the region's
+// lowest point as 16-bit floats (a filterable format; a few metres apart at most up its 8.5 km).
+export function coarseHeights(raw: Uint16Array): { halves: Uint16Array; lowestM: number } {
+  const lowestM = raw.reduce((low, v) => Math.min(low, v), Infinity) * 0.5
+  return { halves: raw.map((v) => toHalf(v * 0.5 - lowestM)), lowestM }
+}
+
+const single = new Float32Array(1)
+const bits = new Uint32Array(single.buffer)
+
+// A non-negative number as an IEEE half float, rounded to nearest (no infinities: heights).
+function toHalf(value: number): number {
+  single[0] = value
+  const x = bits[0]
+  const exponent = ((x >>> 23) & 0xff) - 127 + 15
+  if (exponent <= 0) return 0
+  const half = (exponent << 10) | ((x & 0x7fffff) >>> 13)
+  return Math.min(0x7bff, half + ((x >>> 12) & 1))
 }

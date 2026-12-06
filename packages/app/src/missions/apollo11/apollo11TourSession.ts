@@ -94,13 +94,19 @@ export class Apollo11TourSession implements ScenePlayer {
     this.place = place
   }
 
+  // The region first: the ground cap round the site is laid with its maps.
+  private async loadGround(site: Site): Promise<void> {
+    await this.region.load({ ...site, radius: 42_000 })
+    await this.craft.load(site, this.region.maps)
+  }
+
   async start(stationIndex: number | null = null): Promise<void> {
     this.stop()
     const attempt = ++this.starting
     const trajectory = await loadApollo11Trajectory()
     const scene = new Apollo11Scene(trajectory)
     const site = siteOf(scene)
-    await Promise.all([this.craft.load(site), this.region.load({ ...site, radius: 42_000 })])
+    await this.loadGround(site)
     if (attempt !== this.starting) return
     const clock = new Apollo11Clock(APOLLO11_STATIONS, { arrived: (index) => this.arrived(index), ended: () => this.parts.ui.ended() }, !prefersReducedMotion())
     const running: Running = { clock, scene, borrowed: this.borrow(), framing: null, rate: 0, shot: null }

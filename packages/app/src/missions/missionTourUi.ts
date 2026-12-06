@@ -156,9 +156,12 @@ export class MissionTourUi {
       ...outline.stations.map((station, index) => {
         const item = document.createElement('li')
         item.dataset.index = String(index)
-        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'hud-mission-stop', title: station.title })
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'hud-mission-stop' })
         button.setAttribute('aria-label', `${station.title}, ${station.mark}`)
-        button.append(Object.assign(document.createElement('span'), { className: 'hud-mission-stop-year', textContent: station.mark }))
+        // Its name, shown above its dot with all the others' while the timeline is pointed at.
+        const name = Object.assign(document.createElement('span'), { className: 'hud-mission-stop-title', textContent: station.title })
+        name.setAttribute('aria-hidden', 'true')
+        button.append(name, Object.assign(document.createElement('span'), { className: 'hud-mission-stop-year', textContent: station.mark }))
         button.addEventListener('click', () => this.handlers?.jumpTo(index))
         item.append(button)
         return item

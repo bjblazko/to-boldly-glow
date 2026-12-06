@@ -8,7 +8,8 @@ import { loadVehicleModel, type LoadedModel } from '../../learn/vehicle/vehicleA
 import type { VehicleModel } from '../../learn/vehicle/vehicleConfig'
 import type { Vec3 } from '../../math/tuples'
 import { hingeMatrix } from '../../spacecraft/modelHinge'
-import { ModelRenderer, type Lamp, type ModelContext } from '../../spacecraft/modelRenderer'
+import { ModelRenderer, type Lamp, type ModelContext, type Relief } from '../../spacecraft/modelRenderer'
+import type { RegionMaps } from './moonRegionRenderer'
 import type { Apollo11Scene } from './apollo11Scene'
 import { CRAFT_DEPTH, craftViewpoint, squeezedProjection, sunlit } from './craftPass'
 import { lunarGround, type Site } from './lunarGround'
@@ -62,6 +63,8 @@ export class Apollo11CraftRenderer {
   private plumes: EnginePlumes | null = null
   // Tranquility Base's terrain (drawn with the ground, casting its own shadows).
   private terrain: LoadedModel | null = null
+  // The region's relief the ground cap is shaded with (null: its fine detail made up).
+  private capRelief: Relief | null = null
   private terrainShown = false
   // The terrain's height round the site (for cameras standing on it), once loaded.
   groundHeight: ((east: number, north: number) => number | null) | null = null
@@ -81,25 +84,27 @@ export class Apollo11CraftRenderer {
 
   // The vehicle lessons' models, each with renderers of its own that cast the Sun's shadows (Eagle on
   // its own and the descent stage left behind are two more of the LM), and the ground at the site.
-  async load(site: Site): Promise<void> {
+  // `maps`: the Moon region's, to lay the ground cap with (none: the whole Moon's map on it).
+  async load(site: Site, maps: RegionMaps | null = null): Promise<void> {
     if (this.loaded) return
     const own = async (model: ActorModel): Promise<LoadedModel> => {
       const { data } = await loadVehicleModel(this.models, MODELS[model])
       return { model: data.description, data, renderer: await ModelRenderer.create(this.models, data, MODELS[model].url, { shadows: true }) }
     }
     const [saturnV, csm, lm, eagle, siteStage] = await Promise.all([own('saturnV'), own('csm'), own('lm'), own('lm'), own('lm')])
-    const ground = await this.loadGround(site)
+    const ground = await this.loadGround(site, maps)
     this.shadows = [await ModelRenderer.create(this.models, lm.data, MODELS.lm.url), await ModelRenderer.create(this.models, lm.data, MODELS.lm.url)]
     this.plumes = await EnginePlumes.create(this.models.device, this.models.format)
     this.cabin = await CabinRenderer.create(this.models)
     this.loaded = { saturnV, csm, lm, eagle, site: siteStage, ground }
   }
 
-  // The ground round the site: the cap, and (if its files load) the terrain, its height for cameras
-  // standing on it and the boulders on it - all with the regolith's detail tile.
-  private async loadGround(site: Site): Promise<LoadedModel> {
+  // The ground round the site: the cap - laid with the region's maps and relief where they loaded,
+  // else the whole Moon's map and the regolith's detail tile - and (if its files load) the terrain,
+  // its height for cameras standing on it and the boulders on it, with the regolith's detail tile.
+  private async loadGround(site: Site, maps: RegionMaps | null): Promise<LoadedModel> {
     const tile = await loadTerrain()
-    const groundData = lunarGround(site, 'moon.jpg', tile ? tileCircle(tile.tile) : undefined)
+    const hole = tile ? tileCircle(tile.tile) : undefined
     const detail = await this.models.textures.loadColor(`${TERRAIN_FILES}/regolith-detail.png`)
     if (tile) {
       this.groundHeight = terrainHeight(tile.tile, tile.raw, site)
@@ -107,7 +112,10 @@ export class Apollo11CraftRenderer {
       this.terrain = { model: terrainData.description, data: terrainData, renderer: await ModelRenderer.create(this.models, terrainData, TERRAIN_FILES, { shadows: true, detail }) }
       this.eva = await EvaRenderer.create(this.models, site, this.groundHeight)
     }
-    return { model: groundData.description, data: groundData, renderer: await ModelRenderer.create(this.models, groundData, 'textures', { detail }) }
+    this.capRelief = maps?.relief ?? null
+    const groundData = maps ? lunarGround(site, 'moon-region.jpg', hole, maps.relief.bounds) : lunarGround(site, 'moon.jpg', hole)
+    const options = maps ? { detail: maps.detail, heights: maps.heights, colour: maps.colour } : { detail }
+    return { model: groundData.description, data: groundData, renderer: await ModelRenderer.create(this.models, groundData, 'textures', options) }
   }
 
   // Before the scene's pass: the Sun's shadow maps of the craft shown.
@@ -219,7 +227,8 @@ export class Apollo11CraftRenderer {
   private prepareGround(viewpoint: Viewpoint, world: mat4, toSun: Vec3): void {
     // In space light, its fine detail made up; the terrain casting the Sun's shadows in its craters.
     const pose = { world, toSun, explode: 0, highlight: NO_HIGHLIGHT, cut: 0, light: { sun: SUN_STRENGTH, fill: SPACE_FILL }, materials: [GROUND_MATERIAL], space: { bounce: null, regolith: true } }
-    this.loaded!.ground.renderer.update(viewpoint, pose, [[0, 0, 0]])
+    const cap = this.capRelief ? { ...pose, space: { bounce: null, relief: this.capRelief } } : pose
+    this.loaded!.ground.renderer.update(viewpoint, cap, [[0, 0, 0]])
     this.shown.push('ground')
     // Its shadow map spent on the ground round the site, sharp enough for the boulders' shadows.
     this.terrain?.renderer.update(viewpoint, { ...pose, shadowFocus: { centre: [world[12], world[13], world[14]], radius: SHADOW_FOCUS_M } }, [[0, 0, 0]])

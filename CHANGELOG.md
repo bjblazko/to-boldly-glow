@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Mission tours: pointing at the timeline shows every station's name above its dot, so one can
+  see what happens where, not only at which hour.
 - Links straight into every lesson and tour, down to the chapter or station:
   `#lesson/apollo11/landing`, `#tour/voyager1/jupiter`, `#tour/grand/saturn`. The address bar
   follows along, so it always holds a link to where one is.
@@ -34,6 +36,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Apollo 11 tour: the Moon round Tranquility Base was flat and blurred from lunar orbit and on the
+  way down. Its heights had been read as 8-bit colour, so the region of true heights lay smooth
+  10 km under the ground and only the whole Moon's map (2.7 km a pixel) showed. The region now
+  stands at LOLA's heights and is shaded from a relief map at 474 m, with long shadows under the
+  low Sun, small made-up craters that sharpen as the camera comes near, and the same maps on the
+  ground round the site.
 - The Moon's ground under a low Sun no longer goes black when seen at a slant (the tour's descent,
   the far ground from near it): lunar ground now scatters light as regolith does
   (Lommel-Seeliger), as the Apollo photographs show it.

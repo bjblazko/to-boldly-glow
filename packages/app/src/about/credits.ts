@@ -94,7 +94,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         use: TEXT.uses.cgiMoonKit,
         license: TEXT.licenses.publicDomain,
         home: 'https://svs.gsfc.nasa.gov/4720',
-        files: ['textures/moon.jpg', 'textures/moon_bump.jpg', 'data/apollo11/moon-region.jpg', 'data/apollo11/moon-region-heights.bin', 'data/apollo11/moon-region.json'],
+        files: ['textures/moon.jpg', 'textures/moon_bump.jpg', 'data/apollo11/moon-region.jpg', 'data/apollo11/moon-region-heights.bin', 'data/apollo11/moon-region-relief.jpg', 'data/apollo11/moon-region.json'],
       },
       {
         name: 'NASA / JPL / USGS',

@@ -13,10 +13,11 @@ export class TextureLoader {
   private constructor(
     private readonly device: GPUDevice,
     private readonly mipmaps: MipmapGenerator,
+    private readonly dataMipmaps: MipmapGenerator,
   ) {}
 
   static async create(device: GPUDevice): Promise<TextureLoader> {
-    return new TextureLoader(device, await MipmapGenerator.create(device, COLOR_TEXTURE_FORMAT))
+    return new TextureLoader(device, await MipmapGenerator.create(device, COLOR_TEXTURE_FORMAT), await MipmapGenerator.create(device, HEIGHT_TEXTURE_FORMAT))
   }
 
   // sRGB color map with a full mip chain, so small or distant spheres don't shimmer when minified.
@@ -35,6 +36,22 @@ export class TextureLoader {
   async loadHeight(url: string): Promise<GPUTexture> {
     try {
       return this.upload(await fetchBitmap(url), url, HEIGHT_TEXTURE_FORMAT, 1)
+    } catch (error) {
+      console.warn(`Texture load failed for ${url}, falling back to flat shading.`, error)
+      return this.flatHeight()
+    }
+  }
+
+  // Numbers in an image's channels (the Moon region's slopes and heights): read as they are, no
+  // sRGB decode or colour conversion, with mips averaged in the numbers themselves. A failed load
+  // falls back to a flat, level texel (slopes 0).
+  async loadData(url: string): Promise<GPUTexture> {
+    try {
+      const bitmap = await fetchBitmap(url, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+      const mipLevelCount = 1 + Math.floor(Math.log2(Math.max(bitmap.width, bitmap.height)))
+      const texture = this.upload(bitmap, url, HEIGHT_TEXTURE_FORMAT, mipLevelCount)
+      this.dataMipmaps.generate(texture)
+      return texture
     } catch (error) {
       console.warn(`Texture load failed for ${url}, falling back to flat shading.`, error)
       return this.flatHeight()
@@ -100,10 +117,10 @@ export class TextureLoader {
   }
 }
 
-async function fetchBitmap(url: string): Promise<ImageBitmap> {
+async function fetchBitmap(url: string, options?: ImageBitmapOptions): Promise<ImageBitmap> {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`HTTP ${response.status} loading ${url}`)
-  return createImageBitmap(await response.blob())
+  return createImageBitmap(await response.blob(), options)
 }
 
 // An image's pixels, RGBA (decoded on the CPU, for writeTexture).

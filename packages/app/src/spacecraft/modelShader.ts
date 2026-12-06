@@ -1,4 +1,5 @@
 import { HINGE_WGSL } from './modelHinge'
+import { RELIEF_WGSL } from './reliefShader'
 
 // A textured model lit by the Sun: Lambert with a soft highlight, a faint fill so the shadowed side
 // keeps its shape, and both faces of every triangle drawn (the model's thin sheets - the dish, the
@@ -17,7 +18,7 @@ export const MAX_LAMPS = 3
 // projection and its settings.
 // and each assembly's fold about its hinge (three rows).
 // Last, for a craft in space: its settings and the light thrown back by a body near by.
-export const MODEL_UNIFORM_FLOAT_COUNT = 16 + 16 + 4 + 4 + 4 + 4 + MAX_ASSEMBLIES * 4 * 2 + MAX_LAMPS * 4 * 2 + 16 + 4 + MAX_ASSEMBLIES * 12 + 12
+export const MODEL_UNIFORM_FLOAT_COUNT = 16 + 16 + 4 + 4 + 4 + 4 + MAX_ASSEMBLIES * 4 * 2 + MAX_LAMPS * 4 * 2 + 16 + 4 + MAX_ASSEMBLIES * 12 + 12 + 8
 
 // The kinds as the shader counts them (part.x).
 export const ASSEMBLY_KIND_CODE = { solid: 0, shell: 1, inside: 2 } as const
@@ -51,12 +52,17 @@ struct Uniforms {
   hinges: array<vec4f, ${MAX_ASSEMBLIES * 3}>,
   // In space (x: 1): no room round it - a flat, faint fill, mirrors that see black space and the
   // body near by (y: the cosine of its apparent radius); z: 1 when the shadow map is the Sun's;
-  // w: 1 for lunar ground - regolith detail made up in the shader (bumps, pebbles, rocks).
+  // w: 1 for lunar ground - regolith detail made up in the shader (bumps, pebbles, rocks); 2 for the
+  // Moon's region from orbit - its relief map (moonRelief.ts).
   space: vec4f,
   // Toward the body near by (world), w: how much of its light it throws back; and its colour.
   bounceDirection: vec4f,
   bounceColor: vec4f,
+  // The relief map's region (degrees: west, east, south, north) and its lowest point (x, m).
+  relief: vec4f,
+  reliefHeights: vec4f,
 }
+${RELIEF_WGSL}
 ${HINGE_WGSL}
 
 @group(0) @binding(0) var<uniform> uni: Uniforms;
@@ -64,8 +70,10 @@ ${HINGE_WGSL}
 @group(0) @binding(2) var modelTexture: texture_2d<f32>;
 @group(0) @binding(3) var shadowSampler: sampler_comparison;
 @group(0) @binding(4) var shadowMap: texture_depth_2d;
-// Lunar ground's detail tile (a plain white texel for everything else).
+// Lunar ground's detail tile, or the Moon region's relief map (a plain white texel for everything else).
 @group(0) @binding(5) var detailTexture: texture_2d<f32>;
+// The Moon region's coarse heights (m over its lowest; the detail texel for everything else).
+@group(0) @binding(6) var reliefCoarse: texture_2d<f32>;
 
 struct VertexInput {
   @location(0) position: vec3f,
@@ -262,12 +270,20 @@ fn surfaceLight(normal: vec3f, toLight: vec3f, toCamera: vec3f, lunar: bool) -> 
 @fragment
 fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0) vec4f {
   var albedo = textureSample(modelTexture, modelSampler, in.uv).rgb;
+  // How many metres (model frame) a pixel spans here: finer made-up detail fades out below it.
+  let footprint = length(fwidth(in.local));
   // In the fragment stage the clip position holds the pixel's place on the screen.
   if (hidden(in, in.clip.xy)) { discard; }
   let toCamera = normalize(uni.cameraPosition.xyz - in.worldPosition);
   var normal = normalize(in.normal);
   if (!frontFacing) { normal = -normal; }
-  if (uni.space.w > 0.5) {
+  var shade = 1.0;
+  if (uni.space.w > 1.5) {
+    let ground = reliefGround(in.uv, footprint);
+    normal = ground.normal;
+    albedo *= ground.albedo;
+    shade = ground.lit;
+  } else if (uni.space.w > 0.5) {
     var ground = regolith(in.local, in.localNormal);
     if (!frontFacing) { ground = vec4f(-ground.xyz, ground.w); }
     normal = ground.xyz;
@@ -283,7 +299,7 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
   if (!frontFacing && uni.parts[in.assembly].x == 1.0) { albedo *= 0.35; }
   albedo *= 1.0 - uni.look.y * wearAt(in.local);
   // In space the Sun's own shadows (the map is then the Sun's).
-  let sunlight = uni.toLight.w * select(1.0, lampShadow(in.worldPosition), uni.space.z > 0.5);
+  let sunlight = uni.toLight.w * shade * select(1.0, lampShadow(in.worldPosition), uni.space.z > 0.5);
   var color = albedo * (diffuse * sunlight + ambient(normal) + bounceLight(normal) + lampLight(in.worldPosition, normal, toCamera, material)) + vec3f(specular * sunlight);
   if (mirror) {
     // Mostly what it reflects, tinted by its own colour, a little of its lit colour beneath.

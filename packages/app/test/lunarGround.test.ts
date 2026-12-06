@@ -45,3 +45,14 @@ describe('the cap over the terrain', () => {
     expect(holed.indices.length).toBeGreaterThan(whole.indices.length * 0.3)
   })
 })
+
+describe("the ground cap laid with the region's maps", () => {
+  it("takes the region's texture coordinates: the site where it lies in the region", () => {
+    const site = { latitude: 0.67416, longitude: 23.47314, radiusKm: 1735.47 }
+    const bounds = { west: -10, east: 60, south: -10, north: 12 }
+    const ground = lunarGround(site, 'moon-region.jpg', undefined, bounds)
+    const [u, v] = [ground.vertices[6], ground.vertices[7]]
+    expect(u).toBeCloseTo((23.47314 + 10) / 70, 5)
+    expect(v).toBeCloseTo((12 - 0.67416) / 22, 5)
+  })
+})
