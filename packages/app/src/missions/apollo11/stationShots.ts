@@ -56,6 +56,8 @@ const DSKY_DISPLAY: Vec3 = [0, 4.707, 1.494]
 const EAGLE_HORIZON: Vec3 = [0.6, 5.4, 3.6]
 const EAGLE_OUT_RIGHT: Vec3 = [1.9, 4.6, 3.0]
 const EAGLE_DOWN: Vec3 = [1.0, 3.7, 3.4]
+// Leant in to the window, face near the glass.
+const EAGLE_AT_WINDOW: Vec3 = [0.6, 5.1, 1.4]
 // Lying on the couch, up is toward the head - toward the side hatch (+Z).
 const LYING_UP: Vec3 = [0, 0, 1]
 const COLUMBIA_EYE: Vec3 = [-0.5, 8.5, 0.95]
@@ -69,6 +71,14 @@ const AT_LRRR: Vec3 = [-3.5, -20.8, 0.8]
 // or the Moon's horizon in it), and the window up toward the head, on the stars.
 const COLUMBIA_SIDE_WINDOW: Vec3 = [-2.4, 8.0, 0.4]
 const COLUMBIA_UP_WINDOW: Vec3 = [-1.4, 9.4, 1.8]
+// Leant in to the left side window (as far as the cabin lets one: further is through its wall), and
+// looking about outside it - down at the ground, ahead along the horizon, back; the right side
+// window across the cabin from the couch (found on the storyboard).
+const COLUMBIA_AT_WINDOW: Vec3 = [-1.07, 8.35, 0.79]
+const COLUMBIA_OUT_DOWN: Vec3 = [-2.4, 8.1, 0.1]
+const COLUMBIA_OUT_AHEAD: Vec3 = [-2.4, 8.8, 0.5]
+const COLUMBIA_OUT_BACK: Vec3 = [-2.4, 7.75, 0.45]
+const COLUMBIA_ACROSS: Vec3 = [2.4, 8.0, 0.4]
 // From Columbia's left rendezvous window, ahead along its nose.
 const COLUMBIA_WINDOW: Vec3 = [0.6, 10.2, 0.4]
 
@@ -81,8 +91,9 @@ const hull = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3): ShotSpec => ({ kin
 // ground(lens, [east m, north m, height m], the point it looks at)
 const ground = (lens: ShotSpec['lens'], [east, north, height]: number[], look?: Vec3): Extract<ShotSpec, { kind: 'ground' }> => ({ kind: 'ground', lens, east, north, height, look })
 // In a cabin, held by hand; `glance`: looked at in turn after `look` (cabinMoves.ts).
-const inEagle = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3, glance?: Vec3[]): ShotSpec => ({ kind: 'cabin', lens, eye, look, ...(glance ? { glance } : {}) })
-const inColumbia = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3, glance?: Vec3[]): ShotSpec => ({ kind: 'cabin', lens, eye, look, up: LYING_UP, ...(glance ? { glance } : {}) })
+type CabinSpec = Extract<ShotSpec, { kind: 'cabin' }>
+const inEagle = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3, glance?: Vec3[]): CabinSpec => ({ kind: 'cabin', lens, eye, look, ...(glance ? { glance } : {}) })
+const inColumbia = (lens: ShotSpec['lens'], eye: Vec3, look: Vec3, glance?: Vec3[]): CabinSpec => ({ kind: 'cabin', lens, eye, look, up: LYING_UP, ...(glance ? { glance } : {}) })
 const shot = (spec: ShotSpec, seconds: number, subject?: Craft): PlannedShot => ({ spec, seconds, subject })
 const watch = (lens: ShotSpec['lens'], from: Vec3): Extract<ShotSpec, { kind: 'watch' }> => ({ kind: 'watch', lens, from })
 type Composable = Extract<ShotSpec, { compose?: [number, number] }>
@@ -107,7 +118,8 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'columbia',
     shots: takes(
       framed(orbit('normal', [110, 120, 12]), [-0.3, 0.15], { azimuth: 95 }),
-      inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_SIDE_WINDOW]),
+      // From the console, leaning in to the window: Earth's horizon, down at the ground, ahead.
+      { ...inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_SIDE_WINDOW, COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD]), lean: COLUMBIA_AT_WINDOW },
       framed(orbit('tele', [350, 60, 10]), [0.3, 0.2], { distance: 260 }),
       framed(orbit('normal', [110, 150, 25]), [0.3, -0.15], { azimuth: 125 }),
       body('ultraWide', 'earth', 0.08, 0.6),
@@ -129,8 +141,9 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       { from: T(2, 44, 16), to: T(2, 44, 36.2), spec: { ...detail('normal', SIVB_ENGINE, [40, 25, -10]), compose: [0.25, 0] }, seconds: 20 },
       // The burn from behind and above, Earth below, closing in.
       { from: T(2, 44, 36.2), to: T(2, 46), spec: { ...orbit('tele', [320, 160, 20]), to: { distance: 190 }, compose: [0.3, 0.2] }, seconds: 6 },
-      // In Columbia, pressed into the couches.
-      { from: T(2, 46), to: T(2, 47, 40), spec: inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_SIDE_WINDOW]), seconds: 7 },
+      // In Columbia, pressed into the couches: no leaning anywhere - the eye goes from the console
+      // across the cabin to the right window, and back.
+      { from: T(2, 46), to: T(2, 47, 40), spec: inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_ACROSS, COLUMBIA_CONSOLE]), seconds: 7 },
       // From beside to the end of the burn, arcing toward its front.
       { from: T(2, 47, 40), to: T(2, 50, 10), spec: { ...orbit('wide', [55, 100, 8]), to: { azimuth: 70 }, compose: [-0.3, 0.1] }, seconds: 10 },
       // On the way: Earth behind it, smaller as it climbs.
@@ -177,8 +190,10 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   loi: {
     focus: 'columbia',
     shots: takes(
-      inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_SIDE_WINDOW]),
       framed(orbit('longTele', [1500, 100, -4]), [0.3, 0.2]),
+      // At the window already, close, the Moon's ground under it: looking back along it, down, ahead
+      // (the first take falls to the burn's beats).
+      inColumbia('wide', COLUMBIA_AT_WINDOW, COLUMBIA_OUT_BACK, [COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD, COLUMBIA_SIDE_WINDOW]),
       framed(orbit('tele', [300, 60, 12]), [-0.3, 0.15], { distance: 200 }),
       hull('ultraWide', SM_SIDE_EYE, CM_NOSE),
       framed(orbit('wide', [45, 200, 25]), [0.25, -0.2], { azimuth: 230 }),
@@ -289,7 +304,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // A camera standing still: the ascent stage rising out of the top of the picture, the descent
       // stage left standing.
       beat(T(124, 21, 50.79), T(124, 22, 10), ground('wide', [40, 30, 1.7], [0, 0, 8])),
-      beat(T(124, 22, 10), T(124, 22, 50.79), inEagle('wide', EAGLE_EYE, EAGLE_DISPLAYS, [EAGLE_OUT, EAGLE_DOWN])),
+      beat(T(124, 22, 10), T(124, 22, 50.79), { ...inEagle('wide', EAGLE_EYE, EAGLE_DISPLAYS, [EAGLE_OUT, EAGLE_DOWN]), lean: EAGLE_AT_WINDOW }),
       beat(T(124, 22, 50.79), T(124, 26), framed(orbit('normal', [60, 120, 10]), [-0.3, 0.15], { azimuth: 90 })),
       beat(T(124, 26), T(124, 31), framed(orbit('longTele', [1500, 200, 5]), [0.3, 0.2])),
       beat(T(124, 31), T(124, 35), inEagle('wide', EAGLE_EYE, EAGLE_DISPLAYS, [EAGLE_HORIZON, EAGLE_OUT_RIGHT])),
@@ -339,7 +354,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       beat(T(135, 24, 2.28), T(142, 0), framed(orbit('normal', [90, 20, 30]), [0.3, -0.2], { distance: 140 })),
       beat(T(142, 0), T(160, 0), framed(orbit('tele', [300, 160, 8]), [0.3, 0.2], { distance: 200 })),
       beat(T(160, 0), T(175, 0), hull('ultraWide', SM_SIDE_EYE, CM_NOSE)),
-      beat(T(175, 0), T(188, 0), inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_SIDE_WINDOW, COLUMBIA_UP_WINDOW, COLUMBIA_CONSOLE])),
+      beat(T(175, 0), T(188, 0), inColumbia('wide', COLUMBIA_EYE, COLUMBIA_UP_WINDOW, [COLUMBIA_ACROSS, COLUMBIA_CONSOLE])),
       beat(T(188, 0), T(194, 40), body('ultraWide', 'earth', 0.06, 0.6)),
     ],
   },

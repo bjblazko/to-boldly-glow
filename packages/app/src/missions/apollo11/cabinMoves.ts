@@ -36,14 +36,25 @@ const unit = (v: Vec3): Vec3 => {
   return [v[0] / l, v[1] / l, v[2] / l]
 }
 
+const eased = (f: number) => {
+  const t = Math.min(1, Math.max(0, f))
+  return t * t * (3 - 2 * t)
+}
+
+// How far the eye has leant in (0 to 1) a share `p` into a look round `count` points: as it turns
+// from the first to the second (to the window), then held there; with one point, over the shot.
+export function leaning(count: number, p: number): number {
+  if (count < 2) return eased(p)
+  return eased((Math.min(1, Math.max(0, p)) * (count - 1) - REST) / (1 - REST))
+}
+
 // Where the eye looks (a direction from it) a share `p` (0 to 1) into a look round `looks` in turn.
 export function glance(eye: Vec3, looks: Vec3[], p: number): Vec3 {
   const directions = looks.map((look) => unit([look[0] - eye[0], look[1] - eye[1], look[2] - eye[2]]))
   if (directions.length === 1) return directions[0]
   const along = Math.min(1, Math.max(0, p)) * (directions.length - 1)
   const i = Math.min(directions.length - 2, Math.floor(along))
-  const f = Math.min(1, Math.max(0, (along - i - REST) / (1 - REST)))
-  const eased = f * f * (3 - 2 * f)
+  const f = eased((along - i - REST) / (1 - REST))
   const [a, b] = [directions[i], directions[i + 1]]
-  return unit([a[0] + (b[0] - a[0]) * eased, a[1] + (b[1] - a[1]) * eased, a[2] + (b[2] - a[2]) * eased])
+  return unit([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f])
 }

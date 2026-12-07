@@ -21,9 +21,11 @@ const DEG = Math.PI / 180
 // Every 8 m: the terrain's shapes and the made-up craters from 10 m across (craterField.ts); the
 // fine detail is the shader's (modelShader's regolith).
 const STEP = 2
-// Where the tile runs out to the cap's level (m from its middle), and how far below the cap it sinks
-// beyond.
-const BLEND_FROM = 1500
+// Where the tile runs out to the cap's level (m from its middle) - the shader hands its look over
+// to the cap's across the same ring (modelShader's blended ground) - and where it has sunk below
+// the cap by the cap's edge (BLEND_TO: the cells of the cap across it end on it, lunarGround.ts).
+const BLEND_FROM = 1450
+const FLAT_AT = 1880
 const BLEND_TO = 1950
 const SUNK = 0.3
 
@@ -47,7 +49,23 @@ type Ground = { latitude: number; longitude: number; radiusKm: number }
 // The tile's relief as drawn: run out to the cap's level round its middle, sunk under it beyond
 // (`fromMiddle`: m from the tile's middle).
 function blended(relief: number, fromMiddle: number): number {
-  return relief * (1 - smooth((fromMiddle - BLEND_FROM) / (BLEND_TO - BLEND_FROM))) - SUNK * smooth((fromMiddle - BLEND_TO) / 80)
+  return relief * (1 - smooth((fromMiddle - BLEND_FROM) / (FLAT_AT - BLEND_FROM))) - SUNK * smooth((fromMiddle - FLAT_AT) / (BLEND_TO - FLAT_AT))
+}
+
+// Where the terrain hands over to the cap, for the shader: from the site (the frame's origin) the
+// Moon's centre and the tile's middle (m, the Moon's axes), and the ring (m from the middle) across
+// which the tile's look gives way to the cap's.
+export function terrainBlendZone(tile: TerrainTile, ground: Ground): { moonCentre: [number, number, number]; middle: [number, number, number]; from: number; to: number } {
+  const radius = ground.radiusKm * 1000
+  const site = direction(ground.latitude, ground.longitude)
+  const { latitude, longitude } = tileCircle(tile)
+  const middle = direction(latitude, longitude)
+  return {
+    moonCentre: [-site[0] * radius, -site[1] * radius, -site[2] * radius],
+    middle: [(middle[0] - site[0]) * radius, (middle[1] - site[1]) * radius, (middle[2] - site[2]) * radius],
+    from: BLEND_FROM,
+    to: FLAT_AT,
+  }
 }
 
 // How far a place is from the tile's middle (m, along the ground).

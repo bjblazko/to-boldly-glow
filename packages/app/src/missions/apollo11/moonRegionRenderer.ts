@@ -41,7 +41,7 @@ export class MoonRegionRenderer {
       // Its relief map: the ground shaded finer than the mesh, and shadowed (reliefShader.ts).
       const colour = await this.models.textures.loadColor(`${URL}/${region.colour.file}`)
       this.maps = region.relief ? { colour, ...(await this.reliefTextures(region, raw)) } : null
-      this.renderer = await ModelRenderer.create(this.models, data, URL, { colour, detail: this.maps?.detail, heights: this.maps?.heights })
+      this.renderer = await ModelRenderer.create(this.models, data, URL, { colour, region: this.maps ? { relief: this.maps.detail, heights: this.maps.heights, colour } : undefined })
     } catch (error) {
       console.warn('The Apollo 11 tour could not load the region of the Moon round Tranquility Base.', error)
     }

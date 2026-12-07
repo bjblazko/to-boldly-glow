@@ -9,14 +9,14 @@ import type { VehicleModel } from '../../learn/vehicle/vehicleConfig'
 import type { Vec3 } from '../../math/tuples'
 import { hingeMatrix } from '../../spacecraft/modelHinge'
 import { materialFor } from '../../spacecraft/modelScene'
-import { ModelRenderer, type Lamp, type ModelContext, type Relief } from '../../spacecraft/modelRenderer'
+import { ModelRenderer, type Blend, type Lamp, type ModelContext, type Relief } from '../../spacecraft/modelRenderer'
 import type { RegionMaps } from './moonRegionRenderer'
 import type { Apollo11Scene } from './apollo11Scene'
 import { CRAFT_DEPTH, craftViewpoint, squeezedProjection, sunlit } from './craftPass'
 import { lunarGround, type Site } from './lunarGround'
 import { withBoulders } from './boulders'
 import { boulderField, craterField } from './craterField'
-import { terrainHeight, tileCircle, tranquilityTerrain } from './tranquilityTerrain'
+import { terrainBlendZone, terrainHeight, tileCircle, tranquilityTerrain } from './tranquilityTerrain'
 import { flattenOnto, groundAt, heightOver, heightOverPlane, loadTerrain, TERRAIN_FILES, type Ground } from './siteGround'
 import { placed, plumeLamp, plumesAt, type Placed, type Slot } from './craftPlacement'
 import { craftAt } from './craftChoreography'
@@ -66,6 +66,8 @@ export class Apollo11CraftRenderer {
   private terrain: LoadedModel | null = null
   // The region's relief the ground cap is shaded with (null: its fine detail made up).
   private capRelief: Relief | null = null
+  // Where the terrain hands over to the cap (with the region's maps only).
+  private terrainBlend: Blend | null = null
   private terrainShown = false
   // The terrain's height round the site (for cameras standing on it), once loaded.
   groundHeight: ((east: number, north: number) => number | null) | null = null
@@ -107,16 +109,21 @@ export class Apollo11CraftRenderer {
     const tile = await loadTerrain()
     const hole = tile ? tileCircle(tile.tile) : undefined
     const detail = await this.models.textures.loadColor(`${TERRAIN_FILES}/regolith-detail.png`)
-    if (tile) {
-      this.groundHeight = terrainHeight(tile.tile, tile.raw, site)
-      const terrainData = withBoulders(tranquilityTerrain(tile.tile, tile.raw, site), boulderField(craterField()), { ...site, heightAt: this.groundHeight, bounds: tile.tile.bounds })
-      this.terrain = { model: terrainData.description, data: terrainData, renderer: await ModelRenderer.create(this.models, terrainData, TERRAIN_FILES, { shadows: true, detail }) }
-      this.eva = await EvaRenderer.create(this.models, site, this.groundHeight)
-    }
+    if (tile) await this.loadTerrain(site, tile, { detail, maps })
     this.capRelief = maps?.relief ?? null
     const groundData = maps ? lunarGround(site, 'moon-region.jpg', hole, maps.relief.bounds) : lunarGround(site, 'moon.jpg', hole)
-    const options = maps ? { detail: maps.detail, heights: maps.heights, colour: maps.colour } : { detail }
+    const options = maps ? { region: { relief: maps.detail, heights: maps.heights, colour: maps.colour }, colour: maps.colour } : { detail }
     return { model: groundData.description, data: groundData, renderer: await ModelRenderer.create(this.models, groundData, 'textures', options) }
+  }
+
+  // The terrain, its height for cameras on it, where it hands over to the cap, and the moonwalk on it.
+  private async loadTerrain(site: Site, tile: NonNullable<Awaited<ReturnType<typeof loadTerrain>>>, { detail, maps }: { detail: GPUTexture; maps: RegionMaps | null }): Promise<void> {
+    this.groundHeight = terrainHeight(tile.tile, tile.raw, site)
+    const terrainData = withBoulders(tranquilityTerrain(tile.tile, tile.raw, site), boulderField(craterField()), { ...site, heightAt: this.groundHeight, bounds: tile.tile.bounds })
+    const region = maps ? { relief: maps.detail, heights: maps.heights, colour: maps.colour } : undefined
+    this.terrain = { model: terrainData.description, data: terrainData, renderer: await ModelRenderer.create(this.models, terrainData, TERRAIN_FILES, { shadows: true, detail, region }) }
+    this.terrainBlend = maps ? terrainBlendZone(tile.tile, site) : null
+    this.eva = await EvaRenderer.create(this.models, site, this.groundHeight)
   }
 
   // Before the scene's pass: the Sun's shadow maps of the craft shown.
@@ -232,7 +239,9 @@ export class Apollo11CraftRenderer {
     this.loaded!.ground.renderer.update(viewpoint, cap, [[0, 0, 0]])
     this.shown.push('ground')
     // Its shadow map spent on the ground round the site, sharp enough for the boulders' shadows.
-    this.terrain?.renderer.update(viewpoint, { ...pose, shadowFocus: { centre: [world[12], world[13], world[14]], radius: SHADOW_FOCUS_M } }, [[0, 0, 0]])
+    // Handing over to the cap's look toward its edge, where the cap has the region's maps.
+    const terrain = this.capRelief && this.terrainBlend ? { ...pose, space: { bounce: null, regolith: true, relief: this.capRelief, blend: this.terrainBlend } } : pose
+    this.terrain?.renderer.update(viewpoint, { ...terrain, shadowFocus: { centre: [world[12], world[13], world[14]], radius: SHADOW_FOCUS_M } }, [[0, 0, 0]])
     this.terrainShown = this.terrain !== null
   }
 

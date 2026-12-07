@@ -40,32 +40,50 @@ function mapUv(lat: number, lon: number, bounds?: Bounds): [number, number] {
 // The ring's angle from the site (radians): crowded near it, out to the cap's reach.
 const ringAngle = (ring: number) => (ring === 0 ? 0 : INNERMOST_RADIANS * (REACH_RADIANS / INNERMOST_RADIANS) ** ((ring - 1) / (RINGS - 1)))
 
-// The cap's points (position from the site, normal, uv, assembly) and which fall in the hole.
+// The direction from one place toward another (radians from north).
+function bearing(from: { lat: number; lon: number }, to: { lat: number; lon: number }): number {
+  const d = to.lon - from.lon
+  return Math.atan2(Math.sin(d) * Math.cos(to.lat), Math.cos(from.lat) * Math.sin(to.lat) - Math.sin(from.lat) * Math.cos(to.lat) * Math.cos(d))
+}
+
+// A point of the cap, moved out to the hole's edge if it falls within it (along the line from the
+// hole's middle): the cells across the edge then end on it, with no bare ring between the cap and
+// the terrain.
+function capPoint(site: Site, [angle, along]: [number, number], hole?: Hole): { position: number[]; lat: number; lon: number; inside: boolean } {
+  const here = point(site, angle, along)
+  if (!hole) return { ...here, inside: false }
+  const middle = { lat: hole.latitude * DEG, lon: hole.longitude * DEG }
+  const r = site.radiusKm * 1000
+  const cosine = Math.sin(middle.lat) * Math.sin(here.lat) + Math.cos(middle.lat) * Math.cos(here.lat) * Math.cos(here.lon - middle.lon)
+  if (r * Math.acos(Math.min(1, cosine)) >= hole.radius) return { ...here, inside: false }
+  const onEdge = point({ latitude: hole.latitude, longitude: hole.longitude, radiusKm: site.radiusKm }, hole.radius / r, bearing(middle, here))
+  return { ...onEdge, inside: true }
+}
+
+// The cap's points (position from the site, normal, uv, assembly) and which fell in the hole.
 function capVertices(site: Site, hole?: Hole, bounds?: Bounds): { vertices: number[]; inside: boolean[] } {
   const centre = point(site, 0, 0).position
-  const holeDirection = hole ? point({ latitude: hole.latitude, longitude: hole.longitude, radiusKm: 0.001 }, 0, 0).position : null
   const vertices: number[] = []
   const inside: boolean[] = []
   for (let ring = 0; ring <= RINGS; ring++) {
     for (let k = 0; k <= SEGMENTS; k++) {
-      const { position, lat, lon } = point(site, ringAngle(ring), (k / SEGMENTS) * 2 * Math.PI)
+      const { position, lat, lon, inside: within } = capPoint(site, [ringAngle(ring), (k / SEGMENTS) * 2 * Math.PI], hole)
       const length = Math.hypot(position[0], position[1], position[2])
       vertices.push(position[0] - centre[0], position[1] - centre[1], position[2] - centre[2], position[0] / length, position[1] / length, position[2] / length, ...mapUv(lat, lon, bounds), 0)
-      const cosine = holeDirection ? (position[0] * holeDirection[0] + position[1] * holeDirection[1] + position[2] * holeDirection[2]) / length : -1
-      inside.push(hole !== undefined && length * Math.acos(Math.min(1, cosine)) < hole.radius)
+      inside.push(within)
     }
   }
   return { vertices, inside }
 }
 
-// Wound so their front faces up (the shader turns a back face's normal round); a cell with any
-// corner over the terrain left out.
+// Wound so their front faces up (the shader turns a back face's normal round); a cell wholly over
+// the terrain left out (one across its edge kept, its inner corners on the edge).
 function capIndices(inside: boolean[]): number[] {
   const indices: number[] = []
   for (let ring = 0; ring < RINGS; ring++) {
     for (let k = 0; k < SEGMENTS; k++) {
       const [a, b] = [ring * (SEGMENTS + 1) + k, (ring + 1) * (SEGMENTS + 1) + k]
-      if (inside[a] || inside[a + 1] || inside[b] || inside[b + 1]) continue
+      if (inside[a] && inside[a + 1] && inside[b] && inside[b + 1]) continue
       indices.push(a, a + 1, b, a + 1, b + 1, b)
     }
   }

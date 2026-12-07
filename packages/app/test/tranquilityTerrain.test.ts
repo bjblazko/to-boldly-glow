@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { terrainHeight, tranquilityTerrain, type TerrainTile } from '../src/missions/apollo11/tranquilityTerrain'
+import { terrainBlendZone, terrainHeight, tileCircle, tranquilityTerrain, type TerrainTile } from '../src/missions/apollo11/tranquilityTerrain'
 
 const dir = new URL('../public/data/apollo11/terrain/', import.meta.url)
 const tile = JSON.parse(readFileSync(new URL('tranquility.json', dir), 'utf8')) as TerrainTile
@@ -78,5 +78,35 @@ describe('the height a camera stands on, against the terrain as it is drawn', ()
       if (asked !== null && Math.abs(asked - drawn) > 2) off.push(`${dot(p, eastAxis).toFixed(0)} E ${dot(p, northAxis).toFixed(0)} N: ${asked.toFixed(1)} against ${drawn.toFixed(1)}`)
     }
     expect(off.slice(0, 5)).toEqual([])
+  })
+})
+
+describe('the terrain handing over to the cap round it', () => {
+  const ground = { latitude: 0.67416, longitude: 23.47314, radiusKm: 1735.5 }
+  const R = ground.radiusKm * 1000
+  const zone = terrainBlendZone(tile, ground)
+  const circle = tileCircle(tile)
+
+  it("names, from the site, the Moon's centre and the tile's middle, and a ring ending inside the cap's edge", () => {
+    expect(Math.hypot(...zone.moonCentre)).toBeCloseTo(R, 0)
+    expect(zone.moonCentre[0] * up[0] + zone.moonCentre[1] * up[1] + zone.moonCentre[2] * up[2]).toBeCloseTo(-R, 0)
+    expect(Math.hypot(...zone.middle)).toBeGreaterThan(100)
+    expect(Math.hypot(...zone.middle)).toBeLessThan(1500)
+    expect(zone.from).toBeLessThan(zone.to)
+    expect(zone.to).toBeLessThan(circle.radius)
+  })
+
+  it("is flat and sunk under the cap's level by its edge", () => {
+    const middle = zone.middle
+    const ahead: number[] = []
+    for (let i = 0; i < terrain.description.vertexCount; i++) {
+      const p = [v[i * 9], v[i * 9 + 1], v[i * 9 + 2]]
+      const d = Math.hypot(p[0] - middle[0], p[1] - middle[1], p[2] - middle[2])
+      if (d < circle.radius - 2 || d > circle.radius + 2) continue
+      const drawn = Math.hypot(p[0] - zone.moonCentre[0], p[1] - zone.moonCentre[1], p[2] - zone.moonCentre[2]) - R
+      ahead.push(drawn)
+    }
+    expect(ahead.length).toBeGreaterThan(10)
+    expect(Math.max(...ahead)).toBeLessThan(-0.1)
   })
 })

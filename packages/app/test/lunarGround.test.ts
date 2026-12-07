@@ -56,3 +56,27 @@ describe("the ground cap laid with the region's maps", () => {
     expect(v).toBeCloseTo((12 - 0.67416) / 22, 5)
   })
 })
+
+describe('the cap meeting the terrain', () => {
+  const site = { latitude: 0.67416, longitude: 23.47314, radiusKm: 1735.47 }
+  const hole = { latitude: 0.674, longitude: 23.442, radius: 1950 }
+  const holed = lunarGround(site, 'moon.jpg', hole)
+  const R = site.radiusKm * 1000
+  const DEG = Math.PI / 180
+  const centre = [Math.cos(site.latitude * DEG) * Math.cos(site.longitude * DEG), Math.cos(site.latitude * DEG) * Math.sin(site.longitude * DEG), Math.sin(site.latitude * DEG)].map((x) => x * R)
+  const middle = [Math.cos(hole.latitude * DEG) * Math.cos(hole.longitude * DEG), Math.cos(hole.latitude * DEG) * Math.sin(hole.longitude * DEG), Math.sin(hole.latitude * DEG)]
+  // A vertex's distance from the hole's middle along the ground (m).
+  const fromMiddle = (i: number) => {
+    const p = [0, 1, 2].map((k) => holed.vertices[i * 9 + k] + centre[k])
+    const cosine = (p[0] * middle[0] + p[1] * middle[1] + p[2] * middle[2]) / Math.hypot(p[0], p[1], p[2])
+    return R * Math.acos(Math.min(1, cosine))
+  }
+
+  it('begins right at the terrain\'s edge: no gap between them, no cell over the terrain', () => {
+    const used = [...new Set(holed.indices)].map(fromMiddle)
+    expect(Math.min(...used)).toBeGreaterThan(hole.radius - 1)
+    // Its innermost points lie on the edge all round (no ring of bare ground between).
+    const edge = used.filter((d) => d < hole.radius + 1)
+    expect(edge.length).toBeGreaterThan(40)
+  })
+})

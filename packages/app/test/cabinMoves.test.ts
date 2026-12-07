@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { glance, handheld } from '../src/missions/apollo11/cabinMoves'
+import { glance, handheld, leaning } from '../src/missions/apollo11/cabinMoves'
 import type { Vec3 } from '../src/math/tuples'
 
 const angle = (a: Vec3, b: Vec3) => Math.acos(Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b)))) * (180 / Math.PI)
@@ -49,5 +49,24 @@ describe('a look round the cabin and out of its window', () => {
 
   it('with one point only looks at it', () => {
     expect(angle(glance(eye, [[0, 2, 0]], 0.7), [0, 1, 0])).toBeLessThan(0.01)
+  })
+})
+
+describe('leaning in toward the window as the eye turns to it', () => {
+  const looks: Vec3[] = [[0, 1, 0], [1, 1, 0], [0, 1, 1]]
+
+  it('sits back while resting on the first point, is leant in once on the second, and stays', () => {
+    expect(leaning(looks.length, 0)).toBe(0)
+    expect(leaning(looks.length, 0.1)).toBe(0)
+    expect(leaning(looks.length, 0.5)).toBeCloseTo(1, 6)
+    expect(leaning(looks.length, 1)).toBeCloseTo(1, 6)
+    expect(leaning(looks.length, 0.35)).toBeGreaterThan(0)
+    expect(leaning(looks.length, 0.35)).toBeLessThan(1)
+  })
+
+  it('with one point only, leans in over the whole shot', () => {
+    expect(leaning(1, 0)).toBe(0)
+    expect(leaning(1, 1)).toBeCloseTo(1, 6)
+    expect(leaning(1, 0.5)).toBeCloseTo(0.5, 6)
   })
 })

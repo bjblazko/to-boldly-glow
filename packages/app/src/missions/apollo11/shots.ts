@@ -1,5 +1,5 @@
 import { mat4, vec3 } from 'gl-matrix'
-import { glance, handheld } from './cabinMoves'
+import { glance, handheld, leaning } from './cabinMoves'
 import type { Vec3 } from '../../math/tuples'
 import type { Framing } from './chaseShot'
 import { composeFraming } from './composition'
@@ -43,8 +43,9 @@ export type ShotSpec =
   // eye and look: points of the subject's model (m), in its cockpit; up: the crew's up there (its
   // model's +Y where not given: standing in Eagle - lying in Columbia it is toward their heads);
   // glance: points looked at in turn after `look`, over the shot (out of the window and about).
-  // Always held by hand (cabinMoves.ts).
-  | { kind: 'cabin'; lens: Lens; eye: Vec3; look: Vec3; up?: Vec3; glance?: Vec3[] }
+  // Always held by hand (cabinMoves.ts); `lean`: where the eye moves to as it turns from `look` to
+  // the first of them (closer to the window).
+  | { kind: 'cabin'; lens: Lens; eye: Vec3; look: Vec3; up?: Vec3; glance?: Vec3[]; lean?: Vec3 }
 
 // What a shot needs to know at a moment (km relative to the scene's origin).
 export interface ShotContext {
@@ -160,14 +161,17 @@ function litDirection(c: ShotContext, azimuth: number, elevation: number): Vec3 
 // Inside, held by hand: looking round its points over the shot, swaying a little (cabinMoves.ts).
 function cabinFraming(spec: Extract<ShotSpec, { kind: 'cabin' }>, c: ShotContext): Framing {
   const p = c.length ? Math.min(1, Math.max(0, c.seconds / c.length)) : 0
-  const ahead = glance(spec.eye, [spec.look, ...(spec.glance ?? [])], p)
+  const looks = [spec.look, ...(spec.glance ?? [])]
+  const leant = spec.lean ? leaning(looks.length, p) : 0
+  const from = [0, 1, 2].map((k) => spec.eye[k] + ((spec.lean?.[k] ?? spec.eye[k]) - spec.eye[k]) * leant) as Vec3
+  const ahead = glance(from, looks, p)
   const crewUp = spec.up ?? [0, 1, 0]
   const right = unit(cross(ahead, crewUp))
   const up = cross(right, ahead)
   const sway = handheld(c.tourSeconds ?? c.seconds)
   const [yaw, pitch, roll] = [sway.yaw * DEG, sway.pitch * DEG, sway.roll * DEG]
   const look = unit([0, 1, 2].map((k) => ahead[k] + right[k] * Math.tan(yaw) + up[k] * Math.tan(pitch)))
-  const eye = [0, 1, 2].map((k) => spec.eye[k] + right[k] * sway.shift[0] + up[k] * sway.shift[1] - ahead[k] * sway.shift[2]) as Vec3
+  const eye = [0, 1, 2].map((k) => from[k] + right[k] * sway.shift[0] + up[k] * sway.shift[1] - ahead[k] * sway.shift[2]) as Vec3
   const swayedUp = unit([0, 1, 2].map((k) => up[k] * Math.cos(roll) + right[k] * Math.sin(roll)))
   const target = [0, 1, 2].map((k) => eye[k] + look[k]) as Vec3
   return { ...at(modelPoint(c, inModel(c, eye)), modelPoint(c, inModel(c, target)), cabinUp(c, swayedUp), spec.lens), inside: true }

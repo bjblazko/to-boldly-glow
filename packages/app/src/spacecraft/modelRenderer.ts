@@ -49,7 +49,8 @@ export interface ModelPose {
   // throws light back - toward it (world), how strongly, its colour and its apparent radius.
   // `regolith`: lunar ground, its fine detail made up in the shader; `relief`: the Moon's region from
   // orbit, shaded from its relief map (the model's detail texture; reliefShader.ts).
-  space?: { bounce: { direction: Vec3; strength: number; color: Vec3; cosRadius: number } | null; regolith?: boolean; relief?: Relief }
+  // With both and `blend`: lunar ground of its own inside the region, handing over to it (Blend).
+  space?: { bounce: { direction: Vec3; strength: number; color: Vec3; cosRadius: number } | null; regolith?: boolean; relief?: Relief; blend?: Blend }
   // Where the Sun's shadow map is spent (world): a part of a large model near the camera, sharp,
   // rather than all of it, coarse. The whole model where not given.
   shadowFocus?: { centre: Vec3; radius: number }
@@ -62,6 +63,22 @@ export interface ModelPose {
 export interface Relief {
   bounds: { west: number; east: number; south: number; north: number }
   lowestM: number
+}
+
+// Where lunar ground of its own hands over to the Moon's region round it (model frame, m): the
+// Moon's centre, the ring's middle, and where across it the handing over begins and ends.
+export interface Blend {
+  moonCentre: Vec3
+  middle: Vec3
+  from: number
+  to: number
+}
+
+// The Moon region's maps, for its ground or for ground inside it (moonRegionRenderer.ts).
+export interface RegionTextures {
+  relief: GPUTexture
+  heights: GPUTexture
+  colour: GPUTexture
 }
 
 export interface Material {
@@ -146,16 +163,16 @@ export class ModelRenderer {
 
   // The model's textures are loaded from next to it (`textureBaseUrl`/<file>); `shadows`: lamps
   // will light it and the first casts shadows (a shadow map of its own); `detail`: lunar ground's
-  // detail tile, or the Moon region's relief map with `heights`, its coarse heights; `colour`: a
-  // texture already loaded, drawn in place of the model's own (shared with another model).
-  static async create(context: ModelContext, model: ModelData, textureBaseUrl: string, { shadows = false, detail, heights, colour }: { shadows?: boolean; detail?: GPUTexture; heights?: GPUTexture; colour?: GPUTexture } = {}): Promise<ModelRenderer> {
+  // detail tile; `region`: the Moon region's maps; `colour`: a texture already loaded, drawn in
+  // place of the model's own (shared with another model).
+  static async create(context: ModelContext, model: ModelData, textureBaseUrl: string, { shadows = false, detail, region, colour }: { shadows?: boolean; detail?: GPUTexture; region?: RegionTextures; colour?: GPUTexture } = {}): Promise<ModelRenderer> {
     const { device } = context
     const pipeline = model.description.oneSided ? context.pipelines.frontOnly : context.pipelines.bothSides
     const shadowMap = shadows ? ModelShadowMap.create(device, context.shadows.pipeline) : null
     const uniforms = device.createBuffer({ label: 'model uniforms', size: MODEL_UNIFORM_FLOAT_COUNT * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
     const draws = await Promise.all(
       model.description.draws.map(async ({ texture, firstIndex, indexCount }) => ({
-        bindGroup: bindTexture(context, { pipeline, uniforms, shadowMap: shadowMap?.view ?? context.shadows.none, detail, heights }, colour ?? (await context.textures.loadColor(`${textureBaseUrl}/${texture}`))),
+        bindGroup: bindTexture(context, { pipeline, uniforms, shadowMap: shadowMap?.view ?? context.shadows.none, detail, region }, colour ?? (await context.textures.loadColor(`${textureBaseUrl}/${texture}`))),
         firstIndex,
         indexCount,
       })),
@@ -262,7 +279,7 @@ function cutawayOf({ description }: ModelData): Cutaway {
   return { kinds, bottom: min[1], reach: max[1] + highest - min[1] }
 }
 
-function bindTexture({ device, sampler, shadows, noDetail }: ModelContext, { pipeline, uniforms, shadowMap, detail, heights }: { pipeline: GPURenderPipeline; uniforms: GPUBuffer; shadowMap: GPUTextureView; detail?: GPUTexture; heights?: GPUTexture }, texture: GPUTexture): GPUBindGroup {
+function bindTexture({ device, sampler, shadows, noDetail }: ModelContext, { pipeline, uniforms, shadowMap, detail, region }: { pipeline: GPURenderPipeline; uniforms: GPUBuffer; shadowMap: GPUTextureView; detail?: GPUTexture; region?: RegionTextures }, texture: GPUTexture): GPUBindGroup {
   return device.createBindGroup({
     label: `model ${texture.label}`,
     layout: pipeline.getBindGroupLayout(0),
@@ -273,7 +290,7 @@ function bindTexture({ device, sampler, shadows, noDetail }: ModelContext, { pip
       { binding: 3, resource: shadows.sampler },
       { binding: 4, resource: shadowMap },
       { binding: 5, resource: detail?.createView() ?? noDetail },
-      { binding: 6, resource: heights?.createView() ?? noDetail },
+      ...regionEntries(region, noDetail),
     ],
   })
 }
@@ -290,20 +307,34 @@ function uploadMesh(device: GPUDevice, { vertices, indices, description }: Model
   return { vertex, index, format: description.indexFormat }
 }
 
+// The Moon region's maps (bindings 6 to 8), or the plain texel in their place.
+function regionEntries(region: RegionTextures | undefined, none: GPUTextureView): GPUBindGroupEntry[] {
+  const views = region ? [region.heights, region.relief, region.colour].map((texture) => texture.createView()) : [none, none, none]
+  return views.map((resource, i) => ({ binding: 6 + i, resource }))
+}
+
+// How the shader draws ground: 3 its own inside the region handing over to it, 2 the region's, 1
+// lunar ground of its own, 0 none.
+const groundCode = (space: NonNullable<ModelPose['space']>) => (space.relief && space.blend ? 3 : space.relief ? 2 : space.regolith ? 1 : 0)
+
 // In space: whether it is, the body near by and whether the shadow map is the Sun's.
 function writeSpace(values: Float32Array, pose: ModelPose, shadows: boolean): void {
   const space = pose.space
   if (!space) {
-    values.fill(0, SPACE_AT, SPACE_AT + 20)
+    values.fill(0, SPACE_AT, SPACE_AT + 28)
     return
   }
   const bounce = space.bounce ?? { direction: [0, 0, 0], strength: 0, color: [0, 0, 0], cosRadius: 1 }
-  const ground = space.relief ? 2 : space.regolith ? 1 : 0
-  values.set([1, bounce.cosRadius, shadows ? 1 : 0, ground], SPACE_AT)
+  values.set([1, bounce.cosRadius, shadows ? 1 : 0, groundCode(space)], SPACE_AT)
   values.set([...bounce.direction, bounce.strength], SPACE_AT + 4)
   values.set([...bounce.color, 1], SPACE_AT + 8)
-  const relief = space.relief
+  writeGround(values, space)
+}
+
+// The region's maps' place (and lowest point), and where ground of its own hands over to it.
+function writeGround(values: Float32Array, { relief, blend }: NonNullable<ModelPose['space']>): void {
   values.set(relief ? [relief.bounds.west, relief.bounds.east, relief.bounds.south, relief.bounds.north, relief.lowestM, 0, 0, 0] : [0, 0, 0, 0, 0, 0, 0, 0], SPACE_AT + 12)
+  values.set(blend ? [...blend.moonCentre, blend.from, ...blend.middle, blend.to] : [0, 0, 0, 0, 0, 0, 0, 0], SPACE_AT + 20)
 }
 
 // The Sun's shadow map: looking along its light at the model's middle, square and parallel, just

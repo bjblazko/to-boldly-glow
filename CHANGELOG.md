@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   degree, as if someone stood there - and look round: from the instruments out of the window, about
   outside and back (Armstrong's window on the landing and the liftoff, Columbia's side window on
   Earth's and the Moon's horizon, Collins alone looking out at the Moon, then up at the stars).
+  Each in its own way: leaning in to the window, face near the glass (in Earth orbit, in lunar
+  orbit, Eagle climbing off the Moon), across the cabin to the other window during the burn out of
+  Earth orbit, from the window overhead on the way home.
 - Mission tours: pointing at the timeline shows every station's name above its dot, so one can
   see what happens where, not only at which hour.
 - Links straight into every lesson and tour, down to the chapter or station:
@@ -40,6 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Apollo 11 tour: no seam where Tranquility Base's own ground meets the Moon round it. The ground
+  round it now reaches right to the edge of the site's terrain (a ring of bare, flat ground lay
+  between them), the terrain's photo is brought to the brightness of the Moon's map there, and
+  across its last few hundred metres the terrain takes on the look of the ground round it; that
+  ground's made-up craters, close up, are fewer and mostly worn down, as on the maria.
 - Apollo 11 tour: from low Earth orbit the air no longer stands over the horizon as a second,
   faceted horizon (the craft seemed to fly through a tube) and no longer veils the whole ground:
   close to Earth its atmosphere is drawn as much as the line of sight crosses - a thin haze hugging

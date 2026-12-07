@@ -18,7 +18,7 @@ export const MAX_LAMPS = 3
 // projection and its settings.
 // and each assembly's fold about its hinge (three rows).
 // Last, for a craft in space: its settings and the light thrown back by a body near by.
-export const MODEL_UNIFORM_FLOAT_COUNT = 16 + 16 + 4 + 4 + 4 + 4 + MAX_ASSEMBLIES * 4 * 2 + MAX_LAMPS * 4 * 2 + 16 + 4 + MAX_ASSEMBLIES * 12 + 12 + 8
+export const MODEL_UNIFORM_FLOAT_COUNT = 16 + 16 + 4 + 4 + 4 + 4 + MAX_ASSEMBLIES * 4 * 2 + MAX_LAMPS * 4 * 2 + 16 + 4 + MAX_ASSEMBLIES * 12 + 12 + 8 + 8
 
 // The kinds as the shader counts them (part.x).
 export const ASSEMBLY_KIND_CODE = { solid: 0, shell: 1, inside: 2 } as const
@@ -61,6 +61,11 @@ struct Uniforms {
   // The relief map's region (degrees: west, east, south, north) and its lowest point (x, m).
   relief: vec4f,
   reliefHeights: vec4f,
+  // Lunar ground handing over to the region round it (ground code 3): from the model's origin the
+  // Moon's centre (xyz, m) and where the ring begins (w, m from its middle); the ring's middle (xyz)
+  // and where it ends (w).
+  blendCentre: vec4f,
+  blendMiddle: vec4f,
 }
 ${RELIEF_WGSL}
 ${HINGE_WGSL}
@@ -70,10 +75,13 @@ ${HINGE_WGSL}
 @group(0) @binding(2) var modelTexture: texture_2d<f32>;
 @group(0) @binding(3) var shadowSampler: sampler_comparison;
 @group(0) @binding(4) var shadowMap: texture_depth_2d;
-// Lunar ground's detail tile, or the Moon region's relief map (a plain white texel for everything else).
+// Lunar ground's detail tile (a plain white texel for everything else).
 @group(0) @binding(5) var detailTexture: texture_2d<f32>;
 // The Moon region's coarse heights (m over its lowest; the detail texel for everything else).
 @group(0) @binding(6) var reliefCoarse: texture_2d<f32>;
+// The Moon region's relief map and its colour (the detail texel for everything else).
+@group(0) @binding(7) var reliefMap: texture_2d<f32>;
+@group(0) @binding(8) var regionColour: texture_2d<f32>;
 
 struct VertexInput {
   @location(0) position: vec3f,
@@ -278,8 +286,13 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
   var normal = normalize(in.normal);
   if (!frontFacing) { normal = -normal; }
   var shade = 1.0;
-  if (uni.space.w > 1.5) {
-    let ground = reliefGround(in.uv, footprint);
+  if (uni.space.w > 2.5) {
+    let ground = blendedGround(in, albedo, footprint, frontFacing);
+    normal = ground.normal;
+    albedo = ground.albedo;
+    shade = ground.lit;
+  } else if (uni.space.w > 1.5) {
+    let ground = reliefGround(in.uv, footprint, dpdx(in.uv), dpdy(in.uv));
     normal = ground.normal;
     albedo *= ground.albedo;
     shade = ground.lit;
