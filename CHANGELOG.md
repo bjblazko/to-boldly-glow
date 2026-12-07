@@ -36,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Apollo 11 tour: from low Earth orbit the air no longer stands over the horizon as a second,
+  faceted horizon (the craft seemed to fly through a tube) and no longer veils the whole ground:
+  close to Earth its atmosphere is drawn as much as the line of sight crosses - a thin haze hugging
+  the horizon, thinning upward - on the fine sphere; the tour's craft take their materials' '*'
+  settings as the lessons do.
 - Apollo 11 tour: the Moon round Tranquility Base was flat and blurred from lunar orbit and on the
   way down. Its heights had been read as 8-bit colour, so the region of true heights lay smooth
   10 km under the ground and only the whole Moon's map (2.7 km a pixel) showed. The region now

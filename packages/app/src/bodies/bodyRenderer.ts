@@ -8,6 +8,7 @@ import { saturnRingRadii } from '../saturnRing/saturnRing'
 import { bodyWorldMatrix, type MoonPose, type PlanetPose, type SceneLayout } from '../scene/sceneLayout'
 import { LIT_UNIFORM_FLOAT_COUNT, litSphereShaderCode } from './litBodyShader'
 import { packLitBodyUniforms, sunlightDirection, type Occluder } from './litBodyUniforms'
+import { nearAirWeight } from '../atmosphereShell/atmosphereShell'
 import { createSphereMeshBuffers, drawSphere, FINE_SPHERE_SEGMENTS, generateSphereMesh, needsFineSphere, SPHERE_VERTEX_BUFFERS, type SphereMeshBuffers } from './sphereMesh'
 import { SUN_UNIFORM_FLOAT_COUNT, sunShaderCode } from './sunShader'
 import { SunSurface } from './sunSurface'
@@ -89,13 +90,13 @@ export class BodyRenderer {
     drawSphere(pass, this.sphereMesh, this.bindings.sun.bindGroup)
     pass.setPipeline(this.pipelines.lit)
     for (const body of [...layout.planets, ...layout.moons]) {
-      const mesh = this.closeBodies.has(body.definition.id) ? this.fineMesh() : this.sphereMesh
+      const mesh = this.closeBodies.has(body.definition.id) ? this.fineSphere() : this.sphereMesh
       drawSphere(pass, mesh, this.bindings.litBodies.get(body.definition.id)!.bindGroup)
     }
   }
 
   // The fine sphere, made the first time a body is close.
-  private fineMesh(): SphereMeshBuffers {
+  fineSphere(): SphereMeshBuffers {
     this.fine ??= createSphereMeshBuffers(this.device, generateSphereMesh(1, FINE_SPHERE_SEGMENTS / 2, FINE_SPHERE_SEGMENTS))
     return this.fine
   }
@@ -111,7 +112,7 @@ export class BodyRenderer {
         occluders: moonShadows,
         sunRadius: layout.sun.radius,
         ringRadii: saturnRingRadii(planet),
-        atmosphere: atmosphereColor && atmosphereIntensity ? [...atmosphereColor, atmosphereIntensity] : undefined,
+        atmosphere: atmosphereColor && atmosphereIntensity ? [...atmosphereColor, atmosphereIntensity * this.farAir(planet, viewpoint)] : undefined,
         bumpIntensity,
         hemisphereTints: planet.hemisphereTints,
         material: surfaceMaterialOf(planet.definition.id),
@@ -122,6 +123,15 @@ export class BodyRenderer {
       viewpoint,
     )
     writeUniforms(this.device, this.bindings.litBodies.get(planet.definition.id)!, uniforms)
+  }
+
+  // How much of the surface's own limb glow shows: none from close by over Earth, where its
+  // atmosphere shell draws the air as the line of sight crosses it (atmosphereShell.ts) - from low
+  // orbit nearly all the ground is "limb", and the glow veiled all of it.
+  private farAir(planet: PlanetPose, viewpoint: Viewpoint): number {
+    if (planet.definition.id !== 'earth') return 1
+    const distance = Math.hypot(...[0, 1, 2].map((k) => planet.position[k] - viewpoint.position[k]))
+    return 1 - nearAirWeight(distance, planet.radius)
   }
 
   // A moon is only ever shadowed by its parent (an eclipse of the moon by its planet).

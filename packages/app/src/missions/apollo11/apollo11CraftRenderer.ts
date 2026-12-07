@@ -8,6 +8,7 @@ import { loadVehicleModel, type LoadedModel } from '../../learn/vehicle/vehicleA
 import type { VehicleModel } from '../../learn/vehicle/vehicleConfig'
 import type { Vec3 } from '../../math/tuples'
 import { hingeMatrix } from '../../spacecraft/modelHinge'
+import { materialFor } from '../../spacecraft/modelScene'
 import { ModelRenderer, type Lamp, type ModelContext, type Relief } from '../../spacecraft/modelRenderer'
 import type { RegionMaps } from './moonRegionRenderer'
 import type { Apollo11Scene } from './apollo11Scene'
@@ -197,7 +198,7 @@ export class Apollo11CraftRenderer {
         visibility: description.assemblies.map((assembly) => actor.visibility[assembly.id] ?? 1),
         // In a body's shadow a little more fill, so the craft keeps its shape (a film's cheat).
         light: { sun: SUN_STRENGTH * sunlit(at, light.shadows, light.toSun), fill: SPACE_FILL + SHADOW_FILL * (1 - sunlit(at, light.shadows, light.toSun)) },
-        materials: description.assemblies.map((assembly) => config.materials?.[assembly.id]),
+        materials: description.assemblies.map((assembly) => materialFor(config.materials, assembly.id)),
         hinges: description.assemblies.map((assembly) => hingeMatrix(assembly.hinge, actor.fold)),
         space: { bounce: bounceFrom(at, light.bodies, light.toSun) },
         lamps: light.lamps,
