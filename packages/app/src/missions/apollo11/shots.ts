@@ -1,4 +1,5 @@
 import { mat4, vec3 } from 'gl-matrix'
+import { glance, handheld } from './cabinMoves'
 import type { Vec3 } from '../../math/tuples'
 import type { Framing } from './chaseShot'
 import { composeFraming } from './composition'
@@ -40,14 +41,18 @@ export type ShotSpec =
   | ({ kind: 'ground'; lens: Lens; east: number; north: number; height: number; look?: Vec3; share?: number } & Composed)
   | ({ kind: 'watch'; lens: Lens; from: Vec3 } & Composed)
   // eye and look: points of the subject's model (m), in its cockpit; up: the crew's up there (its
-  // model's +Y where not given: standing in Eagle - lying in Columbia it is toward their heads).
-  | { kind: 'cabin'; lens: Lens; eye: Vec3; look: Vec3; up?: Vec3 }
+  // model's +Y where not given: standing in Eagle - lying in Columbia it is toward their heads);
+  // glance: points looked at in turn after `look`, over the shot (out of the window and about).
+  // Always held by hand (cabinMoves.ts).
+  | { kind: 'cabin'; lens: Lens; eye: Vec3; look: Vec3; up?: Vec3; glance?: Vec3[] }
 
 // What a shot needs to know at a moment (km relative to the scene's origin).
 export interface ShotContext {
   // Tour seconds into the shot (mission seconds for one pinned to mission time), and its length so.
   seconds: number
   length?: number
+  // Tour seconds into the station (a hand-held camera's sway follows them).
+  tourSeconds?: number
   // The picture's width over its height.
   aspect?: number
   subjectKm: Vec3
@@ -152,6 +157,22 @@ function litDirection(c: ShotContext, azimuth: number, elevation: number): Vec3 
   return orbitDirection(c, azimuth + (c.flipped ? 180 : 0), elevation)
 }
 
+// Inside, held by hand: looking round its points over the shot, swaying a little (cabinMoves.ts).
+function cabinFraming(spec: Extract<ShotSpec, { kind: 'cabin' }>, c: ShotContext): Framing {
+  const p = c.length ? Math.min(1, Math.max(0, c.seconds / c.length)) : 0
+  const ahead = glance(spec.eye, [spec.look, ...(spec.glance ?? [])], p)
+  const crewUp = spec.up ?? [0, 1, 0]
+  const right = unit(cross(ahead, crewUp))
+  const up = cross(right, ahead)
+  const sway = handheld(c.tourSeconds ?? c.seconds)
+  const [yaw, pitch, roll] = [sway.yaw * DEG, sway.pitch * DEG, sway.roll * DEG]
+  const look = unit([0, 1, 2].map((k) => ahead[k] + right[k] * Math.tan(yaw) + up[k] * Math.tan(pitch)))
+  const eye = [0, 1, 2].map((k) => spec.eye[k] + right[k] * sway.shift[0] + up[k] * sway.shift[1] - ahead[k] * sway.shift[2]) as Vec3
+  const swayedUp = unit([0, 1, 2].map((k) => up[k] * Math.cos(roll) + right[k] * Math.sin(roll)))
+  const target = [0, 1, 2].map((k) => eye[k] + look[k]) as Vec3
+  return { ...at(modelPoint(c, inModel(c, eye)), modelPoint(c, inModel(c, target)), cabinUp(c, swayedUp), spec.lens), inside: true }
+}
+
 // How far into its move the shot is (0 to 1, eased in and out).
 function progress(c: ShotContext): number {
   const t = c.length ? Math.min(1, Math.max(0, c.seconds / c.length)) : 0
@@ -193,7 +214,7 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
     return at(add(middle, back, distance / 1000), middle, c.up, spec.lens)
   },
   hull: (spec, c) => at(modelPoint(c, inModel(c, spec.eye)), modelPoint(c, inModel(c, spec.look)), c.up, spec.lens),
-  cabin: (spec, c) => ({ ...at(modelPoint(c, inModel(c, spec.eye)), modelPoint(c, inModel(c, spec.look)), cabinUp(c, spec.up ?? [0, 1, 0]), spec.lens), inside: true }),
+  cabin: (spec, c) => cabinFraming(spec, c),
   detail: (spec, c) => {
     const point = modelPoint(c, inModel(c, spec.point))
     return at(add(point, litDirection(c, spec.azimuth, spec.elevation), spec.distance / 1000), point, c.up, spec.lens)

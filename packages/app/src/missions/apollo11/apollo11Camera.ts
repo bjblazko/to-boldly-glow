@@ -67,7 +67,7 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   scene.setMoment(at.get, subject)
   const found = shotContext(scene, subject, running.seconds)
   if (!found) return null
-  const context = { ...found, length: running.length, aspect: at.aspect, groundAt: memory.groundAt }
+  const context = { ...found, length: running.length, tourSeconds: at.stationSeconds, aspect: at.aspect, groundAt: memory.groundAt }
   // In orbit the camera goes round with it, as the craft does (the ground stays put below); on the
   // way between Earth and the Moon, and nearly at rest (on the ground, touching down), it keeps the
   // directions the shot started with. Decided at the cut, with the side it stands on.

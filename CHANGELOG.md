@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Apollo 11 tour: the shots inside the cabins are held by hand - a slow sway of a fraction of a
+  degree, as if someone stood there - and look round: from the instruments out of the window, about
+  outside and back (Armstrong's window on the landing and the liftoff, Columbia's side window on
+  Earth's and the Moon's horizon, Collins alone looking out at the Moon, then up at the stars).
 - Mission tours: pointing at the timeline shows every station's name above its dot, so one can
   see what happens where, not only at which hour.
 - Links straight into every lesson and tour, down to the chapter or station:

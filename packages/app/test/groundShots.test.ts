@@ -32,9 +32,14 @@ describe('a camera on the ground', () => {
 })
 
 describe('a camera in the cabin', () => {
-  it('stands at its eye in the craft, looks at its point and says it is inside', () => {
+  it('stands at its eye in the craft (held by hand: within a few centimetres), looks at its point and says it is inside', () => {
     const framing = frame({ kind: 'cabin', lens: 'wide', eye: [0.5, 5.28, 0.95], look: [0.6, 4.6, 3] }, context)
     expect(framing.inside).toBe(true)
-    expect(framing.eyeKm.map((v) => v * 1000)).toEqual([0.501, 5.28, 0.95].map((v) => expect.closeTo(v, 3) as number))
+    const eye = framing.eyeKm.map((v) => v * 1000)
+    expect(Math.hypot(...eye.map((v, k) => v - [0.501, 5.28, 0.95][k]))).toBeLessThan(0.03)
+    const look = framing.lookKm.map((v, k) => (v - framing.eyeKm[k]) * 1000)
+    const wanted = [0.601 - 0.501, 4.6 - 5.28, 3 - 0.95]
+    const cos = look.reduce((sum, v, k) => sum + v * wanted[k], 0) / (Math.hypot(...look) * Math.hypot(...wanted))
+    expect(Math.acos(Math.min(1, cos)) * (180 / Math.PI)).toBeLessThan(1)
   })
 })
