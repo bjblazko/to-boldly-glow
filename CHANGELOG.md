@@ -41,6 +41,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `npm run storyboard` (packages/app): every shot of the Apollo 11 tour rendered at its start,
   middle and end as contact sheets, with where the subject sits and how big it is.
 
+### Security
+
+- Development tooling updated within its version ranges (Vite 8.4, Vitest 5.1, Playwright 1.65,
+  ESLint 10.16, typescript-eslint 8.74, sharp 0.35.6, AssemblyScript 0.28.21, the two fonts' patch
+  releases): no known vulnerabilities left in the npm dependencies (cross-spawn, minimatch, both only
+  in the linter). The narration's Python environment takes filelock 4.3.3.
+
 ### Fixed
 
 - Apollo 11 tour: no seam where Tranquility Base's own ground meets the Moon round it. The ground
