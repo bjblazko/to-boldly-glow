@@ -29,7 +29,8 @@ export const LIT_UNIFORM_FLOAT_COUNT = 100
 //                                 atmosphere - every moon and Mercury/Mars write this as all-zero)
 //   [68..72) bumpParams          : vec4f (x = bump/AO intensity, roughly 0-1; 0 means no effect;
 //                                 y = brightness of the lights on the night side, 0 for none;
-//                                 z = earthshine on a moon's night side, 0 for none; w unused)
+//                                 z = earthshine on a moon's night side, 0 for none; w = the sine
+//                                 of the latitude the hemisphere tints begin at, 0 for all of it)
 //   [72..76) northHemisphereTint : vec4f (rgb = tint color, a = blend strength; a of 0 means no
 //                                 tint - every body writes this as all-zero except learn mode's
 //                                 seasons-lesson Earth)
@@ -192,8 +193,11 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
   // toward the Sun THIS season, not which side is lit at this instant. Zero alpha (every body
   // outside the seasons lesson's Earth) makes this a no-op.
   let polarAxis = normalize((uni.world * vec4f(0.0, 0.0, 1.0, 0.0)).xyz);
-  let hemisphereTint = select(uni.southHemisphereTint, uni.northHemisphereTint, dot(geometricNormal, polarAxis) > 0.0);
-  let finalColor = mix(litColor, hemisphereTint.rgb, hemisphereTint.a);
+  // Only beyond a latitude, where one is given (the polar chapter's caps).
+  let alongAxis = dot(geometricNormal, polarAxis);
+  let hemisphereTint = select(uni.southHemisphereTint, uni.northHemisphereTint, alongAxis > 0.0);
+  let inTint = select(0.0, 1.0, abs(alongAxis) >= uni.bumpParams.w);
+  let finalColor = mix(litColor, hemisphereTint.rgb, hemisphereTint.a * inTint);
 
   return vec4f(finalColor, uni.color.a);
 }

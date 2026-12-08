@@ -32,7 +32,15 @@ export interface PlanetPose extends BodyPose {
   definition: BodyDefinition
   poleDirection: Vec3
   // The seasons lesson washes the hemisphere tilted toward the Sun in a warm tint, the other in a cool one.
-  hemisphereTints?: { north: Rgba; south: Rgba }
+  hemisphereTints?: HemisphereTints
+}
+
+// A wash over each half of a globe; `fromLatitudeDegrees`: only beyond that latitude (the polar
+// chapter's caps inside the polar circles), the whole half without it.
+export interface HemisphereTints {
+  north: Rgba
+  south: Rgba
+  fromLatitudeDegrees?: number
 }
 
 export interface MoonPose extends BodyPose {

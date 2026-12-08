@@ -185,8 +185,12 @@ function placePolarLabels(earth: PlanetPose, geometry: StagedGeometry, labels: S
   const longitudeDegrees = meridianLongitudeFacing(earth.tilt, MARKER_MERIDIAN_DIRECTION)
   const onCircle = (latitudeDegrees: number) => latitudeMarkerCenter(geometry.earthWorld, { surfaceRadius: earth.radius * SURFACE_LINE_SCALE, latitudeDegrees, longitudeDegrees })
   const placeIfSeen = (label: HTMLElement, point: Vec3) => (facesEye(geometry.center, point, eye) ? place(label, point) : hideLabel(label))
-  placeIfSeen(labels.polarDay, onCircle(POLAR_CIRCLE_LATITUDE_DEGREES))
-  placeIfSeen(labels.polarNight, onCircle(-POLAR_CIRCLE_LATITUDE_DEGREES))
+  // Polar day on the circle leaning toward the Sun, polar night on the other (June: the Arctic's;
+  // December: the other way round).
+  const northInLight = vec3.dot(geometry.pole, geometry.sunward) > 0
+  const [day, night] = northInLight ? [POLAR_CIRCLE_LATITUDE_DEGREES, -POLAR_CIRCLE_LATITUDE_DEGREES] : [-POLAR_CIRCLE_LATITUDE_DEGREES, POLAR_CIRCLE_LATITUDE_DEGREES]
+  placeIfSeen(labels.polarDay, onCircle(day))
+  placeIfSeen(labels.polarNight, onCircle(night))
   placeIfSeen(labels.locationA, latitudeMarkerCenter(geometry.earthWorld, geometry.spots[0]))
   placeIfSeen(labels.locationB, latitudeMarkerCenter(geometry.earthWorld, geometry.spots[1]))
 }

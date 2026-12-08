@@ -21,9 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Links straight into every lesson and tour, down to the chapter or station:
   `#lesson/apollo11/landing`, `#tour/voyager1/jupiter`, `#tour/grand/saturn`. The address bar
   follows along, so it always holds a link to where one is.
-- The seasons lesson: a chapter on polar day and polar night - Earth at the June solstice from
-  above, the Arctic Circle lying all on the day side, a place at Svalbard's latitude going round
-  the pole in daylight all day (its counterpart in the south in the dark). Not narrated yet.
+- The seasons lesson: two chapters on polar day and polar night - Earth from above the north at
+  the June solstice, the cap inside the Arctic Circle all on the day side and washed warm, a place
+  at Svalbard's latitude going round the pole in daylight all day; then at the December solstice,
+  the axis swung round, the same cap all on the night side, washed cool, the place going round in
+  the dark.
 - Apollo 11 tour: the landing told shot by shot along its beats (descent, the displays, the first
   alarm, the pitch-over, a tracking camera on the ground, Armstrong at his window in real time, the
   last hundred feet, contact) instead of a loop of shots; shots composed off-centre, cameras that

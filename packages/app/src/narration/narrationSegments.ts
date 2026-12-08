@@ -18,7 +18,7 @@ const READ_LESSONS = ['seasons', 'moonPhases', 'solarEclipse', 'voyager', 'voyag
 
 // Lessons (or single chapters, as lesson/chapter) whose texts are ready for `npm run narrate` but not
 // spoken yet: until their clips exist they stay silent, and the manifest test lets them be.
-export const UNRECORDED_LESSONS: readonly string[] = ['seasons/polar-day-night']
+export const UNRECORDED_LESSONS: readonly string[] = ['seasons/polar-day', 'seasons/polar-night']
 
 // The mission tours' stations, likewise (tours/<probe>/<station>).
 const UNRECORDED_MISSIONS: readonly string[] = []

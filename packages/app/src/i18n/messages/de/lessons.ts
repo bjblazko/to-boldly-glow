@@ -68,16 +68,23 @@ export const lessons: Messages['lessons'] = {
           'und steiler einfallendes Sonnenlicht – Sommer. Ort A (Norden) bekommt kürzere Tage und flacheres ' +
           'Sonnenlicht – Winter.',
       },
-      'polar-day-night': {
-        title: 'Polartag und Polarnacht',
+      'polar-day': {
+        title: 'Polartag',
         text:
-          'Um die Junisonnenwende ist der Norden so weit zur Sonne geneigt, dass alles innerhalb des ' +
-          'nördlichen Polarkreises (66,6° Nord, 90° minus die 23,4° Neigung) bei einer ganzen Drehung der ' +
-          'Erde im Licht bleibt: Ort A, auf der Breite Spitzbergens (78° Nord), kreist um den Pol, ohne je in ' +
-          'die Nachtseite zu kommen – die Sonne geht dort nicht unter. Ort B, ebenso weit im Süden innerhalb ' +
-          'des südlichen Polarkreises (von hier oben verdeckt), kommt nie aus dem Dunkeln: Polarnacht. Je näher am Pol, desto länger hält das an: am ' +
-          'Polarkreis selbst einen Tag, in Tromsø etwa zwei Monate, am Pol ein halbes Jahr. Im Dezember ist ' +
-          'es genau umgekehrt.',
+          'Um die Junisonnenwende neigt sich der Norden so weit zur Sonne, dass alles innerhalb des ' +
+          'nördlichen Polarkreises – 66,6 Grad Nord, 90 minus die 23,4 Grad Neigung – eine ganze ' +
+          'Erddrehung lang im Licht bleibt. Ort A auf der Breite Spitzbergens kreist um den Pol, ohne je ' +
+          'auf die Nachtseite zu kommen: Die Sonne geht nicht unter. Je näher am Pol, desto länger hält ' +
+          'das an – am Polarkreis selbst einen Tag, in Tromsø etwa zwei Monate, am Pol ein halbes Jahr.',
+      },
+      'polar-night': {
+        title: 'Polarnacht',
+        text:
+          'Ein halbes Jahr später, um die Dezembersonnenwende, ist der Norden von der Sonne weggeneigt. ' +
+          'Jetzt liegt dieselbe Kappe ganz auf der Nachtseite: Ort A kreist eine ganze Drehung lang im ' +
+          'Dunkeln, die Sonne geht nicht auf. In Tromsø bleibt sie etwa sieben Wochen unter dem Horizont, ' +
+          'am Pol ein halbes Jahr. Am anderen Ende der Erde, in der Antarktis, ist es genau umgekehrt: ' +
+          'Dort herrscht jetzt Polartag.',
       },
     },
   },

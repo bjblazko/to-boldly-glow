@@ -6,7 +6,7 @@ import { sunlightDirection } from '../../bodies/litBodyUniforms'
 import { sunPose } from '../../scene/exploreLayout'
 import type { PlanetPose, SceneLayout } from '../../scene/sceneLayout'
 import type { Ephemeris } from '../../time/ephemeris'
-import { orbitPositionForPhase } from './overlayGeometry'
+import { orbitPositionForPhase, POLAR_CIRCLE_LATITUDE_DEGREES } from './overlayGeometry'
 import { OBLIQUITY_RADIANS, ORBIT_FIXED_POLE_DIRECTION, ORBIT_FIXED_TILT_MATRIX, seasonalPoleDirection, subsolarLatitude } from './seasonalPole'
 
 // 'polar': a staged Earth at a solstice with the polar circles (stagedOverlay.ts's polar mode).
@@ -83,8 +83,9 @@ export class SeasonsScene {
   // Laid out around a Compact-size Sun, whatever the explore view's scale toggle says.
   layout(kind: SeasonsChapterKind, ephemeris: Ephemeris): SceneLayout {
     const earth = kind === 'orbit' ? this.orbitingEarth() : this.stagedEarth()
-    // The polar chapter is about day and night themselves: no tint over the line between them.
-    return { sun: sunPose(ephemeris, 1), planets: [kind === 'polar' ? earth : withHemisphereTints(earth)], moons: [] }
+    // The polar chapter is about day and night themselves: the caps inside the polar circles washed
+    // instead - the one in the light all day warm, the one in the dark cool.
+    return { sun: sunPose(ephemeris, 1), planets: [kind === 'polar' ? withPolarCaps(earth) : withHemisphereTints(earth)], moons: [] }
   }
 
   private snapToSeason(seasonPhaseDegrees: number): void {
@@ -114,6 +115,16 @@ export class SeasonsScene {
       spinRadians: this.orbitSpin,
     }
   }
+}
+
+// Strong enough to read over clouds and ice on the day side and over the black of the night side.
+const POLAR_DAY_TINT: Rgba = [1.0, 0.5, 0.05, 0.6]
+const POLAR_NIGHT_TINT: Rgba = [0.2, 0.35, 0.95, 0.5]
+
+function withPolarCaps(earth: PlanetPose): PlanetPose {
+  const northInLight = earth.poleDirection[0] * -earth.position[0] + earth.poleDirection[1] * -earth.position[1] + earth.poleDirection[2] * -earth.position[2] > 0
+  const [north, south] = northInLight ? [POLAR_DAY_TINT, POLAR_NIGHT_TINT] : [POLAR_NIGHT_TINT, POLAR_DAY_TINT]
+  return { ...earth, hemisphereTints: { north, south, fromLatitudeDegrees: POLAR_CIRCLE_LATITUDE_DEGREES } }
 }
 
 function withHemisphereTints(earth: PlanetPose): PlanetPose {
