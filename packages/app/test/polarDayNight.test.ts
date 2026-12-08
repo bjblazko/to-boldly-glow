@@ -54,3 +54,31 @@ describe('polar day and night at the June solstice', () => {
     expect(spunLongitude(10, Math.PI / 2)).toBeCloseTo(-80, 6)
   })
 })
+
+// The polar chapter washes the two caps inside the polar circles: the one in the light all day warm,
+// the one in the dark all day cool - and nothing between them.
+describe("the polar chapter's caps", () => {
+  it('tints only beyond the polar circles: the north warm, the south cool', async () => {
+    const { SeasonsScene } = await import('../src/learn/seasons/seasonsScene')
+    const { POLAR_CIRCLE_LATITUDE_DEGREES: circle } = await import('../src/learn/seasons/overlayGeometry')
+    const scene = new SeasonsScene()
+    scene.start(0)
+    const earth = scene.layout('polar', { sun: () => [0, 0, 0] } as never).planets[0]
+    const tints = earth.hemisphereTints!
+    expect(tints.fromLatitudeDegrees).toBeCloseTo(circle, 6)
+    expect(tints.north[0]).toBeGreaterThan(tints.north[2])
+    expect(tints.south[2]).toBeGreaterThan(tints.south[0])
+    expect(tints.north[3]).toBeGreaterThan(0.2)
+    expect(tints.south[3]).toBeGreaterThan(0.2)
+  })
+
+  it('packs where the tint begins as the sine of its latitude (0: the whole hemisphere)', async () => {
+    const { packLitBodyUniforms } = await import('../src/bodies/litBodyUniforms')
+    const base = { world: mat4.create(), color: [1, 1, 1] as [number, number, number], lightDirection: vec3.fromValues(1, 0, 0), occluders: [], sunRadius: 1, material: (await import('../src/bodies/surfaceMaterial')).surfaceMaterialOf('earth'), timeSeconds: 0, clouds: false }
+    const viewpoint = { position: [0, 0, 5], view: mat4.create(), projection: mat4.create() } as never
+    const caps = packLitBodyUniforms({ ...base, hemisphereTints: { north: [1, 0.8, 0.3, 0.4], south: [0.2, 0.3, 0.8, 0.4], fromLatitudeDegrees: 66.6 } }, viewpoint)
+    expect(caps[71]).toBeCloseTo(Math.sin((66.6 * Math.PI) / 180), 5)
+    const halves = packLitBodyUniforms({ ...base, hemisphereTints: { north: [1, 0.8, 0.3, 0.4], south: [0.2, 0.3, 0.8, 0.4] } }, viewpoint)
+    expect(halves[71]).toBe(0)
+  })
+})

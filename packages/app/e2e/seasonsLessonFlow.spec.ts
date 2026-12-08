@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { openApp } from './support/appBoot'
 import { openLesson, exitLesson } from './support/hud'
 
-test('full seasons lesson flow: enter, all 7 chapters, exit', async ({ page }) => {
+test('full seasons lesson flow: enter, all 8 chapters, exit', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
 
@@ -11,7 +11,7 @@ test('full seasons lesson flow: enter, all 7 chapters, exit', async ({ page }) =
   await openLesson(page, 'seasons')
   await expect(page.locator('body')).toHaveAttribute('data-app-mode', 'learn')
 
-  const expectedChapterIds = ['orbit', 'intro', 'march-equinox', 'june-solstice', 'september-equinox', 'december-solstice', 'polar-day-night']
+  const expectedChapterIds = ['orbit', 'intro', 'march-equinox', 'june-solstice', 'september-equinox', 'december-solstice', 'polar-day', 'polar-night']
   for (const chapterId of expectedChapterIds) {
     await expect(page.locator('#lesson-panel')).toHaveAttribute('data-chapter-id', chapterId)
     if (chapterId !== expectedChapterIds[expectedChapterIds.length - 1]) {

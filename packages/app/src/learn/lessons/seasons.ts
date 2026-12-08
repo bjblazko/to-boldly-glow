@@ -47,13 +47,19 @@ const CHAPTERS: Chapter[] = [
     kind: 'staged',
     seasonPhaseDegrees: 180,
   },
+  // The polar circles from above the north, at both solstices: the cap inside the Arctic circle in
+  // the light all round in June, in the dark all round in December - the axis swinging between them.
   {
-    id: 'polar-day-night',
-    ...TEXT.chapters['polar-day-night'],
-    // At the June solstice, from above the north: the Arctic in daylight all round, the Antarctic
-    // in the dark (December is the same picture mirrored, as the text says).
+    id: 'polar-day',
+    ...TEXT.chapters['polar-day'],
     kind: 'polar',
     seasonPhaseDegrees: 0,
+  },
+  {
+    id: 'polar-night',
+    ...TEXT.chapters['polar-night'],
+    kind: 'polar',
+    seasonPhaseDegrees: 180,
   },
 ]
 

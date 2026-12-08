@@ -17,14 +17,15 @@ export const STAGED_PRESET: CameraPreset = {
   upAxis: [0, 1, 0],
 }
 
-// The polar chapter: Earth alone, at the June solstice, seen from high above its northern side
-// with the Sun off to the side - the line between day and night runs across the globe, and the
-// Arctic circle opens into a ring lying all on its day side.
+// The polar chapters: Earth alone at a solstice, seen from high above its northern side, the Sun
+// off to the right and the camera turned a little toward the night side - the line between day and
+// night runs across the globe, and the cap inside the Arctic circle lies all on its day side in
+// June, all on its night side in December.
 export const POLAR_PRESET: CameraPreset = {
   target: [EARTH_STAGED_POSITION[0], 0.4, 0],
-  radius: 8.5,
-  azimuth: Math.PI / 2,
-  elevation: 0.95,
+  radius: 8,
+  azimuth: Math.PI / 2 - 0.25,
+  elevation: 0.9,
   upAxis: [0, 1, 0],
 }
 

@@ -1,5 +1,6 @@
 import { vec3, type mat4 } from 'gl-matrix'
 import type { Rgb, Rgba } from '../math/tuples'
+import type { HemisphereTints } from '../scene/sceneLayout'
 import { worldViewProjection, type Viewpoint } from '../camera/viewpoint'
 import { LIT_UNIFORM_FLOAT_COUNT } from './litBodyShader'
 import { packSurfaceMaterial, type SurfaceMaterial } from './surfaceMaterial'
@@ -20,7 +21,7 @@ export interface LitBodyShading {
   // Rim-glow color and intensity.
   atmosphere?: Rgba
   bumpIntensity?: number
-  hemisphereTints?: { north: Rgba; south: Rgba }
+  hemisphereTints?: HemisphereTints
   material: SurfaceMaterial
   // How bright the lights on the night side shine (Earth's cities); 0 or absent for none.
   nightLights?: number
@@ -37,6 +38,13 @@ export function sunlightDirection(position: readonly number[]): vec3 {
   return vec3.normalize(vec3.create(), vec3.fromValues(position[0], position[1], position[2]))
 }
 
+// The washes over each half (72, 76), and the sine of the latitude they begin at (71).
+function packHemisphereTints(uniforms: Float32Array, tints: HemisphereTints): void {
+  uniforms[71] = Math.sin(((tints.fromLatitudeDegrees ?? 0) * Math.PI) / 180)
+  uniforms.set(tints.north, 72)
+  uniforms.set(tints.south, 76)
+}
+
 // Packs litSphereShaderCode's Uniforms struct (see its layout comment); unused slots stay zero.
 export function packLitBodyUniforms(shading: LitBodyShading, viewpoint: Viewpoint): Float32Array<ArrayBuffer> {
   const uniforms = new Float32Array(LIT_UNIFORM_FLOAT_COUNT)
@@ -49,10 +57,7 @@ export function packLitBodyUniforms(shading: LitBodyShading, viewpoint: Viewpoin
   uniforms.set([shading.sunRadius, ...(shading.ringRadii ?? [0, 0]), 0], 60)
   if (shading.atmosphere) uniforms.set(shading.atmosphere, 64)
   uniforms.set([shading.bumpIntensity ?? 0, shading.nightLights ?? 0, shading.earthshine ?? 0, 0], 68)
-  if (shading.hemisphereTints) {
-    uniforms.set(shading.hemisphereTints.north, 72)
-    uniforms.set(shading.hemisphereTints.south, 76)
-  }
+  if (shading.hemisphereTints) packHemisphereTints(uniforms, shading.hemisphereTints)
   uniforms.set(packSurfaceMaterial(shading.material, shading), 80)
   return uniforms
 }

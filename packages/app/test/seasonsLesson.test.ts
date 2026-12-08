@@ -3,10 +3,10 @@ import { LESSONS_BY_ID } from '../src/learn/lessons/lessonCatalog'
 import { SEASONS_LESSON } from '../src/learn/lessons/seasons'
 
 describe('SEASONS_LESSON', () => {
-  it('has 7 chapters: the continuously-animating real-orbit chapter, the 5 staged ones in order, then polar day and night', () => {
-    expect(SEASONS_LESSON.chapters).toHaveLength(7)
+  it('has 8 chapters: the continuously-animating real-orbit chapter, the 5 staged ones in order, then polar day and polar night', () => {
+    expect(SEASONS_LESSON.chapters).toHaveLength(8)
     const ids = SEASONS_LESSON.chapters.map((c) => c.id)
-    expect(ids).toEqual(['orbit', 'intro', 'march-equinox', 'june-solstice', 'september-equinox', 'december-solstice', 'polar-day-night'])
+    expect(ids).toEqual(['orbit', 'intro', 'march-equinox', 'june-solstice', 'september-equinox', 'december-solstice', 'polar-day', 'polar-night'])
   })
 
   it('the orbit chapter is tagged kind "orbit" and the 5 staged chapters are tagged kind "staged"', () => {
@@ -24,12 +24,13 @@ describe('SEASONS_LESSON', () => {
     }
   })
 
-  it('shows polar day and night at the June solstice, naming both polar circles', () => {
-    const polar = SEASONS_LESSON.chapters.find((c) => c.id === 'polar-day-night')!
-    expect(polar.kind).toBe('polar')
-    expect(polar.seasonPhaseDegrees).toBe(0)
-    expect(polar.text).toContain('Arctic Circle')
-    expect(polar.text).toContain('Antarctic Circle')
+  it('shows polar day at the June solstice and polar night at the December one, the Arctic Circle in both', () => {
+    const day = SEASONS_LESSON.chapters.find((c) => c.id === 'polar-day')!
+    const night = SEASONS_LESSON.chapters.find((c) => c.id === 'polar-night')!
+    expect([day.kind, night.kind]).toEqual(['polar', 'polar'])
+    expect([day.seasonPhaseDegrees, night.seasonPhaseDegrees]).toEqual([0, 180])
+    expect(day.text).toContain('Arctic Circle')
+    expect(night.text).toContain('Antarctic')
   })
 
   it('the four staged solstice/equinox chapters use the four cardinal phases exactly once each', () => {

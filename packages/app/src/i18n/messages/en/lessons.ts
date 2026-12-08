@@ -68,16 +68,22 @@ export const lessons = {
           'days and more direct sunlight - summer. Location A (north) gets shorter days and more ' +
           'oblique sunlight - winter.',
       },
-      'polar-day-night': {
-        title: 'Polar Day and Polar Night',
+      'polar-day': {
+        title: 'Polar Day',
         text:
           'Around the June solstice the north leans so far toward the Sun that everything inside the ' +
-          'Arctic Circle (66.6 degrees north: 90 minus the 23.4-degree tilt) stays in the light through a ' +
-          "whole turn of Earth: Location A, at Svalbard's latitude (78 degrees north), circles the pole " +
-          'without ever reaching the night side - the Sun does not set there. Location B, as far south inside ' +
-          'the Antarctic Circle (hidden from up here), never leaves the dark: polar night. The closer to the pole, the longer it lasts: a single day ' +
-          'on the polar circle itself, about two months in Tromsø, half a year at the pole. In December ' +
-          'it is exactly the other way round.',
+          'Arctic Circle - 66.6 degrees north, 90 minus the 23.4-degree tilt - stays in the light through a ' +
+          "whole turn of Earth. Location A, at Svalbard's latitude, circles the pole without ever reaching " +
+          'the night side: the Sun does not set. The closer to the pole, the longer it lasts - a single day ' +
+          'on the Arctic Circle itself, about two months in Tromsø, half a year at the pole.',
+      },
+      'polar-night': {
+        title: 'Polar Night',
+        text:
+          'Half a year later, around the December solstice, the north leans away from the Sun. Now the same ' +
+          'cap lies all on the night side: Location A circles through a whole turn in the dark, and the Sun ' +
+          'does not rise. In Tromsø it stays below the horizon for about seven weeks, at the pole for half a ' +
+          'year. At the other end of the Earth, in the Antarctic, it is the other way round: polar day.',
       },
     },
   },
