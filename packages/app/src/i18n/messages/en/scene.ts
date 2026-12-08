@@ -38,6 +38,8 @@ export const scene = {
     equator: 'Equator',
     reference: 'Reference (⊥ to Sun)',
     towardSun: 'Toward the Sun',
+    polarDay: 'Arctic Circle: midnight sun',
+    polarNight: 'Antarctic Circle: polar night',
     moonOrbit: "Moon's orbit",
     earthOrbitPlane: "Plane of Earth's orbit",
     eclipseGlasses: 'Seen through eclipse glasses',

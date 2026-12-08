@@ -7,10 +7,90 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Apollo 11 tour: the shots inside the cabins are held by hand - a slow sway of a fraction of a
+  degree, as if someone stood there - and look round: from the instruments out of the window, about
+  outside and back (Armstrong's window on the landing and the liftoff, Columbia's side window on
+  Earth's and the Moon's horizon, Collins alone looking out at the Moon, then up at the stars).
+  Each in its own way: leaning in to the window, face near the glass (in Earth orbit, in lunar
+  orbit, Eagle climbing off the Moon), across the cabin to the other window during the burn out of
+  Earth orbit, from the window overhead on the way home.
+- Mission tours: pointing at the timeline shows every station's name above its dot, so one can
+  see what happens where, not only at which hour.
+- Links straight into every lesson and tour, down to the chapter or station:
+  `#lesson/apollo11/landing`, `#tour/voyager1/jupiter`, `#tour/grand/saturn`. The address bar
+  follows along, so it always holds a link to where one is.
+- The seasons lesson: a chapter on polar day and polar night - Earth at the June solstice from
+  above, the Arctic Circle lying all on the day side, a place at Svalbard's latitude going round
+  the pole in daylight all day (its counterpart in the south in the dark). Not narrated yet.
+- Apollo 11 tour: the landing told shot by shot along its beats (descent, the displays, the first
+  alarm, the pitch-over, a tracking camera on the ground, Armstrong at his window in real time, the
+  last hundred feet, contact) instead of a loop of shots; shots composed off-centre, cameras that
+  move during a shot, ground cameras that zoom to keep Eagle in the picture.
+- Apollo 11 tour: the flight out of Earth orbit (TLI) told the same way - the whole stack over
+  Earth's limb, the J-2 lighting, the burn from behind with Earth below, inside Columbia, from
+  beside to cutoff, Earth falling away, and from ahead with Earth's limb rising behind it.
+- Apollo 11 tour: every station told the same way - 95 shots where there were 204, none under
+  3 seconds, the craft composed off the middle with the body it flies over in the picture: the
+  parting from the third stage, the turn and docking over Columbia's shoulder, Earth falling away
+  and the Moon coming on, the engine lighting behind the Moon, Eagle's legs from below, the
+  ascent stage rising out of the picture from a camera standing still, the heat shield ahead into
+  Earth's air. Where a station's time is capped, each take is one shot; a gap between two
+  real-time moments too short for a take of its own is jumped over.
+- `npm run storyboard` (packages/app): every shot of the Apollo 11 tour rendered at its start,
+  middle and end as contact sheets, with where the subject sits and how big it is.
+
+### Security
+
+- Development tooling updated within its version ranges (Vite 8.4, Vitest 5.1, Playwright 1.65,
+  ESLint 10.16, typescript-eslint 8.74, sharp 0.35.6, AssemblyScript 0.28.21, the two fonts' patch
+  releases): no known vulnerabilities left in the npm dependencies (cross-spawn, minimatch, both only
+  in the linter). The narration's Python environment takes filelock 4.3.3.
+
+### Fixed
+
+- Apollo 11 tour: no seam where Tranquility Base's own ground meets the Moon round it. The ground
+  round it now reaches right to the edge of the site's terrain (a ring of bare, flat ground lay
+  between them), the terrain's photo is brought to the brightness of the Moon's map there, and
+  across its last few hundred metres the terrain takes on the look of the ground round it; that
+  ground's made-up craters, close up, are fewer and mostly worn down, as on the maria.
+- Apollo 11 tour: from low Earth orbit the air no longer stands over the horizon as a second,
+  faceted horizon (the craft seemed to fly through a tube) and no longer veils the whole ground:
+  close to Earth its atmosphere is drawn as much as the line of sight crosses - a thin haze hugging
+  the horizon, thinning upward - on the fine sphere; the tour's craft take their materials' '*'
+  settings as the lessons do.
+- Apollo 11 tour: the Moon round Tranquility Base was flat and blurred from lunar orbit and on the
+  way down. Its heights had been read as 8-bit colour, so the region of true heights lay smooth
+  10 km under the ground and only the whole Moon's map (2.7 km a pixel) showed. The region now
+  stands at LOLA's heights and is shaded from a relief map at 474 m, with long shadows under the
+  low Sun, small made-up craters that sharpen as the camera comes near, and the same maps on the
+  ground round the site.
+- The Moon's ground under a low Sun no longer goes black when seen at a slant (the tour's descent,
+  the far ground from near it): lunar ground now scatters light as regolith does
+  (Lommel-Seeliger), as the Apollo photographs show it.
+- Cameras standing on the ground round Tranquility Base out toward the terrain's edge stood up to
+  20 m under the drawn ground (the height they asked for left out where the terrain runs out to the
+  ground round it).
+
 ## [0.8.0] - 2026-11-22
 
 ### Added
 
+- Apollo 11, the tour at true scale: from Earth orbit to entry on the reconstructed path, with
+  cameras that cut between lenses and sides, a jog and shuttle to move through it, and
+  Tranquility Base on NASA's terrain. The moonwalk has a station of its own:
+  - Armstrong climbs down and steps off; Aldrin follows.
+  - The flag goes up, and both stand by it for the President's call.
+  - The TV camera, the solar wind collector, the seismometer and the laser reflector are set out
+    where and when the record has them, and footprints spread round Eagle.
+  - From inside the cabins: through Armstrong's window as he looks for a place to land, past
+    the boulders, and as the ground falls away at liftoff; at Eagle's displays and keyboard; from
+    Columbia's couch at its console and out of its window as it docks.
+  - Eagle's DSKY through the landing: P63, P64, P66 and P68 as they came, and the program
+    alarms - the first 1202 at 102:38:26 in real time, seen over Aldrin's shoulder.
+  - Eagle closes in on Columbia along the docking axis, and after the docking it is cast off and
+    drifts away before the way home.
 - Apollo, the lesson "The Launch Tower and the Crawler": the Saturn V on its mobile launcher beside
   the 121 m umbilical tower, its nine service arms and the crew access arm, the hold-down arms that
   held it 8.9 s after ignition, the crawler-transporter that carried it all to the pad - and at

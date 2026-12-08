@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { meanLuminance } from './support/frameCapture'
 import {
   captureFrame,
+  changedPixels,
   countBrightPixels,
   diskRadiusAlongRow,
   dragCamera,
@@ -118,7 +119,8 @@ test("Earth's clouds show over the planet and switch off with their toggle", asy
   const cloudy = await captureFrame(page)
   await setDisplaySwitch(page, '#clouds-toggle', false)
   const clear = await captureFrame(page)
-  expect(meanAbsoluteDifference(cloudy, clear)).toBeGreaterThan(0.5)
+  // Earth fills a small part of the picture: a few hundred pixels of it change (some 1000 here).
+  expect(changedPixels(cloudy, clear)).toBeGreaterThan(400)
   expect(errors).toEqual([])
 })
 

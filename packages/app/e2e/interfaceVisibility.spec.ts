@@ -69,15 +69,17 @@ test('the palette can hide the interface', async ({ page }) => {
   await expect(showButton(page)).toBeVisible()
 })
 
-test('in a lesson there is no hide button, and H does nothing', async ({ page }) => {
+test('in a lesson H hides the interface with the lesson panel, and Escape brings both back', async ({ page }) => {
   await openApp(page)
   await openLesson(page, 'seasons')
-  await page.locator('#settings-btn').click()
-  await expect(page.locator('#hide-ui-btn')).toBeHidden()
-  await page.keyboard.press('Escape')
+  await expect(page.locator('#lesson-panel')).toBeVisible()
   await page.keyboard.press('h')
+  await expect(dock(page)).toBeHidden()
+  await expect(page.locator('#lesson-panel')).toBeHidden()
+  await expect(showButton(page)).toBeVisible()
+  await page.keyboard.press('Escape')
   await expect(dock(page)).toBeVisible()
-  await expect(showButton(page)).toBeHidden()
+  await expect(page.locator('#lesson-panel')).toBeVisible()
 })
 
 test('the beta note stays in the top left corner, also with the interface hidden', async ({ page }) => {

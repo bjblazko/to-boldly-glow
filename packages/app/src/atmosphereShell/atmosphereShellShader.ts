@@ -9,7 +9,10 @@
 //                                 z = 1 to fade the shell out on the night side,
 //                                 w = strength of forward scattering when backlit)
 //   [48..52) sunset              : vec4f (rgb = the shell's color along the terminator, a = strength)
-export const ATMOSPHERE_SHELL_UNIFORM_FLOAT_COUNT = 52
+//   [52..56) near                : vec4f (x = the planet's radius, y = the air's scale height, both
+//                                 world units; z = how much the close look takes over; w = the
+//                                 air's optical depth straight up) - see atmosphereShell.ts
+export const ATMOSPHERE_SHELL_UNIFORM_FLOAT_COUNT = 56
 
 // A second, slightly-larger instance of the same shared sphere mesh every body already uses,
 // alpha-blended over the opaque planet beneath it. No texture sampling at all - purely procedural
@@ -31,6 +34,7 @@ struct Uniforms {
   cameraPosition: vec4f,
   profile: vec4f,
   sunset: vec4f,
+  near: vec4f,
 };
 
 struct VertexInput {
@@ -56,6 +60,38 @@ fn vs(vert: VertexInput) -> VertexOutput {
   return out;
 }
 
+// From close by: the air the line of sight through this point crosses (atmosphereShell.ts) - past
+// the limb, by how high its lowest point passes over the ground; over the ground, by how slanted it
+// meets it. Its colour lit as the air is where it is densest: at that lowest point, or the ground.
+fn nearAir(worldPosition: vec3f) -> vec4f {
+  let centre = uni.world[3].xyz;
+  let radius = uni.near.x;
+  let height = uni.near.y;
+  let ray = normalize(worldPosition - uni.cameraPosition.xyz);
+  let fromCentre = uni.cameraPosition.xyz - centre;
+  let along = -dot(fromCentre, ray);
+  let lowest = fromCentre + ray * max(along, 0.0);
+  let lowestR = length(lowest);
+  let reach = along * along - (dot(fromCentre, fromCentre) - radius * radius);
+  var depth = 0.0;
+  var lit = normalize(lowest);
+  if (reach > 0.0 && along > 0.0) {
+    let ground = fromCentre + ray * (along - sqrt(reach));
+    lit = normalize(ground);
+    // Over the ground only the haze in front of it veils it: half the air's depth, along a path
+    // no longer than at the horizon itself.
+    depth = 0.5 * uni.near.w * min(1.0 / max(dot(-ray, lit), 1e-3), 30.0);
+  } else {
+    depth = uni.near.w * sqrt(6.2831853 * radius / height) * exp(-(lowestR - radius) / height);
+  }
+  let incidence = dot(lit, -uni.lightDirection.xyz);
+  let daylight = smoothstep(-0.15, 0.1, incidence);
+  let sunset = smoothstep(-0.15, 0.0, incidence) * (1.0 - smoothstep(0.0, 0.25, incidence)) * uni.sunset.a;
+  let tint = mix(uni.color.rgb, uni.sunset.rgb, sunset);
+  let alpha = (1.0 - exp(-depth)) * daylight;
+  return vec4f(tint * max(max(incidence, 0.0), sunset) * 1.3, alpha);
+}
+
 @fragment
 fn fs(in: VertexOutput) -> @location(0) vec4f {
   let normal = normalize(in.normal);
@@ -78,6 +114,11 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
 
   let alpha = max(litAlpha, glowAlpha);
   let color = (tint * max(diffuse, sunset) * litAlpha + forwardColor * glowAlpha) / max(alpha, 1e-4);
-  return vec4f(color, alpha);
+  if (uni.near.z <= 0.0) { return vec4f(color, alpha); }
+  let near = nearAir(in.worldPosition);
+  let glowNear = vec4f(forwardColor, glowAlpha * near.a);
+  let closeAlpha = max(near.a, glowNear.a);
+  let closeColor = (near.rgb * near.a + glowNear.rgb * glowNear.a) / max(closeAlpha, 1e-4);
+  return mix(vec4f(color, alpha), vec4f(closeColor, closeAlpha), uni.near.z);
 }
 `
