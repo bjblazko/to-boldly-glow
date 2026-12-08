@@ -321,6 +321,14 @@
             "hash": "a7781412a3deb37f",
             "seconds": 46.56
           },
+          "lessons/seasons/polar-day": {
+            "hash": "7b85431526e91c58",
+            "seconds": 29.68
+          },
+          "lessons/seasons/polar-night": {
+            "hash": "5471918806c6ad5c",
+            "seconds": 25.04
+          },
           "lessons/seasons/september-equinox": {
             "hash": "9fc7ea7d2699e019",
             "seconds": 17.68
@@ -898,6 +906,14 @@
           "lessons/seasons/orbit": {
             "hash": "2be241a7871bd88f",
             "seconds": 43.76
+          },
+          "lessons/seasons/polar-day": {
+            "hash": "9681592faf8db961",
+            "seconds": 31.68
+          },
+          "lessons/seasons/polar-night": {
+            "hash": "afadd5f350c6b0a5",
+            "seconds": 26.32
           },
           "lessons/seasons/september-equinox": {
             "hash": "76e966454916d7a9",
@@ -1485,6 +1501,14 @@
             "hash": "532ca2f3d664d555",
             "seconds": 49.44
           },
+          "lessons/seasons/polar-day": {
+            "hash": "a72e13e9d1d5f783",
+            "seconds": 32.0
+          },
+          "lessons/seasons/polar-night": {
+            "hash": "25743863429c9adc",
+            "seconds": 26.8
+          },
           "lessons/seasons/september-equinox": {
             "hash": "1af8d21356326e03",
             "seconds": 18.56
@@ -2062,6 +2086,14 @@
           "lessons/seasons/orbit": {
             "hash": "2cc1d866e9e2bb2f",
             "seconds": 47.84
+          },
+          "lessons/seasons/polar-day": {
+            "hash": "b5d10e71dd7db84c",
+            "seconds": 30.16
+          },
+          "lessons/seasons/polar-night": {
+            "hash": "0563a0725394c2a1",
+            "seconds": 24.64
           },
           "lessons/seasons/september-equinox": {
             "hash": "c4880547b5d376bd",
