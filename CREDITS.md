@@ -399,6 +399,9 @@ sizes and brightnesses are artistic.
 
 ## Apollo 11's moonwalk
 
+The fine grain of the ground at Tranquility Base (`packages/app/public/data/apollo11/terrain/regolith-detail.png`)
+is made up for this project by `packages/data-pipeline/src/buildRegolith.ts` - no third-party data.
+
 The astronauts, the flag, the TV camera, the solar wind collector, the seismometer and the laser
 reflector in the Apollo 11 tour (`packages/app/public/models/eva/`) are built for this project from
 simple shapes by `packages/data-pipeline/src/buildEva.ts` - no third-party models, no mission patch

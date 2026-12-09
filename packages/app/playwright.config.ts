@@ -25,6 +25,10 @@ export default defineConfig({
   testIgnore: withoutGpu ? GPU_SPECS : [],
   grepInvert: withoutGpu ? /@gpu/ : undefined,
   forbidOnly: !!process.env.CI,
+  // On CI the scene renders in software (SwiftShader), and a label now and then shows a moment
+  // after a test looks for it - a different test each run. Tried again there: a real failure fails
+  // all three times, a slow one passes and is reported as flaky.
+  retries: process.env.CI ? 2 : 0,
   webServer: {
     command: 'npm run dev',
     port: 5173,
