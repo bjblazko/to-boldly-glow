@@ -106,6 +106,7 @@ const SHOTS: Record<string, Shot> = {
   },
   // Voyager 2 at Neptune, its station's card with NASA's photo, the stations in the bar.
   'voyager-tour': (page, base) => missionAt(page, base, 'voyager2', 4),
+  'apollo11-tour': (page, base) => missionAt(page, base, 'apollo11', 8),
   'lesson-planets': (page, base) => lessonAt(page, base, 'planetSizes', 0),
   'lesson-seasons': (page, base) => lessonAt(page, base, 'seasons', 3),
   'lesson-moon': (page, base) => lessonAt(page, base, 'moonPhases', 3),

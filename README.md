@@ -79,12 +79,16 @@ start. The narrated **grand tour** flies from the Sun out to Neptune and home to
 eight minutes, with a narrator - Lyra or Orion - telling what makes each world special, and
 optional subtitles. It flies at warp between the planets, at either scale. Two **Voyager tours**
 follow Voyager 1 and Voyager 2 along their real paths, station by station: each planet flyby at
-true scale, with NASA's photos, out to the heliopause and to where they are today.
+true scale, with NASA's photos, out to the heliopause and to where they are today. The **Apollo 11
+tour** flies the whole mission at true scale, launch to splashdown, as a film: Earth orbit, the
+burn to the Moon, the docking, lunar orbit, Eagle's landing over the real ground of Tranquility
+Base, the first step and the moonwalk, the liftoff, the rendezvous and the way home - from outside
+and from inside the cabins, out of their windows, each moment at its mission time.
 
 | | |
 | --- | --- |
 | ![The start page: explore on your own, the grand tour with its language and narrator, the Voyager tours and the lessons](docs/images/start.jpg) | ![The grand tour approaching the Sun, with the narrator's subtitle](docs/images/grand-tour.jpg) |
-| ![The Voyager 2 tour at Neptune: the flyby at true scale, the station's card with Triton, the stations in the bar](docs/images/voyager-tour.jpg) | |
+| ![The Voyager 2 tour at Neptune: the flyby at true scale, the station's card with Triton, the stations in the bar](docs/images/voyager-tour.jpg) | ![The Apollo 11 tour on the Moon: Armstrong and Aldrin at Eagle during the moonwalk, the mission's stations in the bar](docs/images/apollo11-tour.jpg) |
 
 ### Lessons that show, and read themselves out
 
@@ -214,7 +218,8 @@ To run it from the source instead, or to work on it:
   keys as keycaps (press `?` for them any time); a held key lights up.
 - **Tours** — the grand tour flies from the Sun to Neptune and home to Earth with a narrator; the
   Voyager tours go station by station along the probes' real paths, each planet flyby at true scale,
-  with the stations in the bar to jump between. Any camera input ends the grand tour.
+  with the stations in the bar to jump between; the Apollo 11 tour plays the mission as a film,
+  with its stations, a jog and shuttle to move through it, and the stations' names on the timeline. Any camera input ends the grand tour.
 - **Time** — the **Time** panel has play/pause, a reverse-direction button, and rate presets
   (real-time up to a year per second). The shuttle slider lets you dial in a rate directly: the
   center tick is zero (the clock is stopped), the left half rewinds, the right half fast-forwards
@@ -234,7 +239,8 @@ To run it from the source instead, or to work on it:
 - **Lessons** — on the start page, by topic, with a search; each remembers where you left it:
   **Get to know the planets** (the Sun and planets side by side at true scale, sorted by distance,
   size, mass, temperature and more, then each planet close up with its facts), **Why does Earth
-  have seasons?** (Earth's tilted axis through a year), **Why does the Moon have phases?** (the
+  have seasons?** (Earth's tilted axis through a year, and why the Arctic has weeks of daylight and
+weeks of night), **Why does the Moon have phases?** (the
   Moon's orbit from above, then a month of evenings and mornings from the ground — crescent with
   earthshine, quarters and the rising full Moon), **What happens in a solar eclipse?** (the Moon's
   shadow from space, then the eclipse from the ground — through eclipse glasses, the diamond ring,
