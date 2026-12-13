@@ -110,3 +110,41 @@ describe('light on a camera beside the craft', () => {
     expect(f.eyeKm[0]).toBeLessThan(0)
   })
 })
+
+// Shot as a film (2026-12-13): a camera beside the craft placed by where the Sun is, not by where
+// the craft flies - the light across the hull from the side, or against it - whatever its orbit.
+describe('a camera placed by the Sun', () => {
+  const context: ShotContext = {
+    seconds: 0, subjectKm: [0, 0, 0], turn: mat4.create(), velocity: [1.6, 0, 0], up: [0, 0, 1], size: 30, centre: [0, 0, 0],
+    earthKm: [0, 0, -6570], moonKm: [380_000, 0, 0], toSun: [0, 1, 0], otherKm: null, otherTurn: null, siteKm: null, siteUp: null,
+  }
+  // The angle (degrees) between the camera and the Sun, seen from the craft, across its orbit's plane.
+  const sunAngle = (eyeKm: number[], toSun: number[]) => {
+    const flat = (v: number[]) => [v[0], v[1]]
+    const [a, b] = [flat(eyeKm), flat(toSun)]
+    return (Math.acos((a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b))) * 180) / Math.PI
+  }
+
+  it('stands the asked angle round from the Sun: 100 degrees, light from the side; 150, against it', () => {
+    for (const angle of [100, 150, -150]) {
+      const f = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 10, sunAngle: angle }, context)
+      expect(sunAngle(f.eyeKm, context.toSun)).toBeCloseTo(Math.abs(angle), 0)
+    }
+  })
+
+  it('wherever the Sun is round the orbit', () => {
+    const toSun: [number, number, number] = [Math.SQRT1_2, -Math.SQRT1_2, 0]
+    const f = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 0, sunAngle: 120 }, { ...context, toSun })
+    expect(sunAngle(f.eyeKm, toSun)).toBeCloseTo(120, 0)
+  })
+
+  it('keeps a move round the craft as a move from there', () => {
+    const spec = { kind: 'orbit' as const, lens: 'normal' as const, distance: 80, azimuth: 0, elevation: 0, sunAngle: 100, to: { azimuth: 30 } }
+    const end = frame(spec, { ...context, seconds: 10, length: 10 })
+    expect(sunAngle(end.eyeKm, context.toSun)).toBeCloseTo(130, 0)
+  })
+
+  it('is never turned round at the cut (the Sun already chose its side)', () => {
+    expect(flipShot({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 10, sunAngle: 150 }, context)).toBe(false)
+  })
+})

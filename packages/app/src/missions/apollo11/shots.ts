@@ -30,7 +30,9 @@ type Composed = { compose?: [number, number] }
 type Moving = { to?: { distance?: number; azimuth?: number; elevation?: number } }
 
 export type ShotSpec =
-  | ({ kind: 'orbit'; lens: Lens; distance: number; azimuth: number; elevation: number; drift?: number } & Composed & Moving)
+  // `sunAngle`: placed by the Sun instead (degrees round from it, across the orbit's plane: about 100
+  // the light from the side, about 150 against it), `azimuth` and a move's then counted from there.
+  | ({ kind: 'orbit'; lens: Lens; distance: number; azimuth: number; elevation: number; drift?: number; sunAngle?: number } & Composed & Moving)
   // aside: where the body sits, a share of half the picture's height off the middle (0.5 if not given).
   | { kind: 'body'; lens: Lens; body: 'earth' | 'moon' | 'sun'; share: number; aside?: number }
   | { kind: 'hull'; lens: Lens; eye: Vec3; look: Vec3 }
@@ -116,7 +118,7 @@ export const aim = (c: ShotContext): Vec3 => modelPoint(c, c.centre)
 // frame it would jump from side to side where the two are about as good.
 export function flipShot(spec: ShotSpec, c: ShotContext): boolean {
   if (spec.kind === 'ground') return groundFlip(spec, c)
-  if (spec.kind !== 'orbit' && spec.kind !== 'detail') return false
+  if ((spec.kind !== 'orbit' && spec.kind !== 'detail') || (spec.kind === 'orbit' && spec.sunAngle !== undefined)) return false
   const [a, b] = [orbitDirection(c, spec.azimuth, spec.elevation), orbitDirection(c, spec.azimuth + 180, spec.elevation)]
   const off = (d: Vec3) => Math.abs(d[0] * c.toSun[0] + d[1] * c.toSun[1] + d[2] * c.toSun[2] - 0.5)
   return off(b) < off(a)
@@ -152,6 +154,14 @@ function cabinUp(c: ShotContext, crewUp: Vec3): Vec3 {
   const [o, y] = [inModel(c, [0, 0, 0]), inModel(c, crewUp)]
   const up = vec3.transformMat4(vec3.create(), [y[0] - o[0], y[1] - o[1], y[2] - o[2]], c.turn)
   return unit([up[0], up[1], up[2]])
+}
+
+// Where the Sun stands round the craft, as an azimuth of orbitDirection's (degrees).
+function sunAzimuth(c: ShotContext): number {
+  const forward = unit(c.velocity)
+  const side = unit(cross(forward, c.up))
+  const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  return Math.atan2(dot(c.toSun, side), -dot(c.toSun, forward)) / DEG
 }
 
 function litDirection(c: ShotContext, azimuth: number, elevation: number): Vec3 {
@@ -199,7 +209,8 @@ function zoomed(c: ShotContext, eyeKm: Vec3, lookKm: Vec3, share: number): numbe
 const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>, c: ShotContext) => Framing } = {
   orbit: (spec, c) => {
     const { distance, azimuth, elevation } = moved(spec, c)
-    const direction = litDirection(c, azimuth + (spec.drift ?? 0) * c.seconds, elevation)
+    const turned = azimuth + (spec.drift ?? 0) * c.seconds
+    const direction = spec.sunAngle === undefined ? litDirection(c, turned, elevation) : orbitDirection(c, sunAzimuth(c) + spec.sunAngle + turned - spec.azimuth, elevation)
     return at(add(aim(c), direction, distance / 1000), aim(c), c.up, spec.lens)
   },
   body: (spec, c) => {

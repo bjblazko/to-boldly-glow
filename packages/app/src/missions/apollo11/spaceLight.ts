@@ -40,3 +40,13 @@ export function bounceFrom(craftKm: Vec3, bodies: BodyLight[], toSun: Vec3): Bou
   }
   return best
 }
+
+// The tour is shot as a film (the owner's call, 2026-12-13): the light a body throws back, as
+// strong as it is, fills the craft's shadow side until it looks flat - a sunlit Earth under a craft in
+// low orbit throws back near half the Sun's light. Turned down, the shadow side stays dark and blue
+// from below, and the Sun models the hull.
+export const FILM_BOUNCE_SHARE = 0.4
+
+export function filmBounce(bounce: Bounce | null): Bounce | null {
+  return bounce && { ...bounce, strength: bounce.strength * FILM_BOUNCE_SHARE }
+}

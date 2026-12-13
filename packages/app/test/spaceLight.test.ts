@@ -20,3 +20,15 @@ describe('the light a body throws back onto a craft', () => {
     expect(bounceFrom([384_000, 1850, 0], [earth, farMoon], toSun)!.color).toEqual(MOON_LIGHT.color)
   })
 })
+
+describe("the tour's film light", () => {
+  it("keeps the body's light thrown back, but turned down - the shadow side dark enough to model the craft", async () => {
+    const { filmBounce, FILM_BOUNCE_SHARE } = await import('../src/missions/apollo11/spaceLight')
+    const bounce = { direction: [0, -1, 0] as [number, number, number], strength: 0.45, color: [0.62, 0.76, 1] as [number, number, number], cosRadius: 0.3 }
+    const film = filmBounce(bounce)!
+    expect(film.strength).toBeCloseTo(0.45 * FILM_BOUNCE_SHARE, 6)
+    expect(FILM_BOUNCE_SHARE).toBeLessThan(0.6)
+    expect(film.direction).toEqual(bounce.direction)
+    expect(filmBounce(null)).toBeNull()
+  })
+})

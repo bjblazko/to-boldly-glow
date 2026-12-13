@@ -9,7 +9,7 @@ import type { VehicleModel } from '../../learn/vehicle/vehicleConfig'
 import type { Vec3 } from '../../math/tuples'
 import { hingeMatrix } from '../../spacecraft/modelHinge'
 import { materialFor } from '../../spacecraft/modelScene'
-import { ModelRenderer, type Blend, type Lamp, type ModelContext, type Relief } from '../../spacecraft/modelRenderer'
+import { ModelRenderer, type Blend, type Lamp, type Material, type ModelContext, type Relief } from '../../spacecraft/modelRenderer'
 import type { RegionMaps } from './moonRegionRenderer'
 import type { Apollo11Scene } from './apollo11Scene'
 import { CRAFT_DEPTH, craftViewpoint, squeezedProjection, sunlit } from './craftPass'
@@ -24,7 +24,7 @@ import { EnginePlumes } from './enginePlume'
 import { EvaRenderer } from './evaRenderer'
 import { CabinRenderer } from './cabinRenderer'
 import type { Craft } from './apollo11Scene'
-import { bounceFrom, EARTH_LIGHT, MOON_LIGHT, SPACE_FILL, type BodyLight } from './spaceLight'
+import { bounceFrom, EARTH_LIGHT, filmBounce, MOON_LIGHT, SPACE_FILL, type BodyLight } from './spaceLight'
 
 // The craft on the GPU - the vehicle lessons' outside models (shared with them) - placed each frame
 // where the reconstruction has them, turned as they flew, lit by the Sun unless Earth or the Moon is
@@ -33,6 +33,11 @@ import { bounceFrom, EARTH_LIGHT, MOON_LIGHT, SPACE_FILL, type BodyLight } from 
 const MODELS: Record<ActorModel, VehicleModel> = { saturnV: SATURN_V.models[0], csm: COLUMBIA.models[0], lm: EAGLE.models[0] }
 const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 const SUN_STRENGTH = 1.15
+// Shot as a film: the Saturn V's white paint with a broad sheen, so the Sun lays a bright band
+// along each stage's curve (the vehicle lessons keep it nearly matte, in their soft light).
+const FILM_MATERIALS: Partial<Record<ActorModel, Readonly<Record<string, Material>>>> = {
+  saturnV: { '*': { shininess: 40, shine: 0.45 } },
+}
 const SHADOW_FILL = 0.22
 const GROUND_MATERIAL = { shininess: 4, shine: 0.02 }
 // The terrain's shadow map covers this much round the site (m): some 30 cm a texel.
@@ -205,9 +210,9 @@ export class Apollo11CraftRenderer {
         visibility: description.assemblies.map((assembly) => actor.visibility[assembly.id] ?? 1),
         // In a body's shadow a little more fill, so the craft keeps its shape (a film's cheat).
         light: { sun: SUN_STRENGTH * sunlit(at, light.shadows, light.toSun), fill: SPACE_FILL + SHADOW_FILL * (1 - sunlit(at, light.shadows, light.toSun)) },
-        materials: description.assemblies.map((assembly) => materialFor(config.materials, assembly.id)),
+        materials: description.assemblies.map((assembly) => materialFor(FILM_MATERIALS[actor.model] ?? config.materials, assembly.id)),
         hinges: description.assemblies.map((assembly) => hingeMatrix(assembly.hinge, actor.fold)),
-        space: { bounce: bounceFrom(at, light.bodies, light.toSun) },
+        space: { bounce: filmBounce(bounceFrom(at, light.bodies, light.toSun)) },
         lamps: light.lamps,
       },
       description.assemblies.map((assembly) => assembly.explode),

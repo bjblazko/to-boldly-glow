@@ -99,6 +99,12 @@ const watch = (lens: ShotSpec['lens'], from: Vec3): Extract<ShotSpec, { kind: 'w
 type Composable = Extract<ShotSpec, { compose?: [number, number] }>
 // A shot composed: its subject at that point of the picture (composition.ts); an orbit shot moving
 // on to `to` over its length.
+// Shot as a film (2026-12-13): a camera beside the craft placed by the Sun (shots.ts's sunAngle) -
+// about 100 degrees round from it the light rakes across the hull, about 150 it comes against the
+// camera and draws the craft's edges.
+const SIDE_LIGHT = 105
+const AGAINST_LIGHT = 150
+const lit = (spec: Extract<ShotSpec, { kind: 'orbit' }>, sunAngle: number): Extract<ShotSpec, { kind: 'orbit' }> => ({ ...spec, sunAngle })
 const framed = <S extends Composable>(spec: S, compose: [number, number], to?: Extract<ShotSpec, { kind: 'orbit' }>['to']): S => ({ ...spec, compose, ...(to ? { to } : {}) })
 // A beat: a shot pinned to its stretch of the mission (with the shots for its takes, if it is played
 // as takes).
@@ -117,13 +123,17 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   earthOrbit: {
     focus: 'columbia',
     shots: takes(
-      framed(orbit('normal', [110, 120, 12]), [-0.3, 0.15], { azimuth: 95 }),
+      // Low beside it, the light raking along the stack, Earth's limb behind.
+      framed(lit(orbit('normal', [110, 0, 6]), SIDE_LIGHT), [-0.3, 0.15], { azimuth: 25 }),
       // From the console, leaning in to the window: Earth's horizon, down at the ground, ahead.
       { ...inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_SIDE_WINDOW, COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD]), lean: COLUMBIA_AT_WINDOW },
-      framed(orbit('tele', [350, 60, 10]), [0.3, 0.2], { distance: 260 }),
-      framed(orbit('normal', [110, 150, 25]), [0.3, -0.15], { azimuth: 125 }),
+      // Against the Sun, a long lens: the stack's edges alight over the bright Earth.
+      framed(lit(orbit('tele', [350, 0, 4]), AGAINST_LIGHT), [0.3, 0.2], { distance: 260 }),
+      // From under it, the light from the other side.
+      framed(lit(orbit('normal', [110, 0, -14]), -SIDE_LIGHT), [0.3, -0.15], { azimuth: -30 }),
       body('ultraWide', 'earth', 0.08, 0.6),
-      framed(orbit('wide', [55, 300, 30]), [-0.25, -0.2], { azimuth: 330 }),
+      // Close, swinging round toward the light: a glint running down the hull.
+      framed(lit(orbit('wide', [55, 0, 20]), -125), [-0.25, -0.2], { azimuth: -35 }),
       hull('wide', SIVB_SIDE_EYE, CM_NOSE),
     ),
   },
@@ -135,7 +145,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     shots: [shot(orbit('normal', [90, 120, 10]), 10)],
     pinned: [
       // The whole stack over Earth's limb, before the burn: arcing slowly round it.
-      { from: T(2, 44), to: T(2, 44, 16), spec: { ...orbit('normal', [110, 120, 12]), to: { azimuth: 100 }, compose: [-0.3, 0.15] }, seconds: 16 },
+      { from: T(2, 44), to: T(2, 44, 16), spec: { ...lit(orbit('normal', [110, 0, 8]), SIDE_LIGHT), to: { azimuth: 20 }, compose: [-0.3, 0.15] }, seconds: 16 },
       // The J-2 lighting - to the real-time window's end exactly: the tour jumps on in mission time
   // there (a new take, a cut), and a beat across it would be cut in two.
       { from: T(2, 44, 16), to: T(2, 44, 36.2), spec: { ...detail('normal', SIVB_ENGINE, [40, 25, -10]), compose: [0.25, 0] }, seconds: 20 },
@@ -145,7 +155,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // across the cabin to the right window, and back.
       { from: T(2, 46), to: T(2, 47, 40), spec: inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_ACROSS, COLUMBIA_CONSOLE]), seconds: 7 },
       // From beside to the end of the burn, arcing toward its front.
-      { from: T(2, 47, 40), to: T(2, 50, 10), spec: { ...orbit('wide', [55, 100, 8]), to: { azimuth: 70 }, compose: [-0.3, 0.1] }, seconds: 10 },
+      { from: T(2, 47, 40), to: T(2, 50, 10), spec: { ...lit(orbit('wide', [55, 0, 6]), AGAINST_LIGHT), to: { azimuth: -25 }, compose: [-0.3, 0.1] }, seconds: 10 },
       // On the way: Earth behind it, smaller as it climbs.
       { from: T(2, 50, 10), to: T(2, 54), spec: body('ultraWide', 'earth', 0.08, 0.6), seconds: 15 },
       // From ahead and above, looking back: the stack coming on, Earth under it, arcing round.
