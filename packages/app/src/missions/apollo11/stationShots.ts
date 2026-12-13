@@ -186,7 +186,8 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'columbia',
     shots: [shot(orbit('normal', [70, 120, 15]), 10)],
     pinned: [
-      beat(T(4, 40), T(14, 0), body('wide', 'earth', 0.1, 0.5)),
+      // Small over Earth, then moving in until its side fills the picture, the light across it.
+      beat(T(4, 40), T(14, 0), { ...body('wide', 'earth', 0.1, 0.5), approach: { distance: 45, elevation: 10, sunAngle: SIDE_LIGHT } } as ShotSpec),
       beat(T(14, 0), T(26, 0), framed(orbit('normal', [70, 120, 15]), [-0.3, 0.15], { azimuth: 150 })),
       beat(T(26, 0), T(40, 0), hull('ultraWide', SM_SIDE_EYE, CM_NOSE)),
       beat(T(40, 0), T(58, 0), framed(orbit('tele', [300, 40, 10]), [0.3, 0.1], { distance: 200 })),

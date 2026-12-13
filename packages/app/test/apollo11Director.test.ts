@@ -216,3 +216,36 @@ describe('composing in the part of the picture left free', () => {
     expect(screenPoint(f, context.subjectKm, context.aspect!)![0]).toBeCloseTo(-0.3, 2)
   })
 })
+
+// The owner, 2026-12-13: a shot of the craft small against Earth that only stays is dull; a zoom in
+// would be a dolly zoom, confusing here - a camera move in to the craft instead, its side seen at
+// the end.
+describe('a camera moving in from the body behind the craft to its side', () => {
+  const context: ShotContext = {
+    seconds: 0, length: 10, subjectKm: [0, 0, 0], turn: mat4.create(), velocity: [1.6, 0, 0], up: [0, 0, 1], size: 17, centre: [0, 0, 0],
+    earthKm: [-60_000, -20_000, 0], moonKm: [380_000, 0, 0], toSun: [0, 1, 0], otherKm: null, otherTurn: null, siteKm: null, siteUp: null,
+  }
+  const spec: ShotSpec = { kind: 'body', lens: 'wide', body: 'earth', share: 0.1, aside: 0.5, approach: { distance: 45, elevation: 10, sunAngle: 105 } }
+  const distance = (f: ReturnType<typeof frame>) => Math.hypot(...f.eyeKm) * 1000
+
+  it('starts as the shot of the body behind the craft, and ends beside it, light across its side', () => {
+    const still = frame({ kind: 'body', lens: 'wide', body: 'earth', share: 0.1, aside: 0.5 }, context)
+    const start = frame(spec, context)
+    start.eyeKm.forEach((v, k) => expect(v).toBeCloseTo(still.eyeKm[k], 6))
+    const end = frame(spec, { ...context, seconds: 10 })
+    expect(distance(end)).toBeCloseTo(45, 0)
+    const d = end.eyeKm.map((v) => v / Math.hypot(...end.eyeKm))
+    expect((Math.acos(d[1]) * 180) / Math.PI).toBeCloseTo(105, 0)
+  })
+
+  it('moves in all the way, never back, without a jump - and with one lens (no zoom)', () => {
+    let last = frame(spec, context)
+    for (let t = 0.1; t <= 10; t += 0.1) {
+      const now = frame(spec, { ...context, seconds: t })
+      expect(distance(now)).toBeLessThanOrEqual(distance(last) + 1e-6)
+      expect(Math.hypot(...now.eyeKm.map((v, k) => v - last.eyeKm[k])) * 1000).toBeLessThan(20)
+      expect(now.fov).toBe(last.fov)
+      last = now
+    }
+  })
+})
