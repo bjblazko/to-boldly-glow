@@ -6,7 +6,7 @@ import { actorMatrix } from '../../learn/apolloRoute/closeupChoreography'
 import type { mat4 } from 'gl-matrix'
 import { craftPlaceKm, craftTurns } from './craftTurns'
 import { shotAt, type Take } from './director'
-import { aim, flipShot, frame, type ShotContext, type ShotSpec } from './shots'
+import { aim, flipShot, frame, sunAzimuthOf, type ShotContext, type ShotSpec } from './shots'
 import { sunlit } from './craftPass'
 import { STATION_SHOTS } from './stationShots'
 
@@ -49,6 +49,8 @@ export interface ShotMemory {
   // Which side of the craft it stands on (shots.ts's flipShot), and whether it goes round with the
   // orbit.
   flipped: boolean
+  // Where the Sun stood round the craft (shots.ts's sunAzimuthOf).
+  sunAzimuth: number
   follows: boolean
   // In a body's shadow when it started (it is shot against the Sun).
   inShadow: boolean
@@ -74,7 +76,7 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   if (memory.shot?.key !== running.key) memory.shot = rememberShot(running, context, at.inOrbit === true)
   const chosen = watchable(running.shot.spec, context)
   const spec = memory.shot.inShadow ? inTheDark(chosen, context.size) : chosen
-  const kept = { ...context, flipped: memory.shot.flipped }
+  const kept = { ...context, flipped: memory.shot.flipped, sunAzimuthAtCut: memory.shot.sunAzimuth }
   const steady = memory.shot.follows ? kept : { ...kept, velocity: memory.shot.velocity, up: memory.shot.up }
   return { framing: aboveGround(frame(spec, steady), scene, memory.groundAt), shotKey: running.key, subject, aimKm: aim(context), sizeM: context.size, spec }
 }
@@ -119,7 +121,7 @@ function rememberShot(running: { key: string; shot: { spec: ShotSpec } }, contex
   const follows = orbitStation && Math.hypot(...context.velocity) > 0.05 && inOrbitAt(context)
   const shadows = [{ centreKm: context.earthKm, radiusKm: 6378 }, { centreKm: context.moonKm, radiusKm: 1737.4 }]
   const inShadow = running.shot.spec.kind !== 'ground' && sunlit(context.subjectKm, shadows, context.toSun) < 0.5
-  return { key: running.key, velocity: context.velocity, up: context.up, flipped: flipShot(running.shot.spec, context), follows, inShadow }
+  return { key: running.key, velocity: context.velocity, up: context.up, flipped: flipShot(running.shot.spec, context), sunAzimuth: sunAzimuthOf(context), follows, inShadow }
 }
 
 // In a body's shadow a far shot or a long lens would show a dim craft against a dark blur: the

@@ -79,6 +79,9 @@ export interface ShotContext {
   groundAt?: (east: number, north: number) => number | null
   // A camera beside the craft on the other side from its azimuth (decided once, at the cut).
   flipped?: boolean
+  // Where the Sun stood round the craft at the cut (sunAzimuthOf): a camera placed by the Sun stays
+  // there, the light sweeping over the craft as the orbit turns, rather than circling with the Sun.
+  sunAzimuthAtCut?: number
   // Where the subject's own model sits in its frame (the CSM in Columbia's while it turns round for
   // Eagle, say): what a cabin shot's points are measured in.
   model?: mat4
@@ -157,7 +160,7 @@ function cabinUp(c: ShotContext, crewUp: Vec3): Vec3 {
 }
 
 // Where the Sun stands round the craft, as an azimuth of orbitDirection's (degrees).
-function sunAzimuth(c: ShotContext): number {
+export function sunAzimuthOf(c: ShotContext): number {
   const forward = unit(c.velocity)
   const side = unit(cross(forward, c.up))
   const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -210,7 +213,7 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
   orbit: (spec, c) => {
     const { distance, azimuth, elevation } = moved(spec, c)
     const turned = azimuth + (spec.drift ?? 0) * c.seconds
-    const direction = spec.sunAngle === undefined ? litDirection(c, turned, elevation) : orbitDirection(c, sunAzimuth(c) + spec.sunAngle + turned - spec.azimuth, elevation)
+    const direction = spec.sunAngle === undefined ? litDirection(c, turned, elevation) : orbitDirection(c, (c.sunAzimuthAtCut ?? sunAzimuthOf(c)) + spec.sunAngle + turned - spec.azimuth, elevation)
     return at(add(aim(c), direction, distance / 1000), aim(c), c.up, spec.lens)
   },
   body: (spec, c) => {

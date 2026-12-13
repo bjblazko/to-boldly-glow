@@ -1,7 +1,7 @@
 import { mat4 } from 'gl-matrix'
 import { describe, expect, it } from 'vitest'
 import { shotAt } from '../src/missions/apollo11/director'
-import { flipShot, frame, lensFov, type ShotContext, type ShotSpec } from '../src/missions/apollo11/shots'
+import { flipShot, frame, lensFov, sunAzimuthOf, type ShotContext, type ShotSpec } from '../src/missions/apollo11/shots'
 import { STATION_SHOTS, type PinnedShot, type PlannedShot } from '../src/missions/apollo11/stationShots'
 import { APOLLO11_STATIONS } from '../src/missions/apollo11/apollo11Stations'
 
@@ -142,6 +142,12 @@ describe('a camera placed by the Sun', () => {
     const spec = { kind: 'orbit' as const, lens: 'normal' as const, distance: 80, azimuth: 0, elevation: 0, sunAngle: 100, to: { azimuth: 30 } }
     const end = frame(spec, { ...context, seconds: 10, length: 10 })
     expect(sunAngle(end.eyeKm, context.toSun)).toBeCloseTo(130, 0)
+  })
+
+  it('stays where the Sun put it at the cut, the light then sweeping over the craft as the orbit turns', () => {
+    const later: [number, number, number] = [Math.SQRT1_2, Math.SQRT1_2, 0]
+    const f = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 0, sunAngle: 100 }, { ...context, toSun: later, sunAzimuthAtCut: sunAzimuthOf(context) })
+    expect(sunAngle(f.eyeKm, context.toSun)).toBeCloseTo(100, 0)
   })
 
   it('is never turned round at the cut (the Sun already chose its side)', () => {
