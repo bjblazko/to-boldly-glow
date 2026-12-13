@@ -50,3 +50,49 @@ export const FILM_BOUNCE_SHARE = 0.4
 export function filmBounce(bounce: Bounce | null): Bounce | null {
   return bounce && { ...bounce, strength: bounce.strength * FILM_BOUNCE_SHARE }
 }
+
+// The Sun's light on a craft, sunlit `sunlit` (0 to 1: in a body's shadow to in full Sun). In the
+// shadow the film's cheat, day for night: a dim key from where the Sun is, so the hull keeps its
+// shape and edges - a flat fill there left a grey cut-out (the burn out of Earth orbit began on the
+// night side).
+const SUN = 1.15
+const NIGHT_KEY = 0.24
+const NIGHT_FILL = 0.035
+
+export function filmLight(sunlit: number): { sun: number; fill: number } {
+  return { sun: SUN * sunlit + NIGHT_KEY * (1 - sunlit), fill: SPACE_FILL + (NIGHT_FILL - SPACE_FILL) * (1 - sunlit) }
+}
+
+// The film's key on a long craft (the stack, the CSM): with the Sun nearly along its length - the
+// burn out of Earth orbit flies toward or away from it - the light only grazes the hull, an even
+// grey from every side. Then the light it is shaded with is turned away from its length to
+// KEY_FROM_AXIS degrees, from the Sun's end: the same light, cheated, as a film's key is - toward
+// the side across the camera's view (`toCamera`, if given), so the line between light and shade runs
+// down the craft in the picture, else toward the Sun's side.
+export const KEY_FROM_AXIS = 65
+
+type V = [number, number, number]
+const dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+const without = (v: V, axis: V): V => {
+  const along = dot(v, axis)
+  return [v[0] - axis[0] * along, v[1] - axis[1] * along, v[2] - axis[2] * along]
+}
+
+// A direction square to the axis: across the camera's view if there is one, on the Sun's side.
+function keySide(sun: V, axis: V, toCamera?: V): V {
+  const sunSide = without(sun, axis)
+  const across: V | null = toCamera ? [axis[1] * toCamera[2] - axis[2] * toCamera[1], axis[2] * toCamera[0] - axis[0] * toCamera[2], axis[0] * toCamera[1] - axis[1] * toCamera[0]] : null
+  if (across && Math.hypot(...across) > 1e-6) return dot(across, sunSide) < 0 ? [-across[0], -across[1], -across[2]] : across
+  if (Math.hypot(...sunSide) > 1e-6) return sunSide
+  return without(Math.abs(axis[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], axis)
+}
+
+export function keyLight(sun: Vec3, axis: Vec3, toCamera?: Vec3): Vec3 {
+  const along = dot(sun, axis)
+  const minimum = Math.cos((KEY_FROM_AXIS * Math.PI) / 180)
+  if (Math.abs(along) <= minimum) return sun
+  const side = keySide(sun, axis, toCamera)
+  const length = Math.hypot(...side)
+  const sine = Math.sqrt(1 - minimum * minimum)
+  return [0, 1, 2].map((k) => axis[k] * Math.sign(along) * minimum + (side[k] / length) * sine) as Vec3
+}

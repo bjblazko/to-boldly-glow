@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Saturn V's white paint with a sheen and its stages in relief (stringers down the skirts, the weld
   seams, the tunnel along the third stage, the adapter's panels); Earth's light from below turned
   down, so the shadow side models the hull instead of filling it flat.
+- Apollo 11 tour, the burn out of Earth orbit: in Earth's shadow day for night (a dim key from the
+  Sun's side instead of a flat fill), and with the Sun nearly along the stack - which lit it an even
+  grey from every side - the light cheated off its length, across the camera's view, so light and
+  shade run down the stack; a camera placed by the Sun keeps its angle to it in space, the Sun far
+  out of the orbit's plane as it is there.
 
 ## [0.9.0] - 2026-12-09
 

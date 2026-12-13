@@ -1,7 +1,7 @@
 import { mat4 } from 'gl-matrix'
 import { describe, expect, it } from 'vitest'
 import { shotAt } from '../src/missions/apollo11/director'
-import { flipShot, frame, lensFov, sunAzimuthOf, type ShotContext, type ShotSpec } from '../src/missions/apollo11/shots'
+import { flipShot, frame, lensFov, sunInFrameOf, type ShotContext, type ShotSpec } from '../src/missions/apollo11/shots'
 import { STATION_SHOTS, type PinnedShot, type PlannedShot } from '../src/missions/apollo11/stationShots'
 import { APOLLO11_STATIONS } from '../src/missions/apollo11/apollo11Stations'
 
@@ -127,7 +127,7 @@ describe('a camera placed by the Sun', () => {
 
   it('stands the asked angle round from the Sun: 100 degrees, light from the side; 150, against it', () => {
     for (const angle of [100, 150, -150]) {
-      const f = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 10, sunAngle: angle }, context)
+      const f = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 0, sunAngle: angle }, context)
       expect(sunAngle(f.eyeKm, context.toSun)).toBeCloseTo(Math.abs(angle), 0)
     }
   })
@@ -146,8 +146,27 @@ describe('a camera placed by the Sun', () => {
 
   it('stays where the Sun put it at the cut, the light then sweeping over the craft as the orbit turns', () => {
     const later: [number, number, number] = [Math.SQRT1_2, Math.SQRT1_2, 0]
-    const f = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 0, sunAngle: 100 }, { ...context, toSun: later, sunAzimuthAtCut: sunAzimuthOf(context) })
+    const f = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 0, sunAngle: 100 }, { ...context, toSun: later, sunAtCut: sunInFrameOf(context) })
     expect(sunAngle(f.eyeKm, context.toSun)).toBeCloseTo(100, 0)
+  })
+
+  it("goes over or under the orbit's plane to the Sun's side, never looking at the dark side from the other", () => {
+    // The Sun well below the orbit's plane (up is +z): a camera asked for 30 degrees up goes 30 down.
+    const toSun: [number, number, number] = [0, 0.6, -0.8]
+    const f = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 30, sunAngle: 105 }, { ...context, toSun })
+    expect(f.eyeKm[2]).toBeLessThan(0)
+    const g = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 30, sunAngle: 105 }, context)
+    expect(g.eyeKm[2]).toBeGreaterThan(0)
+  })
+
+  it('keeps its angle to the Sun in space, even with the Sun far out of the orbit’s plane', () => {
+    const toSun: [number, number, number] = [0, 0.4, -Math.sqrt(1 - 0.16)]
+    for (const sunAngle of [105, 150]) {
+      const f = frame({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 8, sunAngle }, { ...context, toSun })
+      const d = f.eyeKm.map((v) => v / Math.hypot(...f.eyeKm))
+      const angle = (Math.acos(d[0] * toSun[0] + d[1] * toSun[1] + d[2] * toSun[2]) * 180) / Math.PI
+      expect(angle).toBeCloseTo(sunAngle, 0)
+    }
   })
 
   it('is never turned round at the cut (the Sun already chose its side)', () => {

@@ -24,7 +24,7 @@ import { EnginePlumes } from './enginePlume'
 import { EvaRenderer } from './evaRenderer'
 import { CabinRenderer } from './cabinRenderer'
 import type { Craft } from './apollo11Scene'
-import { bounceFrom, EARTH_LIGHT, filmBounce, MOON_LIGHT, SPACE_FILL, type BodyLight } from './spaceLight'
+import { bounceFrom, EARTH_LIGHT, filmBounce, filmLight, keyLight, MOON_LIGHT, SPACE_FILL, type BodyLight } from './spaceLight'
 
 // The craft on the GPU - the vehicle lessons' outside models (shared with them) - placed each frame
 // where the reconstruction has them, turned as they flew, lit by the Sun unless Earth or the Moon is
@@ -39,10 +39,21 @@ const SUN_STRENGTH = 1.15
 // light raking across its stages; how strongly it tilts the light.
 const SATURN_V_RELIEF = 'saturnV-relief.png'
 const FILM_BUMP: Partial<Record<ActorModel, number>> = { saturnV: 6 }
+// The craft long enough for the Sun along their length to light them flat (spaceLight.ts's keyLight);
+// their models' length runs along +Y.
+const LONG_CRAFT = new Set<ActorModel>(['saturnV', 'csm'])
+const lengthOf = (world: mat4): Vec3 => {
+  const length = Math.hypot(world[4], world[5], world[6]) || 1
+  return [world[4] / length, world[5] / length, world[6] / length]
+}
+// The metre pass has the camera at its origin: from a placed craft toward it.
+const towardCamera = (world: mat4): Vec3 => {
+  const length = Math.hypot(world[12], world[13], world[14]) || 1
+  return [-world[12] / length, -world[13] / length, -world[14] / length]
+}
 const FILM_MATERIALS: Partial<Record<ActorModel, Readonly<Record<string, Material>>>> = {
   saturnV: { '*': { shininess: 40, shine: 0.45 } },
 }
-const SHADOW_FILL = 0.22
 const GROUND_MATERIAL = { shininess: 4, shine: 0.02 }
 // The terrain's shadow map covers this much round the site (m): some 30 cm a texel.
 const SHADOW_FOCUS_M = 350
@@ -204,18 +215,19 @@ export class Apollo11CraftRenderer {
     const { renderer, model: description } = this.loaded![slot]
     const config = MODELS[actor.model]
     const at: Vec3 = [world[12] / 1000 + cameraKm[0], world[13] / 1000 + cameraKm[1], world[14] / 1000 + cameraKm[2]]
+    const placed = mat4.multiply(mat4.create(), world, actorMatrix(actor))
     renderer.update(
       viewpoint,
       {
-        world: mat4.multiply(mat4.create(), world, actorMatrix(actor)),
-        toSun: light.toSun,
+        world: placed,
+        toSun: LONG_CRAFT.has(actor.model) ? keyLight(light.toSun, lengthOf(placed), towardCamera(placed)) : light.toSun,
         explode: actor.explode,
         bump: FILM_BUMP[actor.model],
         highlight: NO_HIGHLIGHT,
         cut: 0,
         visibility: description.assemblies.map((assembly) => actor.visibility[assembly.id] ?? 1),
-        // In a body's shadow a little more fill, so the craft keeps its shape (a film's cheat).
-        light: { sun: SUN_STRENGTH * sunlit(at, light.shadows, light.toSun), fill: SPACE_FILL + SHADOW_FILL * (1 - sunlit(at, light.shadows, light.toSun)) },
+        // In a body's shadow day for night, so the craft keeps its shape (a film's cheat).
+        light: filmLight(sunlit(at, light.shadows, light.toSun)),
         materials: description.assemblies.map((assembly) => materialFor(FILM_MATERIALS[actor.model] ?? config.materials, assembly.id)),
         hinges: description.assemblies.map((assembly) => hingeMatrix(assembly.hinge, actor.fold)),
         space: { bounce: filmBounce(bounceFrom(at, light.bodies, light.toSun)) },

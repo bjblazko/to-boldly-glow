@@ -155,11 +155,11 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // across the cabin to the right window, and back.
       { from: T(2, 46), to: T(2, 47, 40), spec: inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_ACROSS, COLUMBIA_CONSOLE]), seconds: 7 },
       // From beside to the end of the burn, arcing toward its front.
-      { from: T(2, 47, 40), to: T(2, 50, 10), spec: { ...lit(orbit('wide', [55, 0, 6]), AGAINST_LIGHT), to: { azimuth: -25 }, compose: [-0.3, 0.1] }, seconds: 10 },
+      { from: T(2, 47, 40), to: T(2, 50, 10), spec: { ...lit(orbit('wide', [55, 0, 10]), -SIDE_LIGHT), to: { azimuth: 25 }, compose: [-0.3, 0.1] }, seconds: 10 },
       // On the way: Earth behind it, smaller as it climbs.
       { from: T(2, 50, 10), to: T(2, 54), spec: body('ultraWide', 'earth', 0.08, 0.6), seconds: 15 },
-      // From ahead and above, looking back: the stack coming on, Earth under it, arcing round.
-      { from: T(2, 54), to: T(2, 58), spec: { ...orbit('normal', [120, 150, 35]), to: { azimuth: 120 }, compose: [-0.3, -0.15] }, seconds: 16 },
+      // From above, the light raking across it, Earth falling away under it, arcing round.
+      { from: T(2, 54), to: T(2, 58), spec: { ...lit(orbit('normal', [120, 0, 30]), SIDE_LIGHT), to: { azimuth: -30 }, compose: [-0.3, -0.15] }, seconds: 16 },
     ],
   },
   // Out of the third stage: Columbia parting from it (3:15:23), turning round, docking with Eagle in

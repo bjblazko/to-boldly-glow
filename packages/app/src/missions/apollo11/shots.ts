@@ -79,9 +79,10 @@ export interface ShotContext {
   groundAt?: (east: number, north: number) => number | null
   // A camera beside the craft on the other side from its azimuth (decided once, at the cut).
   flipped?: boolean
-  // Where the Sun stood round the craft at the cut (sunAzimuthOf): a camera placed by the Sun stays
-  // there, the light sweeping over the craft as the orbit turns, rather than circling with the Sun.
-  sunAzimuthAtCut?: number
+  // Where the Sun stood at the cut, in the craft's orbit frame (sunInFrameOf): a camera placed by
+  // the Sun stays where it put it, going round with the orbit, the light then sweeping over the
+  // craft - rather than the camera circling it with the Sun.
+  sunAtCut?: Vec3
   // Where the subject's own model sits in its frame (the CSM in Columbia's while it turns round for
   // Eagle, say): what a cabin shot's points are measured in.
   model?: mat4
@@ -159,12 +160,49 @@ function cabinUp(c: ShotContext, crewUp: Vec3): Vec3 {
   return unit([up[0], up[1], up[2]])
 }
 
+// The craft's orbit frame: ahead, its side, and up out of the orbit's plane.
+function orbitFrame(c: ShotContext): [Vec3, Vec3, Vec3] {
+  const forward = unit(c.velocity)
+  const side = unit(cross(forward, c.up))
+  return [forward, side, unit(cross(side, forward))]
+}
+
+// The Sun's direction in the orbit frame (ahead, side, up), and back.
+export function sunInFrameOf(c: ShotContext): Vec3 {
+  return orbitFrame(c).map((axis) => axis[0] * c.toSun[0] + axis[1] * c.toSun[1] + axis[2] * c.toSun[2]) as Vec3
+}
+const fromFrame = (c: ShotContext, local: Vec3): Vec3 => {
+  const [f, s, u] = orbitFrame(c)
+  return unit([0, 1, 2].map((k) => f[k] * local[0] + s[k] * local[1] + u[k] * local[2]))
+}
+
 // Where the Sun stands round the craft, as an azimuth of orbitDirection's (degrees).
 export function sunAzimuthOf(c: ShotContext): number {
   const forward = unit(c.velocity)
   const side = unit(cross(forward, c.up))
   const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
   return Math.atan2(dot(c.toSun, side), -dot(c.toSun, forward)) / DEG
+}
+
+// Whether the Sun stands above the craft's orbit's plane (the side its up points to).
+export function sunAboveOf(c: ShotContext): boolean {
+  const forward = unit(c.velocity)
+  const up = unit(cross(unit(cross(forward, c.up)), forward))
+  return c.toSun[0] * up[0] + c.toSun[1] * up[1] + c.toSun[2] * up[2] >= 0
+}
+
+// A camera placed by the Sun: its angle to the Sun kept in space (with the Sun far out of the
+// orbit's plane - the burn out of Earth orbit - an angle across the plane alone left the light
+// coming from the camera's side, flat), in the direction nearest the one asked for: round from the
+// Sun across the orbit's plane, over or under it on the Sun's side.
+function sunPlaced(c: ShotContext, spec: Extract<ShotSpec, { kind: 'orbit' }>, turned: number, elevation: number): Vec3 {
+  const sun = c.sunAtCut ? fromFrame(c, c.sunAtCut) : c.toSun
+  const lit = { ...c, toSun: sun }
+  const wanted = orbitDirection(lit, sunAzimuthOf(lit) + spec.sunAngle! + turned - spec.azimuth, sunAboveOf(lit) ? elevation : -elevation)
+  const along = wanted[0] * sun[0] + wanted[1] * sun[1] + wanted[2] * sun[2]
+  const across = unit([0, 1, 2].map((k) => wanted[k] - sun[k] * along))
+  const angle = (spec.sunAngle! + turned - spec.azimuth) * DEG
+  return unit([0, 1, 2].map((k) => sun[k] * Math.cos(angle) + across[k] * Math.abs(Math.sin(angle))))
 }
 
 function litDirection(c: ShotContext, azimuth: number, elevation: number): Vec3 {
@@ -213,7 +251,7 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
   orbit: (spec, c) => {
     const { distance, azimuth, elevation } = moved(spec, c)
     const turned = azimuth + (spec.drift ?? 0) * c.seconds
-    const direction = spec.sunAngle === undefined ? litDirection(c, turned, elevation) : orbitDirection(c, (c.sunAzimuthAtCut ?? sunAzimuthOf(c)) + spec.sunAngle + turned - spec.azimuth, elevation)
+    const direction = spec.sunAngle === undefined ? litDirection(c, turned, elevation) : sunPlaced(c, spec, turned, elevation)
     return at(add(aim(c), direction, distance / 1000), aim(c), c.up, spec.lens)
   },
   body: (spec, c) => {
