@@ -35,6 +35,10 @@ const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 const SUN_STRENGTH = 1.15
 // Shot as a film: the Saturn V's white paint with a broad sheen, so the Sun lays a bright band
 // along each stage's curve (the vehicle lessons keep it nearly matte, in their soft light).
+// The Saturn V's relief (the data pipeline's saturnVRelief: stringers, seams, the tunnel), for
+// light raking across its stages; how strongly it tilts the light.
+const SATURN_V_RELIEF = 'saturnV-relief.png'
+const FILM_BUMP: Partial<Record<ActorModel, number>> = { saturnV: 6 }
 const FILM_MATERIALS: Partial<Record<ActorModel, Readonly<Record<string, Material>>>> = {
   saturnV: { '*': { shininess: 40, shine: 0.45 } },
 }
@@ -97,7 +101,8 @@ export class Apollo11CraftRenderer {
     if (this.loaded) return
     const own = async (model: ActorModel): Promise<LoadedModel> => {
       const { data } = await loadVehicleModel(this.models, MODELS[model])
-      return { model: data.description, data, renderer: await ModelRenderer.create(this.models, data, MODELS[model].url, { shadows: true }) }
+      const relief = model === 'saturnV' ? await this.models.textures.loadData(`${MODELS.saturnV.url}/${SATURN_V_RELIEF}`) : undefined
+      return { model: data.description, data, renderer: await ModelRenderer.create(this.models, data, MODELS[model].url, { shadows: true, detail: relief }) }
     }
     const [saturnV, csm, lm, eagle, siteStage] = await Promise.all([own('saturnV'), own('csm'), own('lm'), own('lm'), own('lm')])
     const ground = await this.loadGround(site, maps)
@@ -205,6 +210,7 @@ export class Apollo11CraftRenderer {
         world: mat4.multiply(mat4.create(), world, actorMatrix(actor)),
         toSun: light.toSun,
         explode: actor.explode,
+        bump: FILM_BUMP[actor.model],
         highlight: NO_HIGHLIGHT,
         cut: 0,
         visibility: description.assemblies.map((assembly) => actor.visibility[assembly.id] ?? 1),

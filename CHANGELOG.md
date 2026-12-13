@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Apollo 11 tour: Earth orbit and the burn to the Moon shot as a film - cameras placed by the Sun,
+  the light raking along the stack or coming against it, the edges toward the Sun alight, the
+  Saturn V's white paint with a sheen and its stages in relief (stringers down the skirts, the weld
+  seams, the tunnel along the third stage, the adapter's panels); Earth's light from below turned
+  down, so the shadow side models the hull instead of filling it flat.
+
 ## [0.9.0] - 2026-12-09
 
 ### Added

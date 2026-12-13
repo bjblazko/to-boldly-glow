@@ -1,6 +1,7 @@
 import { HINGE_WGSL } from './modelHinge'
 import { RELIEF_WGSL } from './reliefShader'
 import { SPACE_LIGHT_WGSL } from './spaceLightShader'
+import { BUMP_WGSL } from './bumpShader'
 
 // A textured model lit by the Sun: Lambert with a soft highlight, a faint fill so the shadowed side
 // keeps its shape, and both faces of every triangle drawn (the model's thin sheets - the dish, the
@@ -32,7 +33,7 @@ struct Uniforms {
   toLight: vec4f,
   cameraPosition: vec4f,
   // x: fill light, y: how worn the surfaces look (0 to 1), z: how far the exploded view has opened
-  // (0 to 1).
+  // (0 to 1), w: how strongly its relief map tilts the light (bumpShader.ts; 0: none).
   look: vec4f,
   // x: the assembly picked out (-1: none), y: how strongly (0 to 1); z: the cut open (1) or not
   // (0), w: up to which height (model frame, metres).
@@ -70,6 +71,7 @@ struct Uniforms {
 }
 ${RELIEF_WGSL}
 ${SPACE_LIGHT_WGSL}
+${BUMP_WGSL}
 ${HINGE_WGSL}
 
 @group(0) @binding(0) var<uniform> uni: Uniforms;
@@ -274,6 +276,7 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
   let toCamera = normalize(uni.cameraPosition.xyz - in.worldPosition);
   var normal = normalize(in.normal);
   if (!frontFacing) { normal = -normal; }
+  if (uni.look.w > 0.0) { normal = bumpNormal(normal, in.worldPosition, in.uv); }
   var shade = 1.0;
   if (uni.space.w > 2.5) {
     let ground = blendedGround(in, albedo, footprint, frontFacing);

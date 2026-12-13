@@ -28,6 +28,8 @@ export interface ModelPose {
   toSun: Vec3
   // 0: assembled, 1: taken fully apart (each assembly moved by its offset).
   explode: number
+  // How strongly the relief map (the detail texture) tilts the light (bumpShader.ts); none if absent.
+  bump?: number
   // The assembly picked out (-1: none), and how strongly (0 hides the effect).
   highlight: { assembly: number; strength: number }
   // How strong the sunlight and the shadowless fill are; a texture that is a photo of something
@@ -191,7 +193,7 @@ export class ModelRenderer {
     const light = pose.light ?? SUNLIT
     values.set([...pose.toSun, light.sun], 32)
     values.set([viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], 1], 36)
-    values.set([light.fill, light.wear ?? 0, pose.explode, 0], 40)
+    values.set([light.fill, light.wear ?? 0, pose.explode, pose.bump ?? 0], 40)
     const cut = pose.cut ?? 0
     const { cutaway } = this.shape
     values.set([pose.highlight.assembly, pose.highlight.strength, cut > 0 ? 1 : 0, cutaway.bottom + cut * cutaway.reach], 44)

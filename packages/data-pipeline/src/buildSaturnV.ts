@@ -4,12 +4,13 @@ import { fileURLToPath } from 'node:url'
 import type { ModelDescription } from '../../app/src/spacecraft/modelFile'
 import { assemblyKind, explodeOffset, PAINT_TEXTURE, PALETTE_TEXTURE, SATURN_V_ASSEMBLIES, saturnVParts } from './apollo/saturnVParts'
 import { paintTexture, saturnVPalette } from './apollo/saturnVTextures'
+import { RELIEF_TEXTURE, reliefTexture } from './apollo/saturnVRelief'
 import { HEIGHTS, TOTAL_HEIGHT } from './apollo/saturnVProfile'
 import { assemblyAnchors, assignAssemblies } from './spacecraft/assemblies'
 import { packModel } from './spacecraft/modelWriter'
 
 // Builds Apollo 11's Saturn V from its dimensions (apollo/saturnVProfile.ts) into the app's model
-// format, taken apart into its assemblies, with its paint and palette textures. Nothing is
+// format, taken apart into its assemblies, with its paint, palette and relief textures. Nothing is
 // downloaded. Writes packages/app/public/models/saturnV/.
 //
 // `npm run build-saturn-v`
@@ -25,6 +26,7 @@ export async function buildSaturnV(out: string): Promise<ModelDescription> {
   writeFileSync(join(out, 'saturnV.json'), JSON.stringify(model, null, 1) + '\n')
   writeFileSync(join(out, PAINT_TEXTURE), await paintTexture())
   writeFileSync(join(out, PALETTE_TEXTURE), await saturnVPalette())
+  writeFileSync(join(out, RELIEF_TEXTURE), await reliefTexture())
   console.log(`Wrote ${description.vertexCount} vertices, ${description.indexCount / 3} triangles to ${out}`)
   return model
 }
