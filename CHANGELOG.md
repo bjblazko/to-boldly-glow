@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the Sun's side, as in the coast at about 24 h 30 min).
 - Apollo 11 tour, the coast out: the craft small over Earth no longer just stays - the camera moves
   in to it on the same lens (a move, not a zoom) and ends beside it, its side in the raking light.
+- Apollo 11 tour, every station: a camera beside a craft takes the side the light rakes across it
+  from, no longer the one lit from the camera's side (flat) - and never one looking mostly at its
+  dark side while the other does not. Eagle coming in to dock, filling the picture past reading from
+  Columbia's window 11 m off, is seen from the side on a long lens.
 
 ## [0.9.0] - 2026-12-09
 

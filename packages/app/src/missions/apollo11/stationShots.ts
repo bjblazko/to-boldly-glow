@@ -338,8 +338,9 @@ export const STATION_SHOTS: Record<string, StationShots> = {
           framed(orbit('wide', [45, 200, 25]), [0.25, -0.2], { azimuth: 230 }),
         ),
       }),
-      // Eagle coming in, seen from Columbia's window (its cockpit has no open view that way).
-      beat(T(128, 2, 30), T(128, 2, 55), framed(watch('normal', COLUMBIA_WINDOW), [0.2, 0.05])),
+      // Eagle coming in to Columbia, the two from the side on a long lens, the light across them
+      // (from Columbia's window Eagle, 11 m off, filled the picture past reading).
+      beat(T(128, 2, 30), T(128, 2, 55), framed(lit(orbit('tele', [220, 0, 8]), SIDE_LIGHT), [0.2, 0.05]), { subject: 'columbia' }),
       beat(T(128, 2, 55), T(128, 3, 20), framed(orbit('normal', [45, 90, 12]), [-0.2, 0.1]), { subject: 'columbia' }),
       beat(T(128, 3, 20), T(130, 9, 27.2), framed(orbit('tele', [300, 60, 8]), [0.3, 0.2]), {
         subject: 'columbia',

@@ -125,11 +125,19 @@ export const aim = (c: ShotContext): Vec3 => modelPoint(c, c.centre)
 // side: of the shot's azimuth and the one opposite, the one whose view has the Sun nearer to 60
 // degrees off it. Decided once when the shot starts (flipShot), kept while it runs: decided every
 // frame it would jump from side to side where the two are about as good.
+// The cosine of the angle between the camera and the Sun, seen from the craft, a side shot aims
+// for (about 95 degrees), and the one past which it looks mostly at the dark side (about 110).
+const SIDE_LIT = -0.1
+const DARK_SIDE = -0.35
 export function flipShot(spec: ShotSpec, c: ShotContext): boolean {
   if (spec.kind === 'ground') return groundFlip(spec, c)
   if ((spec.kind !== 'orbit' && spec.kind !== 'detail') || (spec.kind === 'orbit' && spec.sunAngle !== undefined)) return false
   const [a, b] = [orbitDirection(c, spec.azimuth, spec.elevation), orbitDirection(c, spec.azimuth + 180, spec.elevation)]
-  const off = (d: Vec3) => Math.abs(d[0] * c.toSun[0] + d[1] * c.toSun[1] + d[2] * c.toSun[2] - 0.5)
+  // Shot as a film (2026-12-13): the side whose view has the light raking across the hull (60
+  // degrees, lit from the camera's side, left it flat) - but never one looking mostly at its dark
+  // side while the other does not.
+  const toward = (d: Vec3) => d[0] * c.toSun[0] + d[1] * c.toSun[1] + d[2] * c.toSun[2]
+  const off = (d: Vec3) => Math.abs(toward(d) - SIDE_LIT) + (toward(d) < DARK_SIDE ? 2 : 0)
   return off(b) < off(a)
 }
 

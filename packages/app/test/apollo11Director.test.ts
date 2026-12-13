@@ -110,6 +110,17 @@ describe('light on a camera beside the craft', () => {
     const f = frame(spec, { ...lit, flipped: flipShot(spec, lit) })
     expect(f.eyeKm[0]).toBeLessThan(0)
   })
+
+  it('of two sides, takes the one the light rakes across rather than the one lit from the camera', () => {
+    // The Sun 72.5 degrees off ahead: from ahead of the craft (+x) the light comes 72.5 degrees off
+    // the camera's own side, nearly flat; from behind it (-x) 107.5 degrees off, across the hull and
+    // a little against the camera.
+    const angle = (72.5 * Math.PI) / 180
+    const lit = { seconds: 0, subjectKm: [0, 0, 0], turn: mat4.create(), velocity: [1, 0, 0], up: [0, 0, 1], size: 11, centre: [0, 0, 0], earthKm: [1e5, 0, 0], moonKm: [0, 1e5, 0], toSun: [Math.cos(angle), Math.sin(angle), 0], otherKm: null, otherTurn: null, siteKm: null, siteUp: null } as ShotContext
+    const spec = { kind: 'orbit', lens: 'normal', distance: 50, azimuth: 180, elevation: 0 } as const
+    const f = frame(spec, { ...lit, flipped: flipShot(spec, lit) })
+    expect(f.eyeKm[0]).toBeLessThan(0)
+  })
 })
 
 // Shot as a film (2026-12-13): a camera beside the craft placed by where the Sun is, not by where
