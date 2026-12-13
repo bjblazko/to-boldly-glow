@@ -82,3 +82,17 @@ describe("the film's key, cheated, seen from the camera", () => {
     expect(key[1]).toBeGreaterThan(0)
   })
 })
+
+describe("the film's cheated key, as the camera moves", () => {
+  it('turns smoothly: never a jump in the light from one frame to the next', async () => {
+    const { keyLight } = await import('../src/missions/apollo11/spaceLight')
+    const axis: [number, number, number] = [0, 1, 0]
+    const sun: [number, number, number] = [0.3, 0.95, 0.1]
+    let last: number[] | null = null
+    for (let a = 0; a <= 2 * Math.PI; a += 0.01) {
+      const key = keyLight(sun, axis, [Math.cos(a), 0, Math.sin(a)])
+      if (last) expect(Math.hypot(...key.map((v, k) => v - last![k]))).toBeLessThan(0.05)
+      last = key
+    }
+  })
+})

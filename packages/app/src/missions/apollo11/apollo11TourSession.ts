@@ -22,6 +22,8 @@ import { worldFloorUnits, type Framing } from './chaseShot'
 import { tourCamera, type ShotMemory, type TourCamera } from './apollo11Camera'
 import type { Site } from './lunarGround'
 import { exposeStoryboard } from './storyboardHook'
+import { missionClock, missionMark, missionWhen } from './missionTime'
+import { timecode } from '../scrubControls'
 
 export interface Apollo11TourParts {
   camera: CameraDirector
@@ -63,13 +65,6 @@ const STATION_STARTS = APOLLO11_STATIONS.map((_, i) => APOLLO11_STATIONS.slice(0
 
 function prefersReducedMotion(): boolean {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-}
-
-// "102:45:40" from seconds.
-export function formatGet(get: number): string {
-  const whole = Math.max(0, Math.floor(get))
-  const [h, m, s] = [Math.floor(whole / 3600), Math.floor((whole % 3600) / 60), whole % 60]
-  return `${String(h).padStart(3, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
 // Runs the Apollo 11 tour: takes the camera and the scene from the explore view, plays the
@@ -201,7 +196,7 @@ export class Apollo11TourSession implements ScenePlayer {
   private status(running: Running, moment: ClockMoment, focus: Craft): string {
     const motion = running.scene.motion(focus)
     const height = motion ? `${Math.round(motion.altitudeKm).toLocaleString()} km` : ''
-    return `GET ${formatGet(moment.get)} · ${height}`
+    return `${missionClock(moment.get, msg.missions.apollo11.time.day)} · ${height}`
   }
 
   private arrived(index: number): void {
@@ -278,19 +273,20 @@ function scrubbable(running: Running): Scrubbable {
       running.rate = rate
       running.clock.setPaused(true)
     },
-    readout: () => `GET ${formatGet(running.clock.moment.get)} · ${stations[running.clock.moment.stationIndex].title}`,
+    headline: () => missionClock(running.clock.moment.get, msg.missions.apollo11.time.day),
+    readout: () => `${msg.missions.apollo11.time.afterLaunch} · ${msg.missions.apollo11.time.tour} ${timecode(running.clock.position)}`,
   }
 }
 
 function outline(): TourOutline {
   const texts = msg.missions.apollo11.stations
-  return { id: 'apollo11', stations: APOLLO11_STATIONS.map((station) => ({ title: texts[station.id as keyof typeof texts].title, mark: formatGet(station.from).slice(0, 3).replace(/^0+(?=\d)/, '') + ' h' })) }
+  return { id: 'apollo11', stations: APOLLO11_STATIONS.map((station) => ({ title: texts[station.id as keyof typeof texts].title, mark: missionMark(station.from, msg.missions.apollo11.time) })) }
 }
 
 function card(index: number): StationCard {
   const station = APOLLO11_STATIONS[index]
   const text = msg.missions.apollo11.stations[station.id as keyof typeof msg.missions.apollo11.stations]
-  return { title: text.title, text: text.text, when: `GET ${formatGet(station.from)}` }
+  return { title: text.title, text: text.text, when: `${missionWhen(station.from, msg.missions.apollo11.time.day)} ${msg.missions.apollo11.time.afterLaunch}` }
 }
 
 // The tour's room on the screen: beside its panel and above its bar, or all of it with the

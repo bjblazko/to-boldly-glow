@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apollo 11 tour: shots composed in the part of the picture the viewer sees - beside the panel,
   above the bar (all of it with the interface hidden) - and a craft seen whole kept whole there:
   moved toward the middle, or the camera backed off, instead of half out of the picture.
+- Apollo 11 tour: times as a reader counts them - "4 d 6 h 33 min after launch" on the station's
+  card, the running mission time to the second as the jog panel's big figure (the tour's own place
+  small beside it), the timeline's marks in hours and days - instead of NASA's ground elapsed time
+  (GET 102:33:00) next to an unexplained tour timecode.
+- Apollo 11 tour: the light on the craft never changes all at once within a shot - the cheated key
+  turns smoothly as the camera moves and the Sun moves (it flipped sides where the camera crossed
+  the Sun's side, as in the coast at about 24 h 30 min).
 
 ## [0.9.0] - 2026-12-09
 
