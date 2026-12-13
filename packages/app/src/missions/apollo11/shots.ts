@@ -2,7 +2,7 @@ import { mat4, vec3 } from 'gl-matrix'
 import { glance, handheld, leaning } from './cabinMoves'
 import type { Vec3 } from '../../math/tuples'
 import type { Framing } from './chaseShot'
-import { composeFraming } from './composition'
+import { composeFraming, inVisible, keptWhole, WHOLE_PICTURE, type Visible } from './composition'
 
 // The tour's shots: what a camera does for a few seconds. Lenses as on 35 mm film (vertical field
 // of view 2 atan(12 / f)). Kinds:
@@ -83,6 +83,9 @@ export interface ShotContext {
   // the Sun stays where it put it, going round with the orbit, the light then sweeping over the
   // craft - rather than the camera circling it with the Sun.
   sunAtCut?: Vec3
+  // The part of the picture left free by the tour's panel and bar (composition.ts); all of it if
+  // absent (the interface hidden).
+  visible?: Visible
   // Where the subject's own model sits in its frame (the CSM in Columbia's while it turns round for
   // Eagle, say): what a cabin shot's points are measured in.
   model?: mat4
@@ -297,9 +300,19 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
 export function frame(spec: ShotSpec, context: ShotContext): Framing {
   const framing = (FRAMINGS[spec.kind] as (spec: ShotSpec, c: ShotContext) => Framing)(spec, context)
   // Composed on what it shows: the subject, or a detail's part (a ground camera told where to look
-  // looks there).
+  // looks there) - in the part of the picture left free; a craft seen whole kept whole in it.
   const compose = 'compose' in spec ? spec.compose : undefined
   if (!compose || (spec.kind === 'ground' && spec.look)) return framing
   const shown = spec.kind === 'detail' ? modelPoint(context, inModel(context, spec.point)) : aim(context)
-  return composeFraming(framing, shown, compose, context.aspect ?? 16 / 9)
+  return composed(framing, { shown, compose, whole: spec.kind === 'orbit' }, context)
+}
+
+// Turned so what it shows lands on its point of the part seen; a craft seen whole (beside it in
+// orbit) first kept whole in that part.
+function composed(framing: Framing, { shown, compose, whole }: { shown: Vec3; compose: [number, number]; whole: boolean }, context: ShotContext): Framing {
+  const [aspect, visible] = [context.aspect ?? 16 / 9, context.visible ?? WHOLE_PICTURE]
+  if (!whole) return composeFraming(framing, shown, inVisible(compose, visible), aspect)
+  // Its half size, and a fifth more: from close by its near end looms larger than a sphere round it.
+  const kept = keptWhole(framing, { subjectKm: shown, radiusM: context.size * 0.6 }, visible, aspect)
+  return composeFraming(kept.framing, shown, inVisible(compose, visible, kept.extent), aspect)
 }

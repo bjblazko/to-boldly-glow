@@ -39,3 +39,24 @@ describe('where a lesson scene goes', () => {
     expect(besideColumnShift(390, 844)).toEqual({ x: 0, y: 0 })
   })
 })
+
+describe("a tour's room on the screen", () => {
+  it('beside the side column and above the bar: the lens shift centres the picture there, the shot composes in it', async () => {
+    const { tourRoom, sceneRegion } = await import('../src/learn/lessonFrame')
+    const room = tourRoom(1280, 720, false, 64)
+    const region = sceneRegion(1280, 720, 64)
+    expect(room.lensShift.x).toBeCloseTo(region.left + region.right - 1, 6)
+    expect(room.lensShift.y).toBeCloseTo(1 - (region.top + region.bottom), 6)
+    expect(room.visible.half[0]).toBeCloseTo(region.right - region.left, 6)
+    expect(room.visible.half[1]).toBeCloseTo(region.bottom - region.top, 6)
+    // The shift brings the free part's middle to the picture's: composed there, it shows there.
+    expect(room.visible.centre[0]).toBeCloseTo(0, 6)
+  })
+
+  it('with the interface hidden: the whole picture, no shift', async () => {
+    const { tourRoom } = await import('../src/learn/lessonFrame')
+    const room = tourRoom(1280, 720, true, 64)
+    expect(room.visible).toEqual({ centre: [0, 0], half: [1, 1] })
+    expect(room.lensShift).toEqual({ x: 0, y: 0 })
+  })
+})

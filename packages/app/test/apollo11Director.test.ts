@@ -1,6 +1,7 @@
 import { mat4 } from 'gl-matrix'
 import { describe, expect, it } from 'vitest'
 import { shotAt } from '../src/missions/apollo11/director'
+import { screenPoint } from '../src/missions/apollo11/composition'
 import { flipShot, frame, lensFov, sunInFrameOf, type ShotContext, type ShotSpec } from '../src/missions/apollo11/shots'
 import { STATION_SHOTS, type PinnedShot, type PlannedShot } from '../src/missions/apollo11/stationShots'
 import { APOLLO11_STATIONS } from '../src/missions/apollo11/apollo11Stations'
@@ -171,5 +172,47 @@ describe('a camera placed by the Sun', () => {
 
   it('is never turned round at the cut (the Sun already chose its side)', () => {
     expect(flipShot({ kind: 'orbit', lens: 'normal', distance: 80, azimuth: 0, elevation: 10, sunAngle: 150 }, context)).toBe(false)
+  })
+})
+
+// The picture the viewer sees is only what the tour's panel (right) and bar (below) leave free
+// (2026-12-13: the stack was composed half out of it). A shot is composed in that part, and the
+// craft kept whole inside it.
+describe('composing in the part of the picture left free', () => {
+  const context: ShotContext = {
+    seconds: 0, subjectKm: [0, 0, 0], turn: mat4.create(), velocity: [1.6, 0, 0], up: [0, 0, 1], size: 35, centre: [0, 0, 0],
+    earthKm: [0, 0, -6570], moonKm: [380_000, 0, 0], toSun: [0, 1, 0], otherKm: null, otherTurn: null, siteKm: null, siteUp: null, aspect: 16 / 9,
+  }
+  // Left of a column on the right, above the bar: its middle and half its size in the picture (-1..1).
+  const visible = { centre: [0, 0.05] as [number, number], half: [0.6, 0.8] as [number, number] }
+  const box = (f: ReturnType<typeof frame>, c: ShotContext) => {
+    const middle = screenPoint(f, c.subjectKm, c.aspect!)!
+    const distance = Math.hypot(...f.eyeKm.map((v, k) => v - c.subjectKm[k])) * 1000
+    const ry = (c.size / 2 / distance) / Math.tan(f.fov / 2)
+    return { middle, rx: ry / c.aspect!, ry }
+  }
+
+  it('puts the craft where the shot asks, counted in that part', () => {
+    const small = { ...context, size: 4 }
+    const f = frame({ kind: 'orbit', lens: 'normal', distance: 200, azimuth: 90, elevation: 0, compose: [-0.3, 0.2] }, { ...small, visible })
+    const { middle } = box(f, small)
+    expect(middle[0]).toBeCloseTo(visible.centre[0] - 0.3 * visible.half[0], 2)
+    expect(middle[1]).toBeCloseTo(visible.centre[1] + 0.2 * visible.half[1], 2)
+  })
+
+  it('keeps all of it inside that part: nearer the middle, or the camera backed off', () => {
+    for (const [distance, compose] of [[60, [-0.3, 0.15]], [25, [-0.3, 0.15]], [110, [0.6, -0.5]]] as [number, [number, number]][]) {
+      const f = frame({ kind: 'orbit', lens: 'normal', distance, azimuth: 90, elevation: 10, compose }, { ...context, visible })
+      const { middle, rx, ry } = box(f, context)
+      expect(middle[0] - rx).toBeGreaterThanOrEqual(visible.centre[0] - visible.half[0] - 1e-3)
+      expect(middle[0] + rx).toBeLessThanOrEqual(visible.centre[0] + visible.half[0] + 1e-3)
+      expect(middle[1] - ry).toBeGreaterThanOrEqual(visible.centre[1] - visible.half[1] - 1e-3)
+      expect(middle[1] + ry).toBeLessThanOrEqual(visible.centre[1] + visible.half[1] + 1e-3)
+    }
+  })
+
+  it('with the interface hidden, uses the whole picture', () => {
+    const f = frame({ kind: 'orbit', lens: 'normal', distance: 200, azimuth: 90, elevation: 0, compose: [-0.3, 0.2] }, { ...context, size: 4 })
+    expect(screenPoint(f, context.subjectKm, context.aspect!)![0]).toBeCloseTo(-0.3, 2)
   })
 })

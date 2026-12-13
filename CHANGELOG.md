@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   grey from every side - the light cheated off its length, across the camera's view, so light and
   shade run down the stack; a camera placed by the Sun keeps its angle to it in space, the Sun far
   out of the orbit's plane as it is there.
+- Apollo 11 tour: shots composed in the part of the picture the viewer sees - beside the panel,
+  above the bar (all of it with the interface hidden) - and a craft seen whole kept whole there:
+  moved toward the middle, or the camera backed off, instead of half out of the picture.
 
 ## [0.9.0] - 2026-12-09
 

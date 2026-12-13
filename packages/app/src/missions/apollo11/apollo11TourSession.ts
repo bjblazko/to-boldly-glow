@@ -4,7 +4,7 @@ import type { CameraLens } from '../../camera/cameraLens'
 import { NO_LENS_SHIFT, VERTICAL_FOV_RADIANS, type Viewpoint } from '../../camera/viewpoint'
 import type { DisplaySettings, LessonDisplaySnapshot } from '../../hud/displaySettings'
 import { msg } from '../../i18n/i18n'
-import { besideColumnShift } from '../../learn/lessonFrame'
+import { tourRoom } from '../../learn/lessonFrame'
 import type { Vec3 } from '../../math/tuples'
 import type { ScenePlayer } from '../../scene/scenePlayers'
 import type { SceneLayout } from '../../scene/sceneLayout'
@@ -146,7 +146,8 @@ export class Apollo11TourSession implements ScenePlayer {
     const moment = advance(running, deltaSeconds)
     running.groundAt = this.craft.groundHeight ?? undefined
     const station = APOLLO11_STATIONS[moment.stationIndex]
-    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, piece: moment.piece, inOrbit: station.maxRate !== undefined, aspect: globalThis.innerWidth / Math.max(1, globalThis.innerHeight) }, running)
+    const room = screenRoom()
+    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, piece: moment.piece, inOrbit: station.maxRate !== undefined, aspect: globalThis.innerWidth / Math.max(1, globalThis.innerHeight), visible: room.visible }, running)
     const focus: Craft = camera?.subject ?? 'columbia'
     running.subject = focus
     running.camera = camera
@@ -187,7 +188,7 @@ export class Apollo11TourSession implements ScenePlayer {
     const look = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), framing.lookKm, framing.eyeKm))
     const { lens, camera } = this.parts
     lens.fov = framing.fov
-    lens.lensShift = besideColumnShift(globalThis.innerWidth, globalThis.innerHeight)
+    lens.lensShift = screenRoom().lensShift
     // The orbit camera turns about a point ahead along the look, as far as its zoom floor: what it
     // looks at is drawn in the metre pass, so the floor can follow the ground alone.
     const floor = worldFloorUnits(groundKm(running.scene, framing.eyeKm))
@@ -290,4 +291,10 @@ function card(index: number): StationCard {
   const station = APOLLO11_STATIONS[index]
   const text = msg.missions.apollo11.stations[station.id as keyof typeof msg.missions.apollo11.stations]
   return { title: text.title, text: text.text, when: `GET ${formatGet(station.from)}` }
+}
+
+// The tour's room on the screen: beside its panel and above its bar, or all of it with the
+// interface hidden (More, or H).
+function screenRoom(): ReturnType<typeof tourRoom> {
+  return tourRoom(globalThis.innerWidth, globalThis.innerHeight, globalThis.document?.body?.hasAttribute('data-ui-hidden') ?? false)
 }

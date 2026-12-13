@@ -1,6 +1,7 @@
 import type { Vec3 } from '../../math/tuples'
 import type { Apollo11Scene, Craft } from './apollo11Scene'
 import type { Framing } from './chaseShot'
+import type { Visible } from './composition'
 import { craftAt, type CraftCast } from './craftChoreography'
 import { actorMatrix } from '../../learn/apolloRoute/closeupChoreography'
 import type { mat4 } from 'gl-matrix'
@@ -63,13 +64,13 @@ function directed(at: { stationId: string; stationSeconds: number; get: number; 
   return { ...shot, key: `${shot.key}/${take}` }
 }
 
-export function tourCamera(scene: Apollo11Scene, at: { stationId: string; stationSeconds: number; get: number; take?: number; piece?: Omit<Take, 'index'>; inOrbit?: boolean; aspect?: number }, memory: { shot: ShotMemory | null; groundAt?: ShotContext['groundAt'] }): TourCamera | null {
+export function tourCamera(scene: Apollo11Scene, at: { stationId: string; stationSeconds: number; get: number; take?: number; piece?: Omit<Take, 'index'>; inOrbit?: boolean; aspect?: number; visible?: Visible }, memory: { shot: ShotMemory | null; groundAt?: ShotContext['groundAt'] }): TourCamera | null {
   const running = directed(at)
   const subject: Craft = running.shot.subject ?? STATION_SHOTS[at.stationId].focus
   scene.setMoment(at.get, subject)
   const found = shotContext(scene, subject, running.seconds)
   if (!found) return null
-  const context = { ...found, length: running.length, tourSeconds: at.stationSeconds, aspect: at.aspect, groundAt: memory.groundAt }
+  const context = { ...found, length: running.length, tourSeconds: at.stationSeconds, aspect: at.aspect, visible: at.visible, groundAt: memory.groundAt }
   // In orbit the camera goes round with it, as the craft does (the ground stays put below); on the
   // way between Earth and the Moon, and nearly at rest (on the ground, touching down), it keeps the
   // directions the shot started with. Decided at the cut, with the side it stands on.
