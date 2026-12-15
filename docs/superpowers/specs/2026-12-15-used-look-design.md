@@ -30,6 +30,11 @@ Geometry variants from the pipeline plus a layer in the model shader; textures u
 Eagle's cockpit first (the DSKY area the owner pointed at); before/after shown to the owner before
 it is rolled out to Columbia's cockpit, the cabin scan and the outsides.
 
+## Learned in the pilot
+
+On faces narrower than the rounding (a lever, a switch's facets) every triangle turned its own way:
+teeth. An outer edge is rounded only on a face at least 12 mm wide beside it.
+
 ## Not done
 
 Real chamfers (NASSP's meshes are not cleanly joined - T-junctions, open plates); edges with one

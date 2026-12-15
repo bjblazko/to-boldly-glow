@@ -65,6 +65,19 @@ describe('wornEdges', () => {
     expect(marked).toBe(2)
   })
 
+  it('leaves an edge between narrow faces (a lever 5 mm thick) unrounded: the faces are all edge', () => {
+    const narrow = convexCorner()
+    // Squeeze both faces to 5 mm across the edge (x toward 1 on the top, y toward 1 on the side).
+    for (let v = 0; v < 8; v++) {
+      const at = v * VERTEX
+      if (v < 4) narrow.vertices[at] = 1 - (1 - narrow.vertices[at]) * 0.005
+      else narrow.vertices[at + 1] = 1 - (1 - narrow.vertices[at + 1]) * 0.005
+    }
+    const out = wornEdges(narrow)
+    const codes = Array.from({ length: out.indices.length / 3 }, (_, t) => edgesOf(out, out.indices[t * 3])[3])
+    expect(codes.flatMap(kinds).filter((kind) => kind === 1).length).toBe(0)
+  })
+
   it('marks a fold as concave', () => {
     const out = wornEdges(concaveFold())
     const codes = Array.from({ length: out.indices.length / 3 }, (_, t) => edgesOf(out, out.indices[t * 3])[3])

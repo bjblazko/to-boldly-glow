@@ -279,7 +279,7 @@ window (as11-37-5458) and the ascent stage coming up to Columbia (as11-44-6626),
 
 ## Apollo: Columbia, the command and service module
 
-The spacecraft's outside (`packages/app/public/models/columbia/csm.*`, `csm-palette.png`) is our own
+The spacecraft's outside (`packages/app/public/models/columbia/csm.*`, its used look `csm-used.*`, `csm-palette.png`) is our own
 model, built by `packages/data-pipeline/src/buildColumbia.ts` from the dimensions and layout in North
 American Rockwell's "Apollo Spacecraft News Reference" for NASA (1968, public domain,
 https://archive.org/details/apollo-spacecraft-news-reference-1968): the command and service
@@ -321,7 +321,8 @@ are marked `APPROX` in `apollo/lmProfile.ts`. The lesson's figures come from the
 
 ## Apollo: Columbia's cockpit
 
-Columbia's cabin as it flew (`packages/app/public/models/columbia/cockpit.*`, `nassp/`) is converted
+Columbia's cabin as it flew (`packages/app/public/models/columbia/cockpit.*`, its used look
+`cockpit-used.*` - the same mesh with its hard edges marked - and `nassp/`) is converted
 from Project Apollo - NASSP (https://github.com/orbiternassp/NASSP, GNU General Public License,
 version 2 or later - see the Eagle section above for the license and why it is used under version 3
 or later) at commit `ddba501d2e274367b8660d7050dee7b9f4153865`: `Meshes/ProjectApollo/CM-VC.msh`,

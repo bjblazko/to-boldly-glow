@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Used look (pilot: Eagle's cockpit): its hard edges rounded off in the light (no geometry added), paint rubbed in patches along outer edges, dirt along folds, a little mottling all over - a variant built beside the model (`cockpit-used.*`, the pipeline's wornEdges.ts), chosen at build time (`VITE_MODEL_LOOK=clean` for the models as they were).
+- Used look (Eagle's cockpit, Columbia's cockpit and outside): its hard edges rounded off in the light (no geometry added), paint rubbed in patches along outer edges, dirt along folds, a little mottling all over; edges between faces narrower than 12 mm left sharp (a lever's facets) - a variant built beside the model (`*-used.*`, the pipeline's wornEdges.ts), chosen at build time (`VITE_MODEL_LOOK=clean` for the models as they were).
 - Apollo 11 tour and lesson: Columbia and Eagle docked nose to tunnel rim, no longer nearly a metre apart (Eagle was docked at the antenna on its roof); Columbia standing on the adapter, not 1.2 m above it.
 - Apollo 11 tour and lesson: the adapter comes apart at the separation - its four panels swing out about their feet and are thrown off at some 8 km/h, tumbling, its ring left on the third stage (a small model of its own, built from the Saturn V's dimensions and paint) - instead of dissolving into a dotted screen.
 - Apollo 11 tour: Columbia's and Eagle's thrusters puff as they start and stop a move or a turn (transposition and docking, pulling Eagle out, the undocking) - drawn for the look, larger than life, from the quads where they sit.

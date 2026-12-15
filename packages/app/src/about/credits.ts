@@ -164,7 +164,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         license: TEXT.licenses.publicDomain,
         home: 'https://archive.org/details/apollo-spacecraft-news-reference-1968',
         changes: TEXT.changes.csmModel,
-        files: ['models/columbia/csm.bin', 'models/columbia/csm.json', 'models/columbia/csm-palette.png', 'models/columbia/sm-paint.jpg'],
+        files: ['models/columbia/csm.bin', 'models/columbia/csm.json', 'models/columbia/csm-used.bin', 'models/columbia/csm-used.json', 'models/columbia/csm-used.edges.bin', 'models/columbia/csm-palette.png', 'models/columbia/sm-paint.jpg'],
       },
       {
         name: 'Smithsonian National Air and Space Museum, “Command Module Apollo 11: Interior” (3D scan)',
@@ -189,7 +189,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         home: 'https://github.com/orbiternassp/NASSP',
         text: 'licenses/nassp.txt',
         changes: TEXT.changes.nassp,
-        files: ['models/eagle/lm.bin', 'models/eagle/lm.json', 'models/eagle/cockpit.bin', 'models/eagle/cockpit.json', 'models/eagle/cockpit-used.bin', 'models/eagle/cockpit-used.json', 'models/eagle/cockpit-used.edges.bin', 'models/eagle/nassp/', 'models/launcher/launcher.bin', 'models/launcher/launcher.json', 'models/launcher/crawler.bin', 'models/launcher/crawler.json', 'models/launcher/nassp/', 'models/columbia/cockpit.bin', 'models/columbia/cockpit.json', 'models/columbia/nassp/'],
+        files: ['models/eagle/lm.bin', 'models/eagle/lm.json', 'models/eagle/cockpit.bin', 'models/eagle/cockpit.json', 'models/eagle/cockpit-used.bin', 'models/eagle/cockpit-used.json', 'models/eagle/cockpit-used.edges.bin', 'models/eagle/nassp/', 'models/launcher/launcher.bin', 'models/launcher/launcher.json', 'models/launcher/crawler.bin', 'models/launcher/crawler.json', 'models/launcher/nassp/', 'models/columbia/cockpit.bin', 'models/columbia/cockpit.json', 'models/columbia/cockpit-used.bin', 'models/columbia/cockpit-used.json', 'models/columbia/cockpit-used.edges.bin', 'models/columbia/nassp/'],
       },
       {
         name: 'NASA/JPL Horizons (Giorgini & JPL Solar System Dynamics Group)',

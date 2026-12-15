@@ -25,7 +25,9 @@ test('the Columbia lesson loads the spacecraft and its scanned cabin, and goes f
 
   await openLesson(page, 'columbia')
   await expect(page.locator('body')).toHaveAttribute('data-lesson-id', 'columbia')
-  await expect.poll(() => models).toEqual(expect.arrayContaining(['/models/columbia/csm.json', '/models/columbia/csm.bin', '/models/columbia/cabin.json', '/models/columbia/cabin.bin']))
+  // The outside in this build's look (spacecraft/modelLook.ts): its used variant unless built clean.
+  const csm = process.env.VITE_MODEL_LOOK === 'clean' ? 'csm' : 'csm-used'
+  await expect.poll(() => models).toEqual(expect.arrayContaining([`/models/columbia/${csm}.json`, `/models/columbia/${csm}.bin`, '/models/columbia/cabin.json', '/models/columbia/cabin.bin']))
   await expect(page.locator('#voyager-labels')).toContainText('Command module')
   await expect(page.locator('#voyager-labels')).toContainText('Top of the service module')
 

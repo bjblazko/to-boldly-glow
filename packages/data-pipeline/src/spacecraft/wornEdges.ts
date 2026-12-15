@@ -12,6 +12,9 @@ export const FAR = 64
 // Edges sharper than this are hard; shorter than this are left alone (a switch's tiny facets).
 const HARD = (35 * Math.PI) / 180
 const SHORTEST = 0.003
+// The least width of a face beside an outer edge for it to be rounded (metres; three times the
+// shader's rounding).
+const NARROWEST = 0.012
 // Two faces back to back (a thin plate's two sides) are no edge.
 const FOLDED_FLAT = (170 * Math.PI) / 180
 // Positions closer than this are one point (metres).
@@ -95,8 +98,9 @@ function edgeKinds(mesh: Mesh): Uint8Array {
   for (const pair of sharedEdges(corner, normals).values()) {
     if (pair.length !== 2) continue
     const kind = kindOf(corner, normals, pair[0], pair[1])
-    kinds[pair[0]] = kind
-    kinds[pair[1]] = kind
+    // An outer edge is rounded only on a face wide enough for it: on a narrow one (a lever, a
+    // switch's facets) the face is all edge, its triangles turned every way.
+    for (const id of pair) kinds[id] = kind === EdgeKind.Convex && altitude(corner, Math.floor(id / 3), id % 3) < NARROWEST ? EdgeKind.None : kind
   }
   return kinds
 }
