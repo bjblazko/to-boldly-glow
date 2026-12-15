@@ -27,11 +27,16 @@ export interface ActorPose {
 
 // Measured on the models (metres, their own frames).
 export const CM_APEX: Vec3 = [0, 10.39, 0] // Columbia's nose: the docking probe
-export const LM_TOP: Vec3 = [0, 7.07, 0] // Eagle's roof: the docking drogue
+// Eagle's docking tunnel's rim, where Columbia's apex mates (NASSP's tunnel: 1.525 m over its
+// ascent stage's origin, which ours sets 4.64 m up) - under the antennas on its roof (7.07 m).
+export const LM_DOCKING_RING: Vec3 = [0, 6.165, 0]
 const CSM_MIDDLE: Vec3 = [0, 5.2, 0]
 const CM_MIDDLE_Y = 8.78
 const LM_DESCENT_BOTTOM = 0.58 // the descent stage's base (the legs folded up)
 const IU_TOP = 85.71 // the Saturn V's instrument unit, under the adapter
+// On the stack Columbia stands on the adapter, 28 ft tall: its service module's base (9 ft over
+// the engine's exit, the model's origin) on the adapter's top.
+const ON_THE_STACK = 28 * 0.3048 - 9 * 0.3048
 // Taken apart, the command module and Eagle's ascent stage move up by this much per unit of explode.
 const EXPLODE_STEP = 2.5
 const EXPLODES: Partial<Record<ActorModel, Record<string, Vec3>>> = { csm: { cm: [0, EXPLODE_STEP, 0] }, lm: { ascent: [0, EXPLODE_STEP, 0], ascentInside: [0, EXPLODE_STEP, 0] } }
@@ -41,7 +46,7 @@ const SATURN_V_PARTS = ['les', 'cm', 'sm', 'sla', 'lm', 'iu', 'sivb', 'sivbInsid
 export const LM_DESCENT_PARTS = ['descent', 'descentInside', 'leg0', 'leg1', 'leg2', 'leg3', 'link0', 'link1', 'link2', 'link3', 'probes']
 const SM_PARTS = ['sm', 'smInside', 'sps', 'rcs', 'antenna']
 // Eagle docked to Columbia's nose, upside down to it (turned half round across its axis).
-export const DOCKED_LM_Y = CM_APEX[1] + LM_TOP[1]
+export const DOCKED_LM_Y = CM_APEX[1] + LM_DOCKING_RING[1]
 
 // How far along a stretch of the play (seconds) - eased in and out, 0 before, 1 after.
 function phase(seconds: number, from: number, to: number): number {
@@ -75,12 +80,16 @@ export function adapterOpening(seconds: number, translation: Vec3): ActorPose {
   return pose('sla', { translation, fold, explode: PANEL_METRES_PER_SECOND * Math.max(0, seconds - PANELS_THROWN_AT), visibility })
 }
 
+// Turned round (half a turn across its axis about its middle), Columbia's apex on the rim of Eagle
+// standing in the adapter: where it is put to dock.
+const DOCKED_IN_ADAPTER = -LM_DESCENT_BOTTOM + LM_DOCKING_RING[1] - (2 * CSM_MIDDLE[1] - CM_APEX[1])
+
 // Columbia leaves the third stage - the adapter's panels thrown off - turns round, docks to Eagle in
 // the adapter and pulls it out.
 const LESSON_PANEL_PACE = 4
 function transposition(t: number): ActorPose[] {
   const extraction = 20 * phase(t, 11, 15)
-  const csmY = 7 + 18 * phase(t, 0, 4) - 18.52 * phase(t, 7.5, 11) + extraction
+  const csmY = ON_THE_STACK + 18 * phase(t, 0, 4) - (ON_THE_STACK + 18 - DOCKED_IN_ADAPTER) * phase(t, 7.5, 11) + extraction
   const stage: Vec3 = [0, -IU_TOP, 0]
   return [
     pose('saturnV', { translation: stage, visibility: { ...only(SATURN_V_PARTS, SATURN_V_SHOWN), sla: t > 0 ? 0 : 1 } }),

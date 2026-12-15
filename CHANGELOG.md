@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Apollo 11 tour and lesson: Columbia and Eagle docked nose to tunnel rim, no longer nearly a metre apart (Eagle was docked at the antenna on its roof); Columbia standing on the adapter, not 1.2 m above it.
 - Apollo 11 tour and lesson: the adapter comes apart at the separation - its four panels swing out about their feet and are thrown off at some 8 km/h, tumbling, its ring left on the third stage (a small model of its own, built from the Saturn V's dimensions and paint) - instead of dissolving into a dotted screen.
 - Apollo 11 tour: Columbia's and Eagle's thrusters puff as they start and stop a move or a turn (transposition and docking, pulling Eagle out, the undocking) - drawn for the look, larger than life, from the quads where they sit.
 - Apollo 11 tour: Columbia no longer jumps up and down beside Eagle at the undocking - Eagle's own path took up with a slope from one neighbour alone, missing the orbit's bend by up to 6 m for the first seconds; a path's ends now bend as it does (a parabola through three evenly spaced points).

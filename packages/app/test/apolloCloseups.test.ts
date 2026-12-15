@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actorPoint, adapterOpening, CLOSEUPS, CM_APEX, LM_TOP, posesAt, type ActorPose, type CloseupId } from '../src/learn/apolloRoute/closeupChoreography'
+import { actorPoint, adapterOpening, CLOSEUPS, CM_APEX, LM_DOCKING_RING, posesAt, type ActorPose, type CloseupId } from '../src/learn/apolloRoute/closeupChoreography'
 
 type V = ArrayLike<number>
 const distance = (a: V, b: V) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
@@ -12,10 +12,19 @@ function actor(id: CloseupId, seconds: number, model: ActorPose['model']): Actor
 
 // Columbia's apex (the probe) against Eagle's docking ring (the drogue).
 function gap(id: CloseupId, seconds: number): number {
-  return distance(actorPoint(actor(id, seconds, 'csm'), CM_APEX, 'cm'), actorPoint(actor(id, seconds, 'lm'), LM_TOP, 'ascent'))
+  return distance(actorPoint(actor(id, seconds, 'csm'), CM_APEX, 'cm'), actorPoint(actor(id, seconds, 'lm'), LM_DOCKING_RING, 'ascent'))
 }
 
 describe('the Apollo 11 close-ups', () => {
+  it("docks at Eagle's tunnel rim (6.17 m up as our model stands: NASSP's tunnel), not at its antenna on top", () => {
+    expect(LM_DOCKING_RING[1]).toBeCloseTo(6.165, 2)
+  })
+
+  it('stands Columbia on the adapter: the service module base on its top, 28 ft over the instrument unit', () => {
+    const aftBulkhead = actorPoint(actor('transposition', 0, 'csm'), [0, 9 * 0.3048, 0], 'sm')
+    expect(aftBulkhead[1]).toBeCloseTo(28 * 0.3048, 2)
+  })
+
   it('each plays for a while and then holds', () => {
     for (const id of Object.keys(CLOSEUPS) as CloseupId[]) {
       const end = CLOSEUPS[id].seconds
@@ -31,8 +40,8 @@ describe('the Apollo 11 close-ups', () => {
     expect(csmBefore[1]).toBeGreaterThan(0)
     expect(gap('transposition', 11)).toBeLessThan(0.05)
     expect(gap('transposition', CLOSEUPS.transposition.seconds)).toBeLessThan(0.05)
-    const lmStart = actorPoint(actor('transposition', 0, 'lm'), LM_TOP, 'ascent')
-    const lmEnd = actorPoint(actor('transposition', CLOSEUPS.transposition.seconds, 'lm'), LM_TOP, 'ascent')
+    const lmStart = actorPoint(actor('transposition', 0, 'lm'), LM_DOCKING_RING, 'ascent')
+    const lmEnd = actorPoint(actor('transposition', CLOSEUPS.transposition.seconds, 'lm'), LM_DOCKING_RING, 'ascent')
     expect(lmEnd[1] - lmStart[1]).toBeGreaterThan(10)
     expect(actor('transposition', 3, 'saturnV').visibility.sla).toBe(0)
     // Folded, Eagle's struts and probes are tucked away (as in the Eagle lesson).
@@ -57,7 +66,7 @@ describe('the Apollo 11 close-ups', () => {
 
   it('liftoff: the ascent stage rises from the descent stage, which stays', () => {
     const end = actor('liftoff', CLOSEUPS.liftoff.seconds, 'lm')
-    expect(actorPoint(end, LM_TOP, 'ascent')[1] - LM_TOP[1]).toBeGreaterThan(20)
+    expect(actorPoint(end, LM_DOCKING_RING, 'ascent')[1] - LM_DOCKING_RING[1]).toBeGreaterThan(20)
     expect(actorPoint(end, [0, 0, 0], 'descent')[1]).toBeCloseTo(0, 6)
   })
 
