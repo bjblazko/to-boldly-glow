@@ -81,6 +81,8 @@ export interface ShotContext {
   groundAt?: (east: number, north: number) => number | null
   // A camera beside the craft on the other side from its azimuth (decided once, at the cut).
   flipped?: boolean
+  // Degrees the camera is turned round the craft at the cut, apart from the last shot (cutAngle.ts).
+  turnedBy?: number
   // Where the Sun stood at the cut, in the craft's orbit frame (sunInFrameOf): a camera placed by
   // the Sun stays where it put it, going round with the orbit, the light then sweeping over the
   // craft - rather than the camera circling it with the Sun.
@@ -181,9 +183,10 @@ function orbitFrame(c: ShotContext): [Vec3, Vec3, Vec3] {
 }
 
 // The Sun's direction in the orbit frame (ahead, side, up), and back.
-export function sunInFrameOf(c: ShotContext): Vec3 {
-  return orbitFrame(c).map((axis) => axis[0] * c.toSun[0] + axis[1] * c.toSun[1] + axis[2] * c.toSun[2]) as Vec3
+function inOrbitFrame(c: ShotContext, v: Vec3): Vec3 {
+  return orbitFrame(c).map((axis) => axis[0] * v[0] + axis[1] * v[1] + axis[2] * v[2]) as Vec3
 }
+export const sunInFrameOf = (c: ShotContext): Vec3 => inOrbitFrame(c, c.toSun)
 const fromFrame = (c: ShotContext, local: Vec3): Vec3 => {
   const [f, s, u] = orbitFrame(c)
   return unit([0, 1, 2].map((k) => f[k] * local[0] + s[k] * local[1] + u[k] * local[2]))
@@ -298,7 +301,7 @@ function approached(spec: BodySpec, c: ShotContext): Framing {
 const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>, c: ShotContext) => Framing } = {
   orbit: (spec, c) => {
     const { distance, azimuth, elevation } = moved(spec, c)
-    const turned = azimuth + (spec.drift ?? 0) * c.seconds
+    const turned = azimuth + (spec.drift ?? 0) * c.seconds + (c.turnedBy ?? 0)
     const direction = spec.sunAngle === undefined ? litDirection(c, turned, elevation) : sunPlaced(c, spec, turned, elevation)
     return at(add(aim(c), direction, distance / 1000), aim(c), c.up, spec.lens)
   },
@@ -307,7 +310,7 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
   cabin: (spec, c) => cabinFraming(spec, c),
   detail: (spec, c) => {
     const point = modelPoint(c, inModel(c, spec.point))
-    return at(add(point, litDirection(c, spec.azimuth, spec.elevation), spec.distance / 1000), point, c.up, spec.lens)
+    return at(add(point, litDirection(c, spec.azimuth + (c.turnedBy ?? 0), spec.elevation), spec.distance / 1000), point, c.up, spec.lens)
   },
   ground: (spec, c) => {
     if (!c.siteKm || !c.siteUp) return FRAMINGS.orbit({ kind: 'orbit', lens: spec.lens, distance: 60, azimuth: 30, elevation: 10 }, c)

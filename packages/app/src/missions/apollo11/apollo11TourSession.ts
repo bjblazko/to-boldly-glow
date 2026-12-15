@@ -20,6 +20,7 @@ import { APOLLO11_STATIONS } from './apollo11Stations'
 import { loadApollo11Trajectory } from './apollo11Trajectory'
 import { worldFloorUnits, type Framing } from './chaseShot'
 import { tourCamera, type ShotMemory, type TourCamera } from './apollo11Camera'
+import type { ShotView } from './cutAngle'
 import type { Site } from './lunarGround'
 import { exposeStoryboard } from './storyboardHook'
 import { missionClock, missionMark, missionWhen } from './missionTime'
@@ -47,6 +48,8 @@ interface Running {
   rate: number
   // The running shot's directions, kept for as long as it runs.
   shot: ShotMemory | null
+  // Where the last frame saw its craft from, to cut away from (cutAngle.ts).
+  last?: ShotView
   // The ground's height at Tranquility Base, for cameras standing on it (once its terrain is in).
   groundAt?: (east: number, north: number) => number | null
 }

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Apollo 11 tour: a cut to a craft from nearly the same angle and at nearly the same size is turned round it at least 50° apart (judged along the craft's length, as round hulls look the same from either side); the coast's opening move is answered by a reverse shot.
 - Apollo 11 tour: Earth orbit and the burn to the Moon shot as a film - cameras placed by the Sun,
   the light raking along the stack or coming against it, the edges toward the Sun alight, the
   Saturn V's white paint with a sheen and its stages in relief (stringers down the skirts, the weld
