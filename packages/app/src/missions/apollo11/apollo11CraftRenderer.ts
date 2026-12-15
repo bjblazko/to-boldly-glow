@@ -21,6 +21,7 @@ import { flattenOnto, groundAt, heightOver, heightOverPlane, loadTerrain, TERRAI
 import { placed, plumeLamp, plumesAt, type Placed, type Slot } from './craftPlacement'
 import { craftAt } from './craftChoreography'
 import { EnginePlumes } from './enginePlume'
+import { puffsAt } from './rcsPuffs'
 import { EvaRenderer } from './evaRenderer'
 import { CabinRenderer } from './cabinRenderer'
 import type { Craft } from './apollo11Scene'
@@ -193,8 +194,9 @@ export class Apollo11CraftRenderer {
   // the light the bodies throw back, the engines' own.
   private preparePlumes(viewpoint: Viewpoint, scene: Apollo11Scene, cameraKm: Vec3): SceneLight {
     const plumes = plumesAt(scene, cameraKm)
-    this.plumes?.update(viewpoint, plumes)
-    this.plumesShown = plumes.length > 0
+    const shown = [...plumes, ...puffsAt(scene, cameraKm)]
+    this.plumes?.update(viewpoint, shown)
+    this.plumesShown = shown.length > 0
     const [earthKm, moonKm] = [scene.earthKm(), scene.moonKm()]
     return {
       toSun: scene.toSun,

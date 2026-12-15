@@ -7,7 +7,8 @@ import type { Vec3 } from '../../math/tuples'
 // makes it shine, and a faint plume widening and fading behind it - soft spots added onto the
 // picture along the exhaust's way (depth tested against the craft, not written). In the metre pass.
 
-export const MAX_PLUMES = 2
+// The engines', and the thrusters' puffs (rcsPuffs.ts).
+export const MAX_PLUMES = 18
 const SPOTS = 28
 
 // viewProjection, the camera's right and up, then per plume: its exit and length, its way and the
