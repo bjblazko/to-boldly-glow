@@ -1,5 +1,5 @@
 import type { Vec3 } from '../../math/tuples'
-import { DOCKED_LM_Y, LM_DESCENT_PARTS, pose, posesAt, type ActorPose } from '../../learn/apolloRoute/closeupChoreography'
+import { adapterOpening, DOCKED_LM_Y, LM_DESCENT_PARTS, pose, posesAt, type ActorPose } from '../../learn/apolloRoute/closeupChoreography'
 
 // Which craft fly at a mission time and how they are put together, with the Apollo 11 lesson's
 // models and close-up poses (learn/apolloRoute/closeupChoreography.ts) laid on the real timeline:
@@ -84,18 +84,20 @@ function aroundColumbia(cast: ActorPose[]): ActorPose[] {
 
 function earthToMoon(get: number): CraftCast {
   const played = aroundColumbia(posesAt('transposition', along(TRANSPOSITION, get)))
-  // The adapter's panels blew away at the separation: gone at once, at a cut (the lesson fades them).
-  const cast = [{ ...played[0], visibility: { ...played[0].visibility, sla: get >= SEPARATION ? 0 : 1 } }, ...played.slice(1)]
+  // The adapter comes apart as flown, by the mission's own seconds (the close-up's run faster).
+  const separated = get >= SEPARATION
+  const stage = { ...played[0], visibility: { ...played[0].visibility, sla: separated ? 0 : 1 } }
+  const cast = [stage, played[1], played[2], adapterOpening(get - SEPARATION, stage.translation)]
   // Inside the adapter Eagle is not seen - and NASSP's Eagle is a little too wide for our adapter
   // (its folded legs would poke through): it shows once the panels have gone.
   if ((cast[0].visibility.sla ?? 1) > 0.5) return { columbia: [cast[0], cast[2]], eagle: null, site: null }
   if (get < EXTRACTED) return { columbia: cast, eagle: null, site: null }
-  const [sivb, lm, csm] = cast
+  const [sivb, lm, csm, adapter] = cast
   // On to the Moon docked as in lunar orbit: Columbia upright at the origin, Eagle on its nose.
   if (get >= SIVB_GONE) return { columbia: [{ ...DOCKED_LM, visibility: { person: 0, probes: 0 }, fold: 1 }, pose('csm', {})], eagle: null, site: null }
   const drift = SIVB_DRIFT_METRES_PER_SECOND * (get - EXTRACTED)
   const away: Vec3 = [sivb.translation[0], sivb.translation[1] - drift, sivb.translation[2]]
-  return { columbia: [{ ...sivb, translation: away }, lm, csm], eagle: null, site: null }
+  return { columbia: [{ ...sivb, translation: away }, lm, csm, { ...adapter, translation: away }], eagle: null, site: null }
 }
 
 // Docked in lunar orbit, legs coming out; then Eagle off on its own beside Columbia.

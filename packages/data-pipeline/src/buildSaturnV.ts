@@ -8,10 +8,11 @@ import { RELIEF_TEXTURE, reliefTexture } from './apollo/saturnVRelief'
 import { HEIGHTS, TOTAL_HEIGHT } from './apollo/saturnVProfile'
 import { assemblyAnchors, assignAssemblies } from './spacecraft/assemblies'
 import { packModel } from './spacecraft/modelWriter'
+import { SLA_ASSEMBLIES, slaAssemblies, slaParts } from './apollo/slaPanels'
 
 // Builds Apollo 11's Saturn V from its dimensions (apollo/saturnVProfile.ts) into the app's model
 // format, taken apart into its assemblies, with its paint, palette and relief textures. Nothing is
-// downloaded. Writes packages/app/public/models/saturnV/.
+// downloaded. Writes packages/app/public/models/saturnV/ (and the adapter's panels beside it).
 //
 // `npm run build-saturn-v`
 
@@ -27,8 +28,18 @@ export async function buildSaturnV(out: string): Promise<ModelDescription> {
   writeFileSync(join(out, PAINT_TEXTURE), await paintTexture())
   writeFileSync(join(out, PALETTE_TEXTURE), await saturnVPalette())
   writeFileSync(join(out, RELIEF_TEXTURE), await reliefTexture())
+  writeSlaPanels(out)
   console.log(`Wrote ${description.vertexCount} vertices, ${description.indexCount / 3} triangles to ${out}`)
   return model
+}
+
+// The adapter as it came apart (slaPanels.ts): its ring and four panels, on the Saturn V's textures.
+function writeSlaPanels(out: string): void {
+  const parts = slaParts()
+  const { binary, description } = packModel(assignAssemblies(parts, SLA_ASSEMBLIES))
+  const model: ModelDescription = { ...description, assemblies: slaAssemblies(), anchors: assemblyAnchors(parts, () => true), marks: {} }
+  writeFileSync(join(out, 'slaPanels.bin'), binary)
+  writeFileSync(join(out, 'slaPanels.json'), JSON.stringify(model, null, 1) + '\n')
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

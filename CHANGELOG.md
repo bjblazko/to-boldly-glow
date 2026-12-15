@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Apollo 11 tour and lesson: the adapter comes apart at the separation - its four panels swing out about their feet and are thrown off at some 8 km/h, tumbling, its ring left on the third stage (a small model of its own, built from the Saturn V's dimensions and paint) - instead of dissolving into a dotted screen.
 - Apollo 11 tour: Columbia's and Eagle's thrusters puff as they start and stop a move or a turn (transposition and docking, pulling Eagle out, the undocking) - drawn for the look, larger than life, from the quads where they sit.
 - Apollo 11 tour: Columbia no longer jumps up and down beside Eagle at the undocking - Eagle's own path took up with a slope from one neighbour alone, missing the orbit's bend by up to 6 m for the first seconds; a path's ends now bend as it does (a parabola through three evenly spaced points).
 - Apollo 11 tour, transposition and docking: the adapter's panels gone at once at the separation, at a cut, instead of dissolving into a dotted screen; Columbia's turn round and its way back in to Eagle slowed to twelve times real time (40 s instead of a few seconds). A station's windows can now run at a rate of their own.

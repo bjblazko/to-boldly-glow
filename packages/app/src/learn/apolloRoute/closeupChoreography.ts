@@ -9,7 +9,8 @@ import type { Vec3 } from '../../math/tuples'
 // footpads.
 
 export type CloseupId = 'transposition' | 'undocking' | 'landing' | 'liftoff' | 'rendezvous' | 'entry'
-export type ActorModel = 'saturnV' | 'csm' | 'lm'
+// 'sla': the adapter coming apart, its panels swinging out and thrown off (the tour's separation).
+export type ActorModel = 'saturnV' | 'csm' | 'lm' | 'sla'
 
 export interface ActorPose {
   model: ActorModel
@@ -56,14 +57,36 @@ function only(parts: string[], shown: string[]): Record<string, number> {
   return Object.fromEntries(parts.map((part) => [part, shown.includes(part) ? 1 : 0]))
 }
 
-// Columbia leaves the third stage, turns round, docks to Eagle in the adapter and pulls it out.
+// The adapter coming apart `seconds` after the separation (as flown: real seconds): its four panels
+// swing out about their feet over 2.5 s and are thrown off at some 8 km/h (2.2 m/s), still
+// turning; its ring stays on the third stage. Gone from the picture two minutes on.
+const PANELS_OPEN_SECONDS = 2.5
+const PANELS_THROWN_AT = 1.5
+const PANEL_METRES_PER_SECOND = 2.2
+const PANEL_TUMBLE = 0.12
+const PANELS_GONE_SECONDS = 120
+export function adapterOpening(seconds: number, translation: Vec3): ActorPose {
+  const flying = Math.max(0, seconds - PANELS_OPEN_SECONDS)
+  const fold = phase(seconds, 0, PANELS_OPEN_SECONDS) + PANEL_TUMBLE * flying
+  // Before the separation the Saturn V's own adapter is drawn.
+  const ring = seconds > 0 ? 1 : 0
+  const panels = seconds > PANELS_GONE_SECONDS ? 0 : ring
+  const visibility = { ring, panel0: panels, panel1: panels, panel2: panels, panel3: panels }
+  return pose('sla', { translation, fold, explode: PANEL_METRES_PER_SECOND * Math.max(0, seconds - PANELS_THROWN_AT), visibility })
+}
+
+// Columbia leaves the third stage - the adapter's panels thrown off - turns round, docks to Eagle in
+// the adapter and pulls it out.
+const LESSON_PANEL_PACE = 4
 function transposition(t: number): ActorPose[] {
   const extraction = 20 * phase(t, 11, 15)
   const csmY = 7 + 18 * phase(t, 0, 4) - 18.52 * phase(t, 7.5, 11) + extraction
+  const stage: Vec3 = [0, -IU_TOP, 0]
   return [
-    pose('saturnV', { translation: [0, -IU_TOP, 0], visibility: { ...only(SATURN_V_PARTS, SATURN_V_SHOWN), sla: 1 - phase(t, 0, 1.5) } }),
+    pose('saturnV', { translation: stage, visibility: { ...only(SATURN_V_PARTS, SATURN_V_SHOWN), sla: t > 0 ? 0 : 1 } }),
     pose('lm', { translation: [0, -LM_DESCENT_BOTTOM + extraction, 0], fold: 1, visibility: { person: 0, probes: 0 } }),
     pose('csm', { translation: [0, csmY, 0], rotation: { x: Math.PI * phase(t, 4, 7.5), y: 0 }, pivot: CSM_MIDDLE }),
+    adapterOpening(t * LESSON_PANEL_PACE, stage),
   ]
 }
 

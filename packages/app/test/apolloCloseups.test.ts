@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actorPoint, CLOSEUPS, CM_APEX, LM_TOP, posesAt, type ActorPose, type CloseupId } from '../src/learn/apolloRoute/closeupChoreography'
+import { actorPoint, adapterOpening, CLOSEUPS, CM_APEX, LM_TOP, posesAt, type ActorPose, type CloseupId } from '../src/learn/apolloRoute/closeupChoreography'
 
 type V = ArrayLike<number>
 const distance = (a: V, b: V) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
@@ -112,5 +112,24 @@ describe('the close-up of the entry', () => {
     const towardEarth = ROUTE_EARTH.map((value, k) => value - origin[k])
     const length = Math.hypot(...towardEarth)
     expect(toEye.reduce((sum, value, k) => sum + (value * towardEarth[k]) / length, 0)).toBeGreaterThan(0.5)
+  })
+})
+
+describe('the adapter coming apart', () => {
+  it('is not drawn before the separation (the Saturn V draws its adapter), its ring is after', () => {
+    expect(adapterOpening(-1, [0, 0, 0]).visibility.ring).toBe(0)
+    expect(adapterOpening(1, [0, 0, 0]).visibility.ring).toBe(1)
+  })
+
+  it('swings its panels open over 2.5 s, then throws them off at 2.2 m/s, still turning', () => {
+    expect(adapterOpening(0, [0, 0, 0]).fold).toBe(0)
+    expect(adapterOpening(2.5, [0, 0, 0]).fold).toBeCloseTo(1, 9)
+    expect(adapterOpening(12.5, [0, 0, 0]).fold).toBeGreaterThan(1)
+    expect(adapterOpening(11.5, [0, 0, 0]).explode).toBeCloseTo(22, 9)
+  })
+
+  it('lets the panels go from the picture two minutes on', () => {
+    expect(adapterOpening(121, [0, 0, 0]).visibility.panel0).toBe(0)
+    expect(adapterOpening(121, [0, 0, 0]).visibility.ring).toBe(1)
   })
 })

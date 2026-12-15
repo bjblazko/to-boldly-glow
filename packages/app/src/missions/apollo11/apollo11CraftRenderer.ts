@@ -31,7 +31,9 @@ import { bounceFrom, EARTH_LIGHT, filmBounce, filmLight, keyLight, MOON_LIGHT, S
 // where the reconstruction has them, turned as they flew, lit by the Sun unless Earth or the Moon is
 // in the way, and drawn in the metre pass (craftPass.ts).
 
-const MODELS: Record<ActorModel, VehicleModel> = { saturnV: SATURN_V.models[0], csm: COLUMBIA.models[0], lm: EAGLE.models[0] }
+// The adapter's panels: a model of their own beside the Saturn V's, on its textures.
+const SLA_PANELS: VehicleModel = { ...SATURN_V.models[0], name: 'slaPanels' }
+const MODELS: Record<ActorModel, VehicleModel> = { saturnV: SATURN_V.models[0], csm: COLUMBIA.models[0], lm: EAGLE.models[0], sla: SLA_PANELS }
 const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 const SUN_STRENGTH = 1.15
 // Shot as a film: the Saturn V's white paint with a broad sheen, so the Sun lays a bright band
@@ -54,6 +56,7 @@ const towardCamera = (world: mat4): Vec3 => {
 }
 const FILM_MATERIALS: Partial<Record<ActorModel, Readonly<Record<string, Material>>>> = {
   saturnV: { '*': { shininess: 40, shine: 0.45 } },
+  sla: { '*': { shininess: 40, shine: 0.45 } },
 }
 const GROUND_MATERIAL = { shininess: 4, shine: 0.02 }
 // The terrain's shadow map covers this much round the site (m): some 30 cm a texel.
@@ -116,12 +119,12 @@ export class Apollo11CraftRenderer {
       const relief = model === 'saturnV' ? await this.models.textures.loadData(`${MODELS.saturnV.url}/${SATURN_V_RELIEF}`) : undefined
       return { model: data.description, data, renderer: await ModelRenderer.create(this.models, data, MODELS[model].url, { shadows: true, detail: relief }) }
     }
-    const [saturnV, csm, lm, eagle, siteStage] = await Promise.all([own('saturnV'), own('csm'), own('lm'), own('lm'), own('lm')])
+    const [saturnV, csm, lm, sla, eagle, siteStage] = await Promise.all([own('saturnV'), own('csm'), own('lm'), own('sla'), own('lm'), own('lm')])
     const ground = await this.loadGround(site, maps)
     this.shadows = [await ModelRenderer.create(this.models, lm.data, MODELS.lm.url), await ModelRenderer.create(this.models, lm.data, MODELS.lm.url)]
     this.plumes = await EnginePlumes.create(this.models.device, this.models.format)
     this.cabin = await CabinRenderer.create(this.models)
-    this.loaded = { saturnV, csm, lm, eagle, site: siteStage, ground }
+    this.loaded = { saturnV, csm, lm, sla, eagle, site: siteStage, ground }
   }
 
   // The ground round the site: the cap - laid with the region's maps and relief where they loaded,
