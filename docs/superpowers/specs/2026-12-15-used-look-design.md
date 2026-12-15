@@ -35,6 +35,20 @@ it is rolled out to Columbia's cockpit, the cabin scan and the outsides.
 On faces narrower than the rounding (a lever, a switch's facets) every triangle turned its own way:
 teeth. An outer edge is rounded only on a face at least 12 mm wide beside it.
 
+## Rolled out (owner: "weiter machen", build with the used ones)
+
+- Eagle's cockpit and outside, Columbia's cockpit and outside (service module and command module),
+  the Saturn V. A model seen from metres off gets its edges as much wider (`WORN_SCALE` in
+  `usedVariant.ts`: cockpits 1, the craft's outsides 3, the rocket 20): the distances are written
+  in those units, the shader reads the scale back from their slope, and an outer edge wants faces
+  as much wider beside it.
+- The build ships one look (`scripts/onlyChosenLook.ts`, also for the offline download): the files
+  of the look not drawn are left out of `dist/`; `public/` keeps both, the clean model as the
+  original.
+- Left clean: the launch tower and crawler (girders narrower than an edge needs to be rounded, seen
+  from a hundred metres: some 17 MB for nearly nothing), the adapter's panels (thin shells, no hard
+  edge between two faces), Columbia's cabin scan (a photographed object, worn as it is).
+
 ## Not done
 
 Real chamfers (NASSP's meshes are not cleanly joined - T-junctions, open plates); edges with one

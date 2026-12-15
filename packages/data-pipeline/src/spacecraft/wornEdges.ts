@@ -4,6 +4,9 @@
 // its distance to the triangle's three edges (metres: the altitude at the opposite corner, zero on
 // the edge - exact as the GPU interpolates it) and the edges' kinds; the rest keep theirs, far from
 // any edge. The triangles stay in their order, so the draws by texture stay as they are.
+// A scale widens it all for a model seen from metres off (a hull, a rocket): the distances are
+// written in units of the scale (the shader's few millimetres become as many centimetres at 10),
+// and an outer edge wants faces as much wider beside it.
 
 const VERTEX = 9
 export const EDGE_FLOATS = 4
@@ -12,8 +15,8 @@ export const FAR = 64
 // Edges sharper than this are hard; shorter than this are left alone (a switch's tiny facets).
 const HARD = (35 * Math.PI) / 180
 const SHORTEST = 0.003
-// The least width of a face beside an outer edge for it to be rounded (metres; three times the
-// shader's rounding).
+// The least width of a face beside an outer edge for it to be rounded (metres at scale 1; three
+// times the shader's rounding).
 const NARROWEST = 0.012
 // Two faces back to back (a thin plate's two sides) are no edge.
 const FOLDED_FLAT = (170 * Math.PI) / 180
@@ -90,7 +93,7 @@ function sharedEdges(corner: Corner, normals: (Vec | null)[]): Map<string, numbe
 }
 
 // Each triangle's three edges' kinds (edge e is the one opposite corner e).
-function edgeKinds(mesh: Mesh): Uint8Array {
+function edgeKinds(mesh: Mesh, scale: number): Uint8Array {
   const triangles = mesh.indices.length / 3
   const { corner, faceNormal } = geometry(mesh)
   const normals = Array.from({ length: triangles }, (_, t) => faceNormal(t))
@@ -100,7 +103,7 @@ function edgeKinds(mesh: Mesh): Uint8Array {
     const kind = kindOf(corner, normals, pair[0], pair[1])
     // An outer edge is rounded only on a face wide enough for it: on a narrow one (a lever, a
     // switch's facets) the face is all edge, its triangles turned every way.
-    for (const id of pair) kinds[id] = kind === EdgeKind.Convex && altitude(corner, Math.floor(id / 3), id % 3) < NARROWEST ? EdgeKind.None : kind
+    for (const id of pair) kinds[id] = kind === EdgeKind.Convex && altitude(corner, Math.floor(id / 3), id % 3) < NARROWEST * scale ? EdgeKind.None : kind
   }
   return kinds
 }
@@ -131,12 +134,12 @@ interface Worn {
 
 // A triangle on a hard edge: its corners copied as vertices of its own, from `next`, with their
 // distances to its edges and the edges' kinds.
-function splitOff(mesh: Mesh, worn: Worn & { kinds: Uint8Array }, t: number, next: number): void {
-  const { kinds } = worn
+function splitOff(mesh: Mesh, worn: Worn & { kinds: Uint8Array; scale: number }, t: number, next: number): void {
+  const { kinds, scale } = worn
   const { corner } = geometry(mesh)
   const own = [0, 1, 2].map((e) => kinds[t * 3 + e])
   const code = own[0] + 3 * own[1] + 9 * own[2]
-  const heights = [0, 1, 2].map((e) => altitude(corner, t, e))
+  const heights = [0, 1, 2].map((e) => altitude(corner, t, e) / scale)
   for (let k = 0; k < 3; k++) {
     const source = mesh.indices[t * 3 + k]
     worn.vertices.set(mesh.vertices.subarray(source * VERTEX, source * VERTEX + VERTEX), (next + k) * VERTEX)
@@ -146,8 +149,8 @@ function splitOff(mesh: Mesh, worn: Worn & { kinds: Uint8Array }, t: number, nex
   }
 }
 
-export function wornEdges(mesh: Mesh): Worn {
-  const kinds = edgeKinds(mesh)
+export function wornEdges(mesh: Mesh, scale = 1): Worn {
+  const kinds = edgeKinds(mesh, scale)
   const triangles = mesh.indices.length / 3
   const original = mesh.vertices.length / VERTEX
   const marked = Array.from({ length: triangles }, (_, t) => kinds[t * 3] + kinds[t * 3 + 1] + kinds[t * 3 + 2] > 0)
@@ -159,7 +162,7 @@ export function wornEdges(mesh: Mesh): Worn {
   let next = original
   for (let t = 0; t < triangles; t++) {
     if (!marked[t]) continue
-    splitOff(mesh, { ...worn, kinds }, t, next)
+    splitOff(mesh, { ...worn, kinds, scale }, t, next)
     next += 3
   }
   return worn

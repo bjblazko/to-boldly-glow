@@ -78,6 +78,29 @@ describe('wornEdges', () => {
     expect(codes.flatMap(kinds).filter((kind) => kind === 1).length).toBe(0)
   })
 
+  it('scales an outside model up: distances written in units of the scale (a hull seen from metres off)', () => {
+    const out = wornEdges(convexCorner(), 4)
+    const t = Array.from({ length: out.indices.length / 3 }, (_, i) => i).find((i) => kinds(edgesOf(out, out.indices[i * 3])[3]).includes(1))!
+    const e = kinds(edgesOf(out, out.indices[t * 3])[3]).indexOf(1)
+    const distances = [0, 1, 2].map((k) => edgesOf(out, out.indices[t * 3 + k])[e])
+    expect(Math.max(...distances)).toBeCloseTo(0.25, 3)
+  })
+
+  it('at a larger scale wants wider faces beside an outer edge (3 cm faces at scale 4: left sharp)', () => {
+    const narrow = convexCorner()
+    for (let v = 0; v < 8; v++) {
+      const at = v * VERTEX
+      if (v < 4) narrow.vertices[at] = 1 - (1 - narrow.vertices[at]) * 0.03
+      else narrow.vertices[at + 1] = 1 - (1 - narrow.vertices[at + 1]) * 0.03
+    }
+    const convexCount = (scale: number) => {
+      const out = wornEdges(narrow, scale)
+      return Array.from({ length: out.indices.length / 3 }, (_, t) => edgesOf(out, out.indices[t * 3])[3]).flatMap(kinds).filter((kind) => kind === 1).length
+    }
+    expect(convexCount(1)).toBe(2)
+    expect(convexCount(4)).toBe(0)
+  })
+
   it('marks a fold as concave', () => {
     const out = wornEdges(concaveFold())
     const codes = Array.from({ length: out.indices.length / 3 }, (_, t) => edgesOf(out, out.indices[t * 3])[3])

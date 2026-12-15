@@ -4,8 +4,10 @@
 // paint is rubbed lighter in patches; along a fold dirt gathers. Each vertex carries its distances
 // to its triangle's three edges (metres) and their kinds (0 none, 1 outer, 2 a fold: code
 // k0 + 3 k1 + 9 k2; 0 for a model without edges, which is drawn as before). The way away from an
-// edge over the surface comes from how the distance changes across the pixel. Part of the model
-// shader (modelShader.ts).
+// edge over the surface comes from how the distance changes across the pixel. A model seen from
+// metres off has its distances written in larger units (the pipeline's scale): its edges round
+// off as much wider, and the slope's length (one over the scale) puts the pixel in those units.
+// Part of the model shader (modelShader.ts).
 
 export const WORN_EDGE_WGSL = /* wgsl */ `
 // How far round an outer edge the surface turns over, how far its paint is rubbed, how far dirt
@@ -38,15 +40,17 @@ struct Worn {
 fn wornEdges(edge: vec4f, normal: vec3f, albedo: vec3f, local: vec3f, footprint: f32, slopes: mat3x3f) -> Worn {
   var worn = Worn(normal, albedo);
   if (edge.w < 0.5) { return worn; }
-  // Finer than a pixel from afar the rounding would flicker: left out there.
-  let near = 1.0 - smoothstep(ROUNDING * 0.5, ROUNDING * 2.0, footprint);
-  let grain = noise3(local * 90.0) * 0.6 + noise3(local * 23.0) * 0.4;
+  // The patches as much larger as the edges (one over the scale: the longest slope).
+  let unit = max(length(slopes[0]), max(length(slopes[1]), length(slopes[2])));
+  let grain = noise3(local * 90.0 * unit) * 0.6 + noise3(local * 23.0 * unit) * 0.4;
   for (var i = 0u; i < 3u; i++) {
     let kind = edgeKind(edge.w, i);
     let d = edge[i];
     let slope = slopes[i];
     if (kind == 1u && dot(slope, slope) > 0.0) {
       let away = normalize(slope);
+      // Finer than a pixel from afar the rounding would flicker: left out there.
+      let near = 1.0 - smoothstep(ROUNDING * 0.5, ROUNDING * 2.0, footprint * length(slope));
       let turn = (1.0 - smoothstep(0.0, ROUNDING, d)) * 0.785 * near;
       worn.normal = normalize(worn.normal * cos(turn) - away * sin(turn));
       let rubbed = (1.0 - smoothstep(RUBBED * 0.3, RUBBED, d)) * smoothstep(0.4, 0.7, grain);

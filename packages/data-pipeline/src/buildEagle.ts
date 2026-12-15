@@ -11,7 +11,7 @@ import { LM_PALETTE_TEXTURE, lmPalette } from './apollo/lmTextures'
 import { assemblyAnchors, assignAssemblies } from './spacecraft/assemblies'
 import type { MeshPrimitive } from './spacecraft/glbMesh'
 import { packModel } from './spacecraft/modelWriter'
-import { writeUsed } from './spacecraft/usedVariant'
+import { WORN_SCALE, writeUsed } from './spacecraft/usedVariant'
 
 // Builds Apollo 11's lunar module Eagle: the outside and the cockpit from Project Apollo - NASSP's
 // meshes and textures (GPL-2.0-or-later, apollo/nassp.ts, downloaded at a pinned commit), turned
@@ -46,11 +46,13 @@ export async function buildEagle(out: string): Promise<void> {
   mkdirSync(join(out, 'nassp'), { recursive: true })
   const nassp = await nasspModels()
   const outside = new Map([...nassp.outside, ...lmInsides()])
-  let bytes = write(out, 'lm', written(outside, LM_ASSEMBLIES, { hinges: nassp.hinges, marks: { descent: LM_HEIGHTS.interstage, ascent: LM_HEIGHTS.overall } }))
+  const lm = written(outside, LM_ASSEMBLIES, { hinges: nassp.hinges, marks: { descent: LM_HEIGHTS.interstage, ascent: LM_HEIGHTS.overall } })
+  let bytes = write(out, 'lm', lm)
   const cockpit = written(nassp.cockpit, COCKPIT_ASSEMBLIES, {})
   bytes += write(out, 'cockpit', cockpit)
-  // Its used look beside it (spacecraft/usedVariant.ts).
-  bytes += writeUsed(out, 'cockpit', cockpit)
+  // Their used looks beside them (spacecraft/usedVariant.ts).
+  bytes += writeUsed(out, 'lm', lm, WORN_SCALE.craft)
+  bytes += writeUsed(out, 'cockpit', cockpit, WORN_SCALE.cockpit)
   const images: [string, Buffer][] = [[LM_PALETTE_TEXTURE, await lmPalette()], [NASSP_PALETTE_TEXTURE, await nasspPalette(nassp.palette)]]
   for (const [file, path] of nassp.textures) images.push([file, await nasspTexture(file, path)])
   for (const [file, image] of images) {

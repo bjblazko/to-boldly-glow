@@ -8,6 +8,7 @@ import { RELIEF_TEXTURE, reliefTexture } from './apollo/saturnVRelief'
 import { HEIGHTS, TOTAL_HEIGHT } from './apollo/saturnVProfile'
 import { assemblyAnchors, assignAssemblies } from './spacecraft/assemblies'
 import { packModel } from './spacecraft/modelWriter'
+import { WORN_SCALE, writeUsed } from './spacecraft/usedVariant'
 import { SLA_ASSEMBLIES, slaAssemblies, slaParts } from './apollo/slaPanels'
 
 // Builds Apollo 11's Saturn V from its dimensions (apollo/saturnVProfile.ts) into the app's model
@@ -25,6 +26,8 @@ export async function buildSaturnV(out: string): Promise<ModelDescription> {
   mkdirSync(out, { recursive: true })
   writeFileSync(join(out, 'saturnV.bin'), binary)
   writeFileSync(join(out, 'saturnV.json'), JSON.stringify(model, null, 1) + '\n')
+  // Its used look beside it (spacecraft/usedVariant.ts).
+  writeUsed(out, 'saturnV', { description: model, binary }, WORN_SCALE.rocket)
   writeFileSync(join(out, PAINT_TEXTURE), await paintTexture())
   writeFileSync(join(out, PALETTE_TEXTURE), await saturnVPalette())
   writeFileSync(join(out, RELIEF_TEXTURE), await reliefTexture())

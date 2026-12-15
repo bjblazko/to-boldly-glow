@@ -9,12 +9,17 @@ import { wornEdges } from './wornEdges'
 
 const VERTEX_FLOATS = 9
 
-export function usedVariant({ description, binary }: { description: ModelDescription; binary: Buffer }): { description: ModelDescription; binary: Buffer; edges: Buffer } {
+// How much wider the worn edges are than in a cockpit, by how far off a model is seen: a craft's
+// hull from metres, the rocket from a hundred and more.
+export const WORN_SCALE = { cockpit: 1, craft: 3, rocket: 20 } as const
+
+// `scale`: how much wider the worn edges are than in a cockpit (wornEdges.ts).
+export function usedVariant({ description, binary }: { description: ModelDescription; binary: Buffer }, scale = 1): { description: ModelDescription; binary: Buffer; edges: Buffer } {
   const bytes = binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength)
   const vertexFloats = description.vertexCount * VERTEX_FLOATS
   const vertices = new Float32Array(bytes, 0, vertexFloats)
   const indices = description.indexFormat === 'uint16' ? new Uint16Array(bytes, vertexFloats * 4, description.indexCount) : new Uint32Array(bytes, vertexFloats * 4, description.indexCount)
-  const worn = wornEdges({ vertices, indices })
+  const worn = wornEdges({ vertices, indices }, scale)
   const vertexCount = worn.vertices.length / VERTEX_FLOATS
   const small = vertexCount <= 0xffff
   const index = small ? Uint16Array.from(worn.indices) : worn.indices
@@ -22,8 +27,8 @@ export function usedVariant({ description, binary }: { description: ModelDescrip
   return { description: { ...description, vertexCount, indexFormat: small ? 'uint16' : 'uint32', edges: true }, binary: packed, edges: Buffer.from(worn.edges.buffer) }
 }
 
-export function writeUsed(out: string, name: string, model: { description: ModelDescription; binary: Buffer }): number {
-  const used = usedVariant(model)
+export function writeUsed(out: string, name: string, model: { description: ModelDescription; binary: Buffer }, scale = 1): number {
+  const used = usedVariant(model, scale)
   writeFileSync(join(out, `${name}-used.bin`), used.binary)
   writeFileSync(join(out, `${name}-used.edges.bin`), used.edges)
   writeFileSync(join(out, `${name}-used.json`), JSON.stringify(used.description, null, 1) + '\n')

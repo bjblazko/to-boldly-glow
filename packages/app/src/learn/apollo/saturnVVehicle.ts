@@ -1,4 +1,5 @@
 import { msg } from '../../i18n/i18n'
+import { lookedName } from '../../spacecraft/modelLook'
 import type { VehicleConfig } from '../vehicle/vehicleConfig'
 import { VEHICLE_AZIMUTH, VEHICLE_ROOM_FACING, vehicleShot, type VehicleFrame } from '../vehicle/vehicleCamera'
 
@@ -27,7 +28,7 @@ const LETTERING_ANGLE = (5 * Math.PI) / 4
 
 export const SATURN_V: VehicleConfig = {
   // More light from all round, and matte paint (its wear is in its texture).
-  models: [{ url: 'models/saturnV', name: 'saturnV', light: { sun: 0.9, fill: 0.26 }, materials: { '*': { shininess: 10, shine: 0.06 } } }],
+  models: [{ url: 'models/saturnV', name: lookedName('saturnV', true), light: { sun: 0.9, fill: 0.26 }, materials: { '*': { shininess: 10, shine: 0.06 } } }],
   // One turn every two minutes; it starts with the lettering toward the camera (turning by `angle`
   // moves a side at angle φ to φ - angle, and the camera stands at -azimuth).
   turntable: { secondsPerTurn: 120, startAngle: LETTERING_ANGLE + VEHICLE_AZIMUTH, stageSeconds: 2.6 },

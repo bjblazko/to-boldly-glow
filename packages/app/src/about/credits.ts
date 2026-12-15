@@ -189,7 +189,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         home: 'https://github.com/orbiternassp/NASSP',
         text: 'licenses/nassp.txt',
         changes: TEXT.changes.nassp,
-        files: ['models/eagle/lm.bin', 'models/eagle/lm.json', 'models/eagle/cockpit.bin', 'models/eagle/cockpit.json', 'models/eagle/cockpit-used.bin', 'models/eagle/cockpit-used.json', 'models/eagle/cockpit-used.edges.bin', 'models/eagle/nassp/', 'models/launcher/launcher.bin', 'models/launcher/launcher.json', 'models/launcher/crawler.bin', 'models/launcher/crawler.json', 'models/launcher/nassp/', 'models/columbia/cockpit.bin', 'models/columbia/cockpit.json', 'models/columbia/cockpit-used.bin', 'models/columbia/cockpit-used.json', 'models/columbia/cockpit-used.edges.bin', 'models/columbia/nassp/'],
+        files: ['models/eagle/lm.bin', 'models/eagle/lm.json', 'models/eagle/lm-used.bin', 'models/eagle/lm-used.json', 'models/eagle/lm-used.edges.bin', 'models/eagle/cockpit.bin', 'models/eagle/cockpit.json', 'models/eagle/cockpit-used.bin', 'models/eagle/cockpit-used.json', 'models/eagle/cockpit-used.edges.bin', 'models/eagle/nassp/', 'models/launcher/launcher.bin', 'models/launcher/launcher.json', 'models/launcher/crawler.bin', 'models/launcher/crawler.json', 'models/launcher/nassp/', 'models/columbia/cockpit.bin', 'models/columbia/cockpit.json', 'models/columbia/cockpit-used.bin', 'models/columbia/cockpit-used.json', 'models/columbia/cockpit-used.edges.bin', 'models/columbia/nassp/'],
       },
       {
         name: 'NASA/JPL Horizons (Giorgini & JPL Solar System Dynamics Group)',

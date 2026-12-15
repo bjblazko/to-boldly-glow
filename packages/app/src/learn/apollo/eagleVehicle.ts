@@ -81,7 +81,7 @@ const OUTSIDE_MATERIALS = {
 
 export const EAGLE: VehicleConfig = {
   models: [
-    { url: 'models/eagle', name: 'lm', materials: OUTSIDE_MATERIALS },
+    { url: 'models/eagle', name: lookedName('lm', true), materials: OUTSIDE_MATERIALS },
     // In its used look where built so (spacecraft/modelLook.ts).
     { url: 'models/eagle', name: lookedName('cockpit', true), light: USED_LOOK ? { ...CABIN_LIGHT, wear: USED_SURFACE_WEAR } : CABIN_LIGHT, lamps: CABIN_LAMPS, materials: CABIN_MATERIALS },
   ],
