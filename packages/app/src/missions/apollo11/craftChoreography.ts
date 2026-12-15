@@ -83,7 +83,9 @@ function aroundColumbia(cast: ActorPose[]): ActorPose[] {
 }
 
 function earthToMoon(get: number): CraftCast {
-  const cast = aroundColumbia(posesAt('transposition', along(TRANSPOSITION, get)))
+  const played = aroundColumbia(posesAt('transposition', along(TRANSPOSITION, get)))
+  // The adapter's panels blew away at the separation: gone at once, at a cut (the lesson fades them).
+  const cast = [{ ...played[0], visibility: { ...played[0].visibility, sla: get >= SEPARATION ? 0 : 1 } }, ...played.slice(1)]
   // Inside the adapter Eagle is not seen - and NASSP's Eagle is a little too wide for our adapter
   // (its folded legs would poke through): it shows once the panels have gone.
   if ((cast[0].visibility.sla ?? 1) > 0.5) return { columbia: [cast[0], cast[2]], eagle: null, site: null }

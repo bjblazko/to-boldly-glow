@@ -169,7 +169,9 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'columbia',
     shots: [shot(orbit('normal', [80, 80, 15]), 10)],
     pinned: [
-      beat(T(3, 15), T(3, 15, 45), framed(orbit('normal', [140, 100, 15]), [-0.25, -0.1], { azimuth: 80 })),
+      beat(T(3, 15), T(3, 15, 23), framed(orbit('normal', [140, 100, 15]), [-0.25, -0.1], { azimuth: 80 })),
+      // The panels blown away: Columbia backing off the open adapter, Eagle standing in it.
+      beat(T(3, 15, 23), T(3, 15, 45), framed(lit(orbit('tele', [200, 0, 25]), SIDE_LIGHT), [0.2, -0.1])),
       beat(T(3, 15, 45), T(3, 23, 40), framed(orbit('wide', [45, 160, 25]), [0.25, -0.15], { azimuth: 200 })),
       // The last of the approach over Columbia's shoulder, along its nose to Eagle; then the probe
       // meeting Eagle's drogue, close.

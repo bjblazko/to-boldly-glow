@@ -19,8 +19,10 @@ export const APOLLO11_STATIONS: TourStation[] = [
     id: 'docking',
     from: T(3, 15),
     to: T(4, 17, 18),
-    seconds: 150,
-    realTime: [around(T(3, 15, 23), 23, 22), around(T(3, 24, 3.7), 25, 15), around(T(4, 17, 3), 10, 15)],
+    seconds: 180,
+    // Columbia's turn round and its way back in to Eagle slowed to twelve times real time (at the
+    // pace of the rest they flashed past in seconds).
+    realTime: [around(T(3, 15, 23), 23, 22), { from: T(3, 15, 45), to: T(3, 23, 38.7), rate: 12 }, around(T(3, 24, 3.7), 25, 15), around(T(4, 17, 3), 10, 15)],
   },
   { id: 'coast', from: T(4, 40), to: T(75, 40), seconds: 60 },
   { id: 'loi', from: T(75, 49, 30), to: T(80, 20), seconds: 70, maxRate: 90, realTime: [around(T(75, 49, 50.37), 20.37, 20)] },
