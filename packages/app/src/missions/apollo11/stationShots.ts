@@ -39,7 +39,8 @@ const AHEAD_OF_NOSE: Vec3 = [0, 18, 0]
 // In the stack (Columbia's frame) the third stage hangs below: its J-2's bell from 24 m to 19 m down.
 const SIVB_ENGINE: Vec3 = [0, -22, 0]
 const SIVB_SIDE_EYE: Vec3 = [3.9, -17, 1.3]
-const FOOTPAD_EYE: Vec3 = [4.6, 0.6, 4.6]
+// The forward footpad (the ladder's), legs out: 4.4 m out along +Z, just over its sole.
+const FOOTPAD_EYE: Vec3 = [0, 0.15, 4.4]
 // In the cabins (the vehicle lessons' cockpits, their models' frames): in Eagle the Commander
 // standing at his window on the right (+X), eyes 5.28 m up - out of it, forward and down, at his
 // flight displays; in Columbia the Commander lying on the left couch (-X), as the lesson has him,
@@ -223,7 +224,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     shots: takes(
       framed(orbit('normal', [60, 60, 20]), [-0.3, 0.1], { azimuth: 90 }),
       // From below, close by a footpad: its legs out, the Moon beyond.
-      framed(detail('wide', FOOTPAD_EYE, [12, 40, -15]), [-0.2, 0.1]),
+      framed(detail('wide', FOOTPAD_EYE, [7, 40, -15]), [-0.2, 0.1]),
       framed(orbit('longTele', [1500, 250, 5]), [0.3, 0.2]),
       framed(orbit('tele', [300, 200, 10]), [-0.3, 0.15], { distance: 220 }),
     ),

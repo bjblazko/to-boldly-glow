@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Eagle's footpads in gold foil all over (NASSP mapped half of each onto the black patch of its foil sheet, a hard line through every pad); the close-up of a footpad aims at the forward one, close, not at the empty space between two legs.
 - Apollo 11 tour: a cut to a craft from nearly the same angle and at nearly the same size is turned round it at least 50° apart (judged along the craft's length, as round hulls look the same from either side); the coast's opening move is answered by a reverse shot.
 - Apollo 11 tour: Earth orbit and the burn to the Moon shot as a film - cameras placed by the Sun,
   the light raking along the stack or coming against it, the edges toward the Sun alight, the
