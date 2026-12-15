@@ -1,5 +1,8 @@
 import { HINGE_WGSL } from './modelHinge'
 import { RELIEF_WGSL } from './reliefShader'
+import { SPACE_LIGHT_WGSL } from './spaceLightShader'
+import { BUMP_WGSL } from './bumpShader'
+import { WORN_EDGE_WGSL } from './wornEdgeShader'
 
 // A textured model lit by the Sun: Lambert with a soft highlight, a faint fill so the shadowed side
 // keeps its shape, and both faces of every triangle drawn (the model's thin sheets - the dish, the
@@ -31,7 +34,7 @@ struct Uniforms {
   toLight: vec4f,
   cameraPosition: vec4f,
   // x: fill light, y: how worn the surfaces look (0 to 1), z: how far the exploded view has opened
-  // (0 to 1).
+  // (0 to 1), w: how strongly its relief map tilts the light (bumpShader.ts; 0: none).
   look: vec4f,
   // x: the assembly picked out (-1: none), y: how strongly (0 to 1); z: the cut open (1) or not
   // (0), w: up to which height (model frame, metres).
@@ -68,6 +71,9 @@ struct Uniforms {
   blendMiddle: vec4f,
 }
 ${RELIEF_WGSL}
+${SPACE_LIGHT_WGSL}
+${BUMP_WGSL}
+${WORN_EDGE_WGSL}
 ${HINGE_WGSL}
 
 @group(0) @binding(0) var<uniform> uni: Uniforms;
@@ -88,6 +94,8 @@ struct VertexInput {
   @location(1) normal: vec3f,
   @location(2) uv: vec2f,
   @location(3) assembly: f32,
+  // Its hard edges (wornEdgeShader.ts; zeros: none).
+  @location(4) edge: vec4f,
 }
 
 struct VertexOutput {
@@ -99,6 +107,7 @@ struct VertexOutput {
   // The point in the model's own frame, after the exploded view moved it, and its normal there.
   @location(4) local: vec3f,
   @location(5) localNormal: vec3f,
+  @location(6) edge: vec4f,
 }
 
 @vertex
@@ -114,6 +123,7 @@ fn vs(vert: VertexInput) -> VertexOutput {
   out.assembly = assembly;
   out.local = moved;
   out.localNormal = hinged(assembly, vert.normal, 0.0);
+  out.edge = vert.edge;
   return out;
 }
 
@@ -178,13 +188,6 @@ fn ambient(normal: vec3f) -> f32 {
   return uni.look.x * mix(0.45, 1.25, normal.y * 0.5 + 0.5);
 }
 
-// In space: the light a sunlit Earth or Moon throws back onto the side facing it, wrapping softly.
-fn bounceLight(normal: vec3f) -> vec3f {
-  if (uni.bounceDirection.w <= 0.0) { return vec3f(0.0); }
-  let facing = dot(normal, uni.bounceDirection.xyz) * 0.5 + 0.5;
-  return uni.bounceColor.rgb * uni.bounceDirection.w * facing * facing;
-}
-
 // Lunar ground's fine detail, invented: a tile of regolith (height in red, lightness in green; the
 // data pipeline's regolithDetail) laid at two sizes - 1.2 m and 6 m, turned against each other so it
 // does not visibly repeat - in the ground's own plane. Its height's slope tilts the normal (a bump
@@ -216,12 +219,6 @@ fn regolith(p: vec3f, localNormal: vec3f) -> vec4f {
   let world = normalize((uni.world * vec4f(bumped, 0.0)).xyz);
   let light = 0.5 + 0.55 * fine.z + 0.35 * coarse.z;
   return vec4f(world, light * 0.72);
-}
-
-// What a mirror sees in space: black, and the body near by as a disc of its light.
-fn spaceSurroundings(direction: vec3f) -> vec3f {
-  let onBody = smoothstep(uni.space.y - 0.01, uni.space.y + 0.01, dot(direction, uni.bounceDirection.xyz));
-  return uni.bounceColor.rgb * uni.bounceDirection.w * 2.5 * onBody;
 }
 
 // How much of the first lamp's light reaches this point (0 to 1): the shadow map compared at nine
@@ -285,6 +282,11 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
   let toCamera = normalize(uni.cameraPosition.xyz - in.worldPosition);
   var normal = normalize(in.normal);
   if (!frontFacing) { normal = -normal; }
+  if (uni.look.w > 0.0) { normal = bumpNormal(normal, in.worldPosition, in.uv); }
+  // Called where every pixel runs alike (it takes derivatives).
+  let worn = wornAt(in.edge, in.worldPosition, normal, albedo, in.local, footprint);
+  normal = worn.normal;
+  albedo = worn.albedo;
   var shade = 1.0;
   if (uni.space.w > 2.5) {
     let ground = blendedGround(in, albedo, footprint, frontFacing);
@@ -314,6 +316,7 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
   // In space the Sun's own shadows (the map is then the Sun's).
   let sunlight = uni.toLight.w * shade * select(1.0, lampShadow(in.worldPosition), uni.space.z > 0.5);
   var color = albedo * (diffuse * sunlight + ambient(normal) + bounceLight(normal) + lampLight(in.worldPosition, normal, toCamera, material)) + vec3f(specular * sunlight);
+  color += albedo * sunlight * rimLight(normal, toLight, toCamera);
   if (mirror) {
     // Mostly what it reflects, tinted by its own colour, a little of its lit colour beneath.
     let around = select(surroundings(reflect(-toCamera, normal)), spaceSurroundings(reflect(-toCamera, normal)), uni.space.x > 0.5);

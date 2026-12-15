@@ -32,10 +32,32 @@ export function parseTrack(buffer: ArrayBuffer): Track {
 
 const point = ({ positions }: Track, i: number): Vec3 => [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]]
 
-// The velocity at a point (km/s): across its neighbours (one-sided at the ends).
+// How unevenly a point's neighbours may be spaced for its parabola (the longer gap over the shorter).
+const UNEVEN = 3
+
+// The velocity at a point (km/s): the slope there of the parabola through it and its neighbours -
+// at the ends through the first or last three (a slope from one neighbour alone missed the path's
+// bend by metres in the first seconds of Eagle's own path, the undocking).
 function velocity(track: Track, i: number): Vec3 {
   const last = track.times.length - 1
-  const [a, b] = [Math.max(0, i - 1), Math.min(last, i + 1)]
+  if (last < 1) return [0, 0, 0]
+  if (last === 1) return chord(track, 0, 1)
+  const a = Math.min(Math.max(i - 1, 0), last - 2)
+  const [t, p] = [[a, a + 1, a + 2].map((j) => track.times[j]), [a, a + 1, a + 2].map((j) => point(track, j))]
+  const at = track.times[i]
+  // The Lagrange parabola's slope at `at`, from each of its three points.
+  const weights = [0, 1, 2].map((j) => {
+    const [k, l] = [0, 1, 2].filter((n) => n !== j)
+    return (2 * at - t[k] - t[l]) / ((t[j] - t[k]) * (t[j] - t[l]))
+  })
+  // Spaced very unevenly (a long wait on the ground, then the climb sampled every two seconds) the
+  // parabola leans on the near point alone: across the neighbours there, as for two at one time.
+  const [near, far] = [Math.min(t[1] - t[0], t[2] - t[1]), Math.max(t[1] - t[0], t[2] - t[1])]
+  if (!(near > 0) || far / near > UNEVEN) return chord(track, Math.max(0, i - 1), Math.min(last, i + 1))
+  return [0, 1, 2].map((d) => weights[0] * p[0][d] + weights[1] * p[1][d] + weights[2] * p[2][d]) as Vec3
+}
+
+function chord(track: Track, a: number, b: number): Vec3 {
   const [p, q] = [point(track, a), point(track, b)]
   const span = track.times[b] - track.times[a]
   return span > 0 ? [(q[0] - p[0]) / span, (q[1] - p[1]) / span, (q[2] - p[2]) / span] : [0, 0, 0]

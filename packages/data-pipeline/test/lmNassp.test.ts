@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyHinge, hingeMatrix } from '../../app/src/spacecraft/modelHinge'
-import { ascentAssembly, cockpitAssembly, DECK_UNDERLAY_DROP, descentAssembly, foldingHinge, foilMapped, linkHinge, toLmFrame } from '../src/apollo/lmNassp'
+import { ascentAssembly, cockpitAssembly, DECK_UNDERLAY_DROP, descentAssembly, foldingHinge, foilMapped, linkHinge, outsideFoil, toLmFrame } from '../src/apollo/lmNassp'
 import type { OrbiterGroup } from '../src/spacecraft/orbiterMesh'
 
 describe("NASSP's lunar module, sorted into Eagle's parts", () => {
@@ -74,6 +74,26 @@ describe('foilMapped', () => {
     // The corner at x 3, y 3 lies two images across and two up.
     const corner = [...Array(6).keys()].find((i) => mapped.positions[i * 3] === 3 && mapped.positions[i * 3 + 1] === 3) ?? -1
     expect([mapped.uvs?.[corner * 2], mapped.uvs?.[corner * 2 + 1]].map((value) => Math.abs(value ?? 0))).toEqual([2, 2])
+  })
+})
+
+describe('outsideFoil', () => {
+  const pad = {
+    label: 'FootpadLeft', material: null, texture: 'ProjectApollo\\LMDCS.dds',
+    positions: Float32Array.of(0, 0, 0, 0.9, 0, 0, 0.9, 0, 0.9),
+    normals: Float32Array.of(0, 1, 0, 0, 1, 0, 0, 1, 0),
+    uvs: Float32Array.of(0.39, 0.1, 0.6, 0.1, 0.6, 0.5),
+    indices: Uint32Array.of(0, 1, 2),
+  }
+
+  it('wraps the footpads in gold foil laid flat, not the foil sheet whose black patch NASSP maps half of each onto', () => {
+    const wrapped = outsideFoil(pad)
+    expect(wrapped.texture).toBe('ProjectApollo\\goldfoil.dds')
+    expect(Array.from(wrapped.uvs ?? [])).toEqual(Array.from(foilMapped({ ...pad, texture: 'ProjectApollo\\goldfoil.dds' }).uvs ?? []))
+  })
+
+  it('leaves a group on NASSP sheets as NASSP maps it', () => {
+    expect(outsideFoil({ ...pad, label: 'LowerStrutLeft' })).toEqual({ ...pad, label: 'LowerStrutLeft' })
   })
 })
 

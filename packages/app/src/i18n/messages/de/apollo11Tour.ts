@@ -5,6 +5,7 @@ import type { apollo11Tour as English } from '../en/apollo11Tour'
 export const apollo11Tour: typeof English = {
   title: 'Apollo 11: zum Mond und zurück, im echten Maßstab',
   meta: 'Vom Erdorbit bis zur Wasserung auf der echten Bahn · 14 Stationen · etwa 22 Minuten',
+  time: { day: 'Tg.', decimal: ',', afterLaunch: 'nach dem Start', tour: 'Tour' },
   stations: {
     earthOrbit: {
       title: 'Im Erdorbit',

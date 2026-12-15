@@ -1,12 +1,14 @@
 import type { Vec3 } from '../../math/tuples'
 import type { Apollo11Scene, Craft } from './apollo11Scene'
 import type { Framing } from './chaseShot'
+import type { Visible } from './composition'
 import { craftAt, type CraftCast } from './craftChoreography'
 import { actorMatrix } from '../../learn/apolloRoute/closeupChoreography'
 import type { mat4 } from 'gl-matrix'
 import { craftPlaceKm, craftTurns } from './craftTurns'
 import { shotAt, type Take } from './director'
-import { aim, flipShot, frame, type ShotContext, type ShotSpec } from './shots'
+import { aim, flipShot, frame, sunInFrameOf, type ShotContext, type ShotSpec } from './shots'
+import { cutShift, type ShotView } from './cutAngle'
 import { sunlit } from './craftPass'
 import { STATION_SHOTS } from './stationShots'
 
@@ -49,9 +51,13 @@ export interface ShotMemory {
   // Which side of the craft it stands on (shots.ts's flipShot), and whether it goes round with the
   // orbit.
   flipped: boolean
+  // Where the Sun stood, in the orbit frame (shots.ts's sunInFrameOf).
+  sun: Vec3
   follows: boolean
   // In a body's shadow when it started (it is shot against the Sun).
   inShadow: boolean
+  // Degrees turned round the craft at the cut, apart from the last shot (cutAngle.ts).
+  turnedBy?: number
 }
 
 // The director's shot; a jump in mission time between takes is a cut, as a new shot is.
@@ -61,22 +67,47 @@ function directed(at: { stationId: string; stationSeconds: number; get: number; 
   return { ...shot, key: `${shot.key}/${take}` }
 }
 
-export function tourCamera(scene: Apollo11Scene, at: { stationId: string; stationSeconds: number; get: number; take?: number; piece?: Omit<Take, 'index'>; inOrbit?: boolean; aspect?: number }, memory: { shot: ShotMemory | null; groundAt?: ShotContext['groundAt'] }): TourCamera | null {
+export function tourCamera(scene: Apollo11Scene, at: { stationId: string; stationSeconds: number; get: number; take?: number; piece?: Omit<Take, 'index'>; inOrbit?: boolean; aspect?: number; visible?: Visible }, memory: { shot: ShotMemory | null; groundAt?: ShotContext['groundAt']; last?: ShotView }): TourCamera | null {
   const running = directed(at)
   const subject: Craft = running.shot.subject ?? STATION_SHOTS[at.stationId].focus
   scene.setMoment(at.get, subject)
   const found = shotContext(scene, subject, running.seconds)
   if (!found) return null
-  const context = { ...found, length: running.length, tourSeconds: at.stationSeconds, aspect: at.aspect, groundAt: memory.groundAt }
+  const context = { ...found, length: running.length, tourSeconds: at.stationSeconds, aspect: at.aspect, visible: at.visible, groundAt: memory.groundAt }
   // In orbit the camera goes round with it, as the craft does (the ground stays put below); on the
   // way between Earth and the Moon, and nearly at rest (on the ground, touching down), it keeps the
   // directions the shot started with. Decided at the cut, with the side it stands on.
-  if (memory.shot?.key !== running.key) memory.shot = rememberShot(running, context, at.inOrbit === true)
+  const cut = memory.shot?.key !== running.key
+  if (cut) memory.shot = rememberShot(running, context, at.inOrbit === true)
   const chosen = watchable(running.shot.spec, context)
-  const spec = memory.shot.inShadow ? inTheDark(chosen, context.size) : chosen
-  const kept = { ...context, flipped: memory.shot.flipped }
-  const steady = memory.shot.follows ? kept : { ...kept, velocity: memory.shot.velocity, up: memory.shot.up }
-  return { framing: aboveGround(frame(spec, steady), scene, memory.groundAt), shotKey: running.key, subject, aimKm: aim(context), sizeM: context.size, spec }
+  const spec = memory.shot!.inShadow ? inTheDark(chosen, context.size) : chosen
+  const framing = aboveGround(shotFraming(spec, context, memory, cut), scene, memory.groundAt)
+  return { framing, shotKey: running.key, subject, aimKm: aim(context), sizeM: context.size, spec }
+}
+
+// The shot framed with what it kept from its cut - turned apart from the last shot there, if it
+// stood too near it (cutAngle.ts) - and remembered as the last.
+function shotFraming(spec: ShotSpec, context: ShotContext, memory: { shot: ShotMemory | null; last?: ShotView }, cut: boolean): Framing {
+  const shot = memory.shot!
+  const kept = { ...context, flipped: shot.flipped, sunAtCut: shot.sun }
+  const steady = shot.follows ? kept : { ...kept, velocity: shot.velocity, up: shot.up }
+  if (cut) shot.turnedBy = cutShift(memory.last, (turnedBy) => viewOf(frame(spec, { ...steady, turnedBy }), steady))
+  const framing = frame(spec, { ...steady, turnedBy: shot.turnedBy })
+  memory.last = framing.inside ? undefined : viewOf(framing, steady)
+  return framing
+}
+
+// Where a framing sees the craft from (in the craft's own frame: what the picture shows of it) and
+// how big.
+function viewOf(framing: Framing, c: ShotContext): ShotView {
+  const middle = aim(c)
+  const off = framing.eyeKm.map((v, k) => v - middle[k]) as Vec3
+  const distanceKm = Math.hypot(...off) || 1e-9
+  // Back through the craft's turn and its model's place in its frame (rotations: transposed).
+  const back = (m: ArrayLike<number>, v: Vec3) => [0, 1, 2].map((k) => m[k * 4] * v[0] + m[k * 4 + 1] * v[1] + m[k * 4 + 2] * v[2]) as Vec3
+  const inFrame = back(c.turn, off.map((v) => v / distanceKm) as Vec3)
+  const view = c.model ? unitOf(back(c.model, inFrame)) : inFrame
+  return { view, share: c.size / 1000 / (2 * distanceKm * Math.tan(framing.fov / 2)) }
 }
 
 // A camera low beside a craft near the Moon (just lifted off, touching down) stands a few metres
@@ -119,7 +150,7 @@ function rememberShot(running: { key: string; shot: { spec: ShotSpec } }, contex
   const follows = orbitStation && Math.hypot(...context.velocity) > 0.05 && inOrbitAt(context)
   const shadows = [{ centreKm: context.earthKm, radiusKm: 6378 }, { centreKm: context.moonKm, radiusKm: 1737.4 }]
   const inShadow = running.shot.spec.kind !== 'ground' && sunlit(context.subjectKm, shadows, context.toSun) < 0.5
-  return { key: running.key, velocity: context.velocity, up: context.up, flipped: flipShot(running.shot.spec, context), follows, inShadow }
+  return { key: running.key, velocity: context.velocity, up: context.up, flipped: flipShot(running.shot.spec, context), sun: sunInFrameOf(context), follows, inShadow }
 }
 
 // In a body's shadow a far shot or a long lens would show a dim craft against a dark blur: the

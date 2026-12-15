@@ -170,6 +170,17 @@ describe('takes and the real-time windows', () => {
     expect([...takes]).toEqual([0])
   })
 
+  it('plays a slowed window at its own speed: so many times real time, evenly', () => {
+    const c = new Apollo11Clock([{ id: 's', from: 0, to: 2000, seconds: 60, realTime: [{ from: 100, to: 400, rate: 10 }] }], { arrived: () => {}, ended: () => {} }, true)
+    c.start()
+    // The window runs 30 s of the 60; the 1700 s around it share the other 30 by their length.
+    const before = (30 * 100) / 1700
+    c.seek(before + 5)
+    expect(c.moment.get).toBeCloseTo(150, 3)
+    c.seek(before + 25)
+    expect(c.moment.get).toBeCloseTo(350, 3)
+  })
+
   it('tells how far into its take the moment is, and how long the take is', () => {
     const c = new Apollo11Clock([{ id: 'o', from: 0, to: 36_000, seconds: 35, maxRate: 90 }], { arrived: () => {}, ended: () => {} }, true)
     c.start()

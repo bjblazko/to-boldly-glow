@@ -6,6 +6,7 @@ import { csmExplodeOffset } from './apollo/csmParts'
 import { nasspPalette, nasspTexture } from './apollo/nasspParts'
 import { assemblyAnchors, assignAssemblies } from './spacecraft/assemblies'
 import { packModel } from './spacecraft/modelWriter'
+import { writeUsed } from './spacecraft/usedVariant'
 
 // Builds Columbia's cockpit as it flew, from Project Apollo - NASSP's meshes and textures
 // (GPL-2.0-or-later, apollo/nassp.ts, at a pinned commit): packages/app/public/models/columbia/
@@ -24,6 +25,8 @@ export async function buildColumbiaCockpit(out: string): Promise<void> {
   const model = { ...description, assemblies, anchors: assemblyAnchors(cockpit.parts, () => false) }
   writeFileSync(join(out, 'cockpit.bin'), binary)
   writeFileSync(join(out, 'cockpit.json'), JSON.stringify(model, null, 1) + '\n')
+  // Its used look beside it (spacecraft/usedVariant.ts).
+  writeUsed(out, 'cockpit', { description: model, binary })
   let bytes = binary.length
   const images: [string, Buffer][] = [['nassp/palette.png', await nasspPalette(cockpit.palette)]]
   for (const [file, path] of cockpit.textures) images.push([file, await nasspTexture(file, path)])

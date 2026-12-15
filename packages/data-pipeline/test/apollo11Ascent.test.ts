@@ -1,13 +1,16 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { type Ascent, ascentAt, DOCKED, eagleUp, INSERTION_CUTOFF, LIFTOFF } from '../src/apollo/trajectory/apollo11Ascent'
+import { type Ascent, ascentAt, BRAKED, columbiaFlownFor, DOCKED, eagleUp, INSERTION_CUTOFF, LIFTOFF } from '../src/apollo/trajectory/apollo11Ascent'
 import { grailField } from '../src/apollo/trajectory/lunarGravity'
 import type { State } from '../src/apollo/trajectory/propagate'
+import type { GravityField } from '../src/apollo/trajectory/lunarGravity'
 
 describe("Eagle's ascent and rendezvous", () => {
   let ascent: Ascent
   let coast: State[]
+  let field: GravityField
   beforeAll(async () => {
-    const up = eagleUp(await grailField(60))
+    field = await grailField(60)
+    const up = eagleUp(field)
     ascent = up.ascent
     coast = up.coast
   }, 300_000)
@@ -17,6 +20,18 @@ describe("Eagle's ascent and rendezvous", () => {
     expect(atDock.t).toBeCloseTo(DOCKED, 3)
     expect(Math.hypot(...atDock.position.map((value, k) => value - ascent.columbiaAtDock.position[k]))).toBeLessThan(1)
   })
+
+  it('from the terminal phase initiation closes on Columbia all the way, coming up from below, and has it a kilometre off at the braking', () => {
+    const columbia = columbiaFlownFor(field)
+    const tpi = 127 * 3600 + 4 * 60
+    const distance = (state: State) => Math.hypot(...state.position.map((value, k) => value - columbia(state.t).position[k]))
+    let last = Infinity
+    for (const state of coast.filter((s) => s.t >= tpi && s.t <= BRAKED)) {
+      expect(distance(state)).toBeLessThan(last + 1e-6)
+      last = distance(state)
+    }
+    expect(distance(coast.find((s) => s.t >= BRAKED)!)).toBeLessThan(1.5)
+  }, 120_000)
 
   it('reaches orbit some 6 to 12 degrees on from the site, as an ascent of seven minutes would', () => {
     expect(ascent.insertionDegrees).toBeGreaterThan(6)

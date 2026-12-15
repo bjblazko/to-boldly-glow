@@ -12,8 +12,10 @@ export interface Scrubbable {
   readonly stations: readonly { start: number; seconds: number; title: string }[]
   seek(position: number): void
   setRate(rate: number): void
-  // The line beside the timecode (the mission time).
+  // The line under the big time (the mission time and where the tour is).
   readout(): string
+  // The big time, if not where the tour is (the tour's own timecode).
+  headline?(): string
 }
 
 // The degrees the jog wheel turns for one notch (a frame).
@@ -74,7 +76,7 @@ export class TourShuttle {
     const fraction = target.length > 0 ? target.position / target.length : 0
     this.playhead.style.left = `${(fraction * 100).toFixed(3)}%`
     this.overview.setAttribute('aria-valuenow', String(Math.round(target.position)))
-    this.timecodeText.textContent = timecode(target.position)
+    this.timecodeText.textContent = target.headline ? target.headline() : timecode(target.position)
     this.getText.textContent = target.readout()
     this.rateText.textContent = target.rate === 0 ? '' : `${target.rate > 0 ? '▶' : '◀'} ${formatRate(Math.abs(target.rate))}×`
     this.spring.setAttribute('aria-valuenow', String(target.rate))

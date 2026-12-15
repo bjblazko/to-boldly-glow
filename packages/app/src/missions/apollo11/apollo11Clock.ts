@@ -12,7 +12,8 @@ export interface TourStation {
   to: number
   // Its length in the tour (s).
   seconds: number
-  realTime?: { from: number; to: number }[]
+  // Windows played at real time - or slowed less than the rest, at `rate` times real time.
+  realTime?: { from: number; to: number; rate?: number }[]
   // In orbit: time runs at most this many times real time - sped up further, an orbit would whirl
   // round the picture. What does not fit is jumped over: the stretch is played as takes, each at
   // this speed, a hard cut between them.
@@ -72,24 +73,25 @@ function capped(piece: Piece, maxRate: number): Piece[] {
 }
 
 // The fast stretches between the windows get the tour time left, each by its share of the GET.
+type Span = { from: number; to: number; real: boolean; rate?: number }
 function pieces(station: TourStation): Piece[] {
-  const windows = (station.realTime ?? []).map((w) => ({ from: Math.max(w.from, station.from), to: Math.min(w.to, station.to) })).sort((a, b) => a.from - b.from)
-  const spans: { from: number; to: number; real: boolean }[] = []
+  const windows = (station.realTime ?? []).map((w) => ({ from: Math.max(w.from, station.from), to: Math.min(w.to, station.to), rate: w.rate ?? 1 })).sort((a, b) => a.from - b.from)
+  const spans: Span[] = []
   let at = station.from
   for (const w of windows) {
     if (w.from > at) spans.push({ from: at, to: w.from, real: false })
-    spans.push({ from: w.from, to: w.to, real: true })
+    spans.push({ from: w.from, to: w.to, real: true, rate: w.rate })
     at = w.to
   }
   if (station.to > at) spans.push({ from: at, to: station.to, real: false })
-  const real = windows.reduce((sum, w) => sum + (w.to - w.from), 0)
+  const real = windows.reduce((sum, w) => sum + (w.to - w.from) / w.rate, 0)
   const allotted = fastShares(spans, station.seconds - real, station.maxRate)
   let start = 0
   return spans.map((span, i) => {
     const length = span.to - span.from
-    const seconds = span.real ? length : allotted[i]
+    const seconds = span.real ? length / (span.rate ?? 1) : allotted[i]
     if (!span.real && seconds > length) throw new Error(`Apollo 11 tour: station ${station.id} would run slower than real time`)
-    const piece = { start, seconds, from: span.from, to: span.to, slope: span.real || length === 0 ? 1 : seconds / length }
+    const piece = { start, seconds, from: span.from, to: span.to, slope: (span.real && span.rate === 1) || length === 0 ? 1 : seconds / length, linear: span.real }
     start += seconds
     return piece
   }).flatMap((piece) => (station.maxRate ? capped(piece, station.maxRate) : [piece]))
@@ -98,7 +100,7 @@ function pieces(station: TourStation): Piece[] {
 // The tour seconds each fast span gets, by its share of the mission time; with time capped, a span
 // that would be played as a take too short to show anything gets none (jumped over), the rest
 // sharing its time.
-function fastShares(spans: { from: number; to: number; real: boolean }[], fastSeconds: number, maxRate?: number): number[] {
+function fastShares(spans: Span[], fastSeconds: number, maxRate?: number): number[] {
   const kept = spans.map((span) => !span.real)
   for (let round = 0; round < spans.length; round++) {
     const fastGet = spans.reduce((sum, span, i) => sum + (kept[i] ? span.to - span.from : 0), 0)

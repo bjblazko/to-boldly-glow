@@ -19,8 +19,10 @@ export const APOLLO11_STATIONS: TourStation[] = [
     id: 'docking',
     from: T(3, 15),
     to: T(4, 17, 18),
-    seconds: 150,
-    realTime: [around(T(3, 15, 23), 23, 22), around(T(3, 24, 3.7), 25, 15), around(T(4, 17, 3), 10, 15)],
+    seconds: 180,
+    // Columbia's turn round and its way back in to Eagle slowed to twelve times real time (at the
+    // pace of the rest they flashed past in seconds).
+    realTime: [around(T(3, 15, 23), 23, 22), { from: T(3, 15, 45), to: T(3, 23, 38.7), rate: 12 }, around(T(3, 24, 3.7), 25, 15), around(T(4, 17, 3), 10, 15)],
   },
   { id: 'coast', from: T(4, 40), to: T(75, 40), seconds: 60 },
   { id: 'loi', from: T(75, 49, 30), to: T(80, 20), seconds: 70, maxRate: 90, realTime: [around(T(75, 49, 50.37), 20.37, 20)] },
@@ -43,7 +45,7 @@ export const APOLLO11_STATIONS: TourStation[] = [
   { id: 'columbiaAlone', from: T(111, 40), to: T(124, 10), seconds: 35, maxRate: 90 },
   { id: 'liftoff', from: T(124, 20), to: T(124, 40), seconds: 120, maxRate: 90, realTime: [around(T(124, 22, 0.79), 10, 50)] },
   // On to the ascent stage cast off: Eagle drifting away (130:09:31.2).
-  { id: 'rendezvous', from: T(125, 15), to: T(130, 10, 30), seconds: 150, maxRate: 90, realTime: [around(T(128, 3), 30, 20), around(T(130, 9, 31.2), 4, 26)] },
+  { id: 'rendezvous', from: T(125, 15), to: T(130, 11, 30), seconds: 240, maxRate: 90, realTime: [{ from: T(127, 46), to: T(128, 2, 30), rate: 15 }, around(T(128, 3), 30, 20), around(T(130, 9, 31.2), 4, 56)] },
   { id: 'tei', from: T(135, 23, 32), to: T(194, 40), seconds: 70, realTime: [around(T(135, 23, 42.28), 10.28, 20)] },
   { id: 'entry', from: T(194, 45), to: T(195, 3, 5.7), seconds: 120, realTime: [around(T(194, 49, 12.7), 10, 15), around(T(195, 3, 5.7), 15, 0)] },
 ]

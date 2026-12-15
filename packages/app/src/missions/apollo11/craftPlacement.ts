@@ -13,7 +13,7 @@ import { siteWest } from './siteGround'
 // Where the craft and their burning engines are for the metre pass (camera-relative metres): each
 // craft at its place, turned as it flew; the descent stage left at the site.
 
-export type Slot = 'saturnV' | 'csm' | 'lm' | 'eagle' | 'site' | 'ground'
+export type Slot = 'saturnV' | 'csm' | 'lm' | 'sla' | 'eagle' | 'site' | 'ground'
 export interface Placed {
   slot: Slot
   actor: ActorPose

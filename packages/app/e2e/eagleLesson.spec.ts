@@ -25,7 +25,10 @@ test('the Eagle lesson loads the lunar module and its cockpit, and goes from out
 
   await openLesson(page, 'eagle')
   await expect(page.locator('body')).toHaveAttribute('data-lesson-id', 'eagle')
-  await expect.poll(() => models).toEqual(expect.arrayContaining(['/models/eagle/lm.json', '/models/eagle/lm.bin', '/models/eagle/cockpit.json', '/models/eagle/cockpit.bin']))
+  // The cockpit in this build's look (spacecraft/modelLook.ts): its used variant unless built clean.
+  const used = process.env.VITE_MODEL_LOOK === 'clean' ? '' : '-used'
+  const cockpit = `cockpit${used}`
+  await expect.poll(() => models).toEqual(expect.arrayContaining([`/models/eagle/lm${used}.json`, `/models/eagle/lm${used}.bin`, `/models/eagle/${cockpit}.json`, `/models/eagle/${cockpit}.bin`]))
   await expect(page.locator('#voyager-labels')).toContainText('Descent stage')
   await expect(page.locator('#voyager-labels')).toContainText('Top of the descent stage')
 

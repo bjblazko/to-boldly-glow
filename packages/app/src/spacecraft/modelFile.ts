@@ -27,12 +27,17 @@ export interface ModelDescription {
   oneSided?: boolean
   // Heights worth marking beside the assembled model (metres, by name): the Saturn V's stage tops.
   marks?: Record<string, number>
+  // Its hard edges in <name>.edges.bin, for its used look (float16 x 4 per vertex: the distances to
+  // its triangle's three edges, their kinds; data-pipeline's wornEdges.ts).
+  edges?: boolean
 }
 
 export interface ModelData {
   description: ModelDescription
   vertices: Float32Array
   indices: Uint16Array | Uint32Array
+  // Its hard edges (float16 bits, four per vertex), if it has them.
+  edges?: Uint16Array
 }
 
 // Splits a model's .bin into its vertex and index arrays.
@@ -49,5 +54,6 @@ export async function loadModel(baseUrl: string): Promise<ModelData> {
     fetch(`${baseUrl}.json`).then((response) => response.json() as Promise<ModelDescription>),
     fetch(`${baseUrl}.bin`).then((response) => response.arrayBuffer()),
   ])
-  return readModelBinary(description, binary)
+  const edges = description.edges ? new Uint16Array(await (await fetch(`${baseUrl}.edges.bin`)).arrayBuffer()) : undefined
+  return { ...readModelBinary(description, binary), ...(edges ? { edges } : {}) }
 }

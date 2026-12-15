@@ -33,7 +33,8 @@ test('the Saturn V lesson loads its model, marks the stage heights and reads eve
 
   await openLesson(page, 'saturnV')
   await expect(page.locator('body')).toHaveAttribute('data-lesson-id', 'saturnV')
-  await expect.poll(() => model).toEqual(expect.arrayContaining(['/models/saturnV/saturnV.json', '/models/saturnV/saturnV.bin']))
+  const used = process.env.VITE_MODEL_LOOK === 'clean' ? '' : '-used'
+  await expect.poll(() => model).toEqual(expect.arrayContaining([`/models/saturnV/saturnV${used}.json`, `/models/saturnV/saturnV${used}.bin`]))
   await expect(page.locator('#voyager-labels')).toContainText('Top of the S-IC')
   await expect(page.locator('#voyager-labels')).toContainText('the first stage')
 

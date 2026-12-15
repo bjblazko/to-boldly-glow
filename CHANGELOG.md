@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Used look (Eagle's cockpit, Columbia's cockpit and outside): its hard edges rounded off in the light (no geometry added), paint rubbed in patches along outer edges, dirt along folds, a little mottling all over; edges between faces narrower than 12 mm left sharp (a lever's facets) - a variant built beside the model (`*-used.*`, the pipeline's wornEdges.ts), chosen at build time (`VITE_MODEL_LOOK=clean` for the models as they were).
+- Apollo 11 tour and lesson: Columbia and Eagle docked nose to tunnel rim, no longer nearly a metre apart (Eagle was docked at the antenna on its roof); Columbia standing on the adapter, not 1.2 m above it.
+- Apollo 11 tour and lesson: the adapter comes apart at the separation - its four panels swing out about their feet and are thrown off at some 8 km/h, tumbling, its ring left on the third stage (a small model of its own, built from the Saturn V's dimensions and paint) - instead of dissolving into a dotted screen.
+- Apollo 11 tour: Columbia's and Eagle's thrusters puff as they start and stop a move or a turn (transposition and docking, pulling Eagle out, the undocking) - drawn for the look, larger than life, from the quads where they sit.
+- Apollo 11 tour: Columbia no longer jumps up and down beside Eagle at the undocking - Eagle's own path took up with a slope from one neighbour alone, missing the orbit's bend by up to 6 m for the first seconds; a path's ends now bend as it does (a parabola through three evenly spaced points).
+- Apollo 11 tour, transposition and docking: the adapter's panels gone at once at the separation, at a cut, instead of dissolving into a dotted screen; Columbia's turn round and its way back in to Eagle slowed to twelve times real time (40 s instead of a few seconds). A station's windows can now run at a rate of their own.
+- Eagle's footpads in gold foil all over (NASSP mapped half of each onto the black patch of its foil sheet, a hard line through every pad); the close-up of a footpad aims at the forward one, close, not at the empty space between two legs.
+- Apollo 11 tour: a cut to a craft from nearly the same angle and at nearly the same size is turned round it at least 50° apart (judged along the craft's length, as round hulls look the same from either side); the coast's opening move is answered by a reverse shot.
+- Apollo 11 tour: Earth orbit and the burn to the Moon shot as a film - cameras placed by the Sun,
+  the light raking along the stack or coming against it, the edges toward the Sun alight, the
+  Saturn V's white paint with a sheen and its stages in relief (stringers down the skirts, the weld
+  seams, the tunnel along the third stage, the adapter's panels); Earth's light from below turned
+  down, so the shadow side models the hull instead of filling it flat.
+- Apollo 11 tour, the burn out of Earth orbit: in Earth's shadow day for night (a dim key from the
+  Sun's side instead of a flat fill), and with the Sun nearly along the stack - which lit it an even
+  grey from every side - the light cheated off its length, across the camera's view, so light and
+  shade run down the stack; a camera placed by the Sun keeps its angle to it in space, the Sun far
+  out of the orbit's plane as it is there.
+- Apollo 11 tour: shots composed in the part of the picture the viewer sees - beside the panel,
+  above the bar (all of it with the interface hidden) - and a craft seen whole kept whole there:
+  moved toward the middle, or the camera backed off, instead of half out of the picture.
+- Apollo 11 tour: times as a reader counts them - "4 d 6 h 33 min after launch" on the station's
+  card, the running mission time to the second as the jog panel's big figure (the tour's own place
+  small beside it), the timeline's marks in hours and days - instead of NASA's ground elapsed time
+  (GET 102:33:00) next to an unexplained tour timecode.
+- Apollo 11 tour: the light on the craft never changes all at once within a shot - the cheated key
+  turns smoothly as the camera moves and the Sun moves (it flipped sides where the camera crossed
+  the Sun's side, as in the coast at about 24 h 30 min).
+- Apollo 11 tour, the coast out: the craft small over Earth no longer just stays - the camera moves
+  in to it on the same lens (a move, not a zoom) and ends beside it, its side in the raking light.
+- Apollo 11 tour, every station: a camera beside a craft takes the side the light rakes across it
+  from, no longer the one lit from the camera's side (flat) - and never one looking mostly at its
+  dark side while the other does not. Eagle coming in to dock, filling the picture past reading from
+  Columbia's window 11 m off, is seen from the side on a long lens.
+
 ## [0.9.0] - 2026-12-09
 
 ### Added

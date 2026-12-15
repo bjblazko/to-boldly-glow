@@ -9,7 +9,7 @@ import type { VehicleModel } from '../../learn/vehicle/vehicleConfig'
 import type { Vec3 } from '../../math/tuples'
 import { hingeMatrix } from '../../spacecraft/modelHinge'
 import { materialFor } from '../../spacecraft/modelScene'
-import { ModelRenderer, type Blend, type Lamp, type ModelContext, type Relief } from '../../spacecraft/modelRenderer'
+import { ModelRenderer, type Blend, type Lamp, type Material, type ModelContext, type Relief } from '../../spacecraft/modelRenderer'
 import type { RegionMaps } from './moonRegionRenderer'
 import type { Apollo11Scene } from './apollo11Scene'
 import { CRAFT_DEPTH, craftViewpoint, squeezedProjection, sunlit } from './craftPass'
@@ -21,19 +21,43 @@ import { flattenOnto, groundAt, heightOver, heightOverPlane, loadTerrain, TERRAI
 import { placed, plumeLamp, plumesAt, type Placed, type Slot } from './craftPlacement'
 import { craftAt } from './craftChoreography'
 import { EnginePlumes } from './enginePlume'
+import { puffsAt } from './rcsPuffs'
 import { EvaRenderer } from './evaRenderer'
 import { CabinRenderer } from './cabinRenderer'
 import type { Craft } from './apollo11Scene'
-import { bounceFrom, EARTH_LIGHT, MOON_LIGHT, SPACE_FILL, type BodyLight } from './spaceLight'
+import { bounceFrom, EARTH_LIGHT, filmBounce, filmLight, keyLight, MOON_LIGHT, SPACE_FILL, type BodyLight } from './spaceLight'
 
 // The craft on the GPU - the vehicle lessons' outside models (shared with them) - placed each frame
 // where the reconstruction has them, turned as they flew, lit by the Sun unless Earth or the Moon is
 // in the way, and drawn in the metre pass (craftPass.ts).
 
-const MODELS: Record<ActorModel, VehicleModel> = { saturnV: SATURN_V.models[0], csm: COLUMBIA.models[0], lm: EAGLE.models[0] }
+// The adapter's panels: a model of their own beside the Saturn V's, on its textures.
+const SLA_PANELS: VehicleModel = { ...SATURN_V.models[0], name: 'slaPanels' }
+const MODELS: Record<ActorModel, VehicleModel> = { saturnV: SATURN_V.models[0], csm: COLUMBIA.models[0], lm: EAGLE.models[0], sla: SLA_PANELS }
 const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 const SUN_STRENGTH = 1.15
-const SHADOW_FILL = 0.22
+// Shot as a film: the Saturn V's white paint with a broad sheen, so the Sun lays a bright band
+// along each stage's curve (the vehicle lessons keep it nearly matte, in their soft light).
+// The Saturn V's relief (the data pipeline's saturnVRelief: stringers, seams, the tunnel), for
+// light raking across its stages; how strongly it tilts the light.
+const SATURN_V_RELIEF = 'saturnV-relief.png'
+const FILM_BUMP: Partial<Record<ActorModel, number>> = { saturnV: 6 }
+// The craft long enough for the Sun along their length to light them flat (spaceLight.ts's keyLight);
+// their models' length runs along +Y.
+const LONG_CRAFT = new Set<ActorModel>(['saturnV', 'csm'])
+const lengthOf = (world: mat4): Vec3 => {
+  const length = Math.hypot(world[4], world[5], world[6]) || 1
+  return [world[4] / length, world[5] / length, world[6] / length]
+}
+// The metre pass has the camera at its origin: from a placed craft toward it.
+const towardCamera = (world: mat4): Vec3 => {
+  const length = Math.hypot(world[12], world[13], world[14]) || 1
+  return [-world[12] / length, -world[13] / length, -world[14] / length]
+}
+const FILM_MATERIALS: Partial<Record<ActorModel, Readonly<Record<string, Material>>>> = {
+  saturnV: { '*': { shininess: 40, shine: 0.45 } },
+  sla: { '*': { shininess: 40, shine: 0.45 } },
+}
 const GROUND_MATERIAL = { shininess: 4, shine: 0.02 }
 // The terrain's shadow map covers this much round the site (m): some 30 cm a texel.
 const SHADOW_FOCUS_M = 350
@@ -92,14 +116,15 @@ export class Apollo11CraftRenderer {
     if (this.loaded) return
     const own = async (model: ActorModel): Promise<LoadedModel> => {
       const { data } = await loadVehicleModel(this.models, MODELS[model])
-      return { model: data.description, data, renderer: await ModelRenderer.create(this.models, data, MODELS[model].url, { shadows: true }) }
+      const relief = model === 'saturnV' ? await this.models.textures.loadData(`${MODELS.saturnV.url}/${SATURN_V_RELIEF}`) : undefined
+      return { model: data.description, data, renderer: await ModelRenderer.create(this.models, data, MODELS[model].url, { shadows: true, detail: relief }) }
     }
-    const [saturnV, csm, lm, eagle, siteStage] = await Promise.all([own('saturnV'), own('csm'), own('lm'), own('lm'), own('lm')])
+    const [saturnV, csm, lm, sla, eagle, siteStage] = await Promise.all([own('saturnV'), own('csm'), own('lm'), own('sla'), own('lm'), own('lm')])
     const ground = await this.loadGround(site, maps)
     this.shadows = [await ModelRenderer.create(this.models, lm.data, MODELS.lm.url), await ModelRenderer.create(this.models, lm.data, MODELS.lm.url)]
     this.plumes = await EnginePlumes.create(this.models.device, this.models.format)
     this.cabin = await CabinRenderer.create(this.models)
-    this.loaded = { saturnV, csm, lm, eagle, site: siteStage, ground }
+    this.loaded = { saturnV, csm, lm, sla, eagle, site: siteStage, ground }
   }
 
   // The ground round the site: the cap - laid with the region's maps and relief where they loaded,
@@ -172,8 +197,9 @@ export class Apollo11CraftRenderer {
   // the light the bodies throw back, the engines' own.
   private preparePlumes(viewpoint: Viewpoint, scene: Apollo11Scene, cameraKm: Vec3): SceneLight {
     const plumes = plumesAt(scene, cameraKm)
-    this.plumes?.update(viewpoint, plumes)
-    this.plumesShown = plumes.length > 0
+    const shown = [...plumes, ...puffsAt(scene, cameraKm)]
+    this.plumes?.update(viewpoint, shown)
+    this.plumesShown = shown.length > 0
     const [earthKm, moonKm] = [scene.earthKm(), scene.moonKm()]
     return {
       toSun: scene.toSun,
@@ -194,20 +220,22 @@ export class Apollo11CraftRenderer {
     const { renderer, model: description } = this.loaded![slot]
     const config = MODELS[actor.model]
     const at: Vec3 = [world[12] / 1000 + cameraKm[0], world[13] / 1000 + cameraKm[1], world[14] / 1000 + cameraKm[2]]
+    const placed = mat4.multiply(mat4.create(), world, actorMatrix(actor))
     renderer.update(
       viewpoint,
       {
-        world: mat4.multiply(mat4.create(), world, actorMatrix(actor)),
-        toSun: light.toSun,
+        world: placed,
+        toSun: LONG_CRAFT.has(actor.model) ? keyLight(light.toSun, lengthOf(placed), towardCamera(placed)) : light.toSun,
         explode: actor.explode,
+        bump: FILM_BUMP[actor.model],
         highlight: NO_HIGHLIGHT,
         cut: 0,
         visibility: description.assemblies.map((assembly) => actor.visibility[assembly.id] ?? 1),
-        // In a body's shadow a little more fill, so the craft keeps its shape (a film's cheat).
-        light: { sun: SUN_STRENGTH * sunlit(at, light.shadows, light.toSun), fill: SPACE_FILL + SHADOW_FILL * (1 - sunlit(at, light.shadows, light.toSun)) },
-        materials: description.assemblies.map((assembly) => materialFor(config.materials, assembly.id)),
+        // In a body's shadow day for night, so the craft keeps its shape (a film's cheat).
+        light: filmLight(sunlit(at, light.shadows, light.toSun)),
+        materials: description.assemblies.map((assembly) => materialFor(FILM_MATERIALS[actor.model] ?? config.materials, assembly.id)),
         hinges: description.assemblies.map((assembly) => hingeMatrix(assembly.hinge, actor.fold)),
-        space: { bounce: bounceFrom(at, light.bodies, light.toSun) },
+        space: { bounce: filmBounce(bounceFrom(at, light.bodies, light.toSun)) },
         lamps: light.lamps,
       },
       description.assemblies.map((assembly) => assembly.explode),

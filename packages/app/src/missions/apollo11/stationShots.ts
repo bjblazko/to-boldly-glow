@@ -39,7 +39,8 @@ const AHEAD_OF_NOSE: Vec3 = [0, 18, 0]
 // In the stack (Columbia's frame) the third stage hangs below: its J-2's bell from 24 m to 19 m down.
 const SIVB_ENGINE: Vec3 = [0, -22, 0]
 const SIVB_SIDE_EYE: Vec3 = [3.9, -17, 1.3]
-const FOOTPAD_EYE: Vec3 = [4.6, 0.6, 4.6]
+// The forward footpad (the ladder's), legs out: 4.4 m out along +Z, just over its sole.
+const FOOTPAD_EYE: Vec3 = [0, 0.15, 4.4]
 // In the cabins (the vehicle lessons' cockpits, their models' frames): in Eagle the Commander
 // standing at his window on the right (+X), eyes 5.28 m up - out of it, forward and down, at his
 // flight displays; in Columbia the Commander lying on the left couch (-X), as the lesson has him,
@@ -99,6 +100,12 @@ const watch = (lens: ShotSpec['lens'], from: Vec3): Extract<ShotSpec, { kind: 'w
 type Composable = Extract<ShotSpec, { compose?: [number, number] }>
 // A shot composed: its subject at that point of the picture (composition.ts); an orbit shot moving
 // on to `to` over its length.
+// Shot as a film (2026-12-13): a camera beside the craft placed by the Sun (shots.ts's sunAngle) -
+// about 100 degrees round from it the light rakes across the hull, about 150 it comes against the
+// camera and draws the craft's edges.
+const SIDE_LIGHT = 105
+const AGAINST_LIGHT = 150
+const lit = (spec: Extract<ShotSpec, { kind: 'orbit' }>, sunAngle: number): Extract<ShotSpec, { kind: 'orbit' }> => ({ ...spec, sunAngle })
 const framed = <S extends Composable>(spec: S, compose: [number, number], to?: Extract<ShotSpec, { kind: 'orbit' }>['to']): S => ({ ...spec, compose, ...(to ? { to } : {}) })
 // A beat: a shot pinned to its stretch of the mission (with the shots for its takes, if it is played
 // as takes).
@@ -117,13 +124,17 @@ export const STATION_SHOTS: Record<string, StationShots> = {
   earthOrbit: {
     focus: 'columbia',
     shots: takes(
-      framed(orbit('normal', [110, 120, 12]), [-0.3, 0.15], { azimuth: 95 }),
+      // Low beside it, the light raking along the stack, Earth's limb behind.
+      framed(lit(orbit('normal', [110, 0, 6]), SIDE_LIGHT), [-0.3, 0.15], { azimuth: 25 }),
       // From the console, leaning in to the window: Earth's horizon, down at the ground, ahead.
       { ...inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_SIDE_WINDOW, COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD]), lean: COLUMBIA_AT_WINDOW },
-      framed(orbit('tele', [350, 60, 10]), [0.3, 0.2], { distance: 260 }),
-      framed(orbit('normal', [110, 150, 25]), [0.3, -0.15], { azimuth: 125 }),
+      // Against the Sun, a long lens: the stack's edges alight over the bright Earth.
+      framed(lit(orbit('tele', [350, 0, 4]), AGAINST_LIGHT), [0.3, 0.2], { distance: 260 }),
+      // From under it, the light from the other side.
+      framed(lit(orbit('normal', [110, 0, -14]), -SIDE_LIGHT), [0.3, -0.15], { azimuth: -30 }),
       body('ultraWide', 'earth', 0.08, 0.6),
-      framed(orbit('wide', [55, 300, 30]), [-0.25, -0.2], { azimuth: 330 }),
+      // Close, swinging round toward the light: a glint running down the hull.
+      framed(lit(orbit('wide', [55, 0, 20]), -125), [-0.25, -0.2], { azimuth: -35 }),
       hull('wide', SIVB_SIDE_EYE, CM_NOSE),
     ),
   },
@@ -135,7 +146,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     shots: [shot(orbit('normal', [90, 120, 10]), 10)],
     pinned: [
       // The whole stack over Earth's limb, before the burn: arcing slowly round it.
-      { from: T(2, 44), to: T(2, 44, 16), spec: { ...orbit('normal', [110, 120, 12]), to: { azimuth: 100 }, compose: [-0.3, 0.15] }, seconds: 16 },
+      { from: T(2, 44), to: T(2, 44, 16), spec: { ...lit(orbit('normal', [110, 0, 8]), SIDE_LIGHT), to: { azimuth: 20 }, compose: [-0.3, 0.15] }, seconds: 16 },
       // The J-2 lighting - to the real-time window's end exactly: the tour jumps on in mission time
   // there (a new take, a cut), and a beat across it would be cut in two.
       { from: T(2, 44, 16), to: T(2, 44, 36.2), spec: { ...detail('normal', SIVB_ENGINE, [40, 25, -10]), compose: [0.25, 0] }, seconds: 20 },
@@ -145,11 +156,11 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // across the cabin to the right window, and back.
       { from: T(2, 46), to: T(2, 47, 40), spec: inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_ACROSS, COLUMBIA_CONSOLE]), seconds: 7 },
       // From beside to the end of the burn, arcing toward its front.
-      { from: T(2, 47, 40), to: T(2, 50, 10), spec: { ...orbit('wide', [55, 100, 8]), to: { azimuth: 70 }, compose: [-0.3, 0.1] }, seconds: 10 },
+      { from: T(2, 47, 40), to: T(2, 50, 10), spec: { ...lit(orbit('wide', [55, 0, 10]), -SIDE_LIGHT), to: { azimuth: 25 }, compose: [-0.3, 0.1] }, seconds: 10 },
       // On the way: Earth behind it, smaller as it climbs.
       { from: T(2, 50, 10), to: T(2, 54), spec: body('ultraWide', 'earth', 0.08, 0.6), seconds: 15 },
-      // From ahead and above, looking back: the stack coming on, Earth under it, arcing round.
-      { from: T(2, 54), to: T(2, 58), spec: { ...orbit('normal', [120, 150, 35]), to: { azimuth: 120 }, compose: [-0.3, -0.15] }, seconds: 16 },
+      // From above, the light raking across it, Earth falling away under it, arcing round.
+      { from: T(2, 54), to: T(2, 58), spec: { ...lit(orbit('normal', [120, 0, 30]), SIDE_LIGHT), to: { azimuth: -30 }, compose: [-0.3, -0.15] }, seconds: 16 },
     ],
   },
   // Out of the third stage: Columbia parting from it (3:15:23), turning round, docking with Eagle in
@@ -158,7 +169,9 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'columbia',
     shots: [shot(orbit('normal', [80, 80, 15]), 10)],
     pinned: [
-      beat(T(3, 15), T(3, 15, 45), framed(orbit('normal', [140, 100, 15]), [-0.25, -0.1], { azimuth: 80 })),
+      beat(T(3, 15), T(3, 15, 12), framed(orbit('normal', [140, 100, 15]), [-0.25, -0.1], { azimuth: 80 })),
+      // The panels thrown off (3:15:23): Columbia backing off the open adapter, Eagle standing in it.
+      beat(T(3, 15, 12), T(3, 15, 45), framed(lit(orbit('tele', [200, 0, 25]), SIDE_LIGHT), [0.2, -0.1])),
       beat(T(3, 15, 45), T(3, 23, 40), framed(orbit('wide', [45, 160, 25]), [0.25, -0.15], { azimuth: 200 })),
       // The last of the approach over Columbia's shoulder, along its nose to Eagle; then the probe
       // meeting Eagle's drogue, close.
@@ -176,8 +189,11 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'columbia',
     shots: [shot(orbit('normal', [70, 120, 15]), 10)],
     pinned: [
-      beat(T(4, 40), T(14, 0), body('wide', 'earth', 0.1, 0.5)),
-      beat(T(14, 0), T(26, 0), framed(orbit('normal', [70, 120, 15]), [-0.3, 0.15], { azimuth: 150 })),
+      // Small over Earth, then moving in until its side fills the picture, the light across it.
+      beat(T(4, 40), T(14, 0), { ...body('wide', 'earth', 0.1, 0.5), approach: { distance: 45, elevation: 10, sunAngle: SIDE_LIGHT } } as ShotSpec),
+      // The reverse: from its other side, the light still across it, now from the far side - the
+      // craft on the other third of the picture.
+      beat(T(14, 0), T(26, 0), framed(lit(orbit('normal', [70, 0, 15]), -SIDE_LIGHT), [0.3, 0.15], { distance: 60 })),
       beat(T(26, 0), T(40, 0), hull('ultraWide', SM_SIDE_EYE, CM_NOSE)),
       beat(T(40, 0), T(58, 0), framed(orbit('tele', [300, 40, 10]), [0.3, 0.1], { distance: 200 })),
       beat(T(58, 0), T(72, 0), body('longTele', 'moon', 0.03, 0.3)),
@@ -210,7 +226,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     shots: takes(
       framed(orbit('normal', [60, 60, 20]), [-0.3, 0.1], { azimuth: 90 }),
       // From below, close by a footpad: its legs out, the Moon beyond.
-      framed(detail('wide', FOOTPAD_EYE, [12, 40, -15]), [-0.2, 0.1]),
+      framed(detail('wide', FOOTPAD_EYE, [7, 40, -15]), [-0.2, 0.1]),
       framed(orbit('longTele', [1500, 250, 5]), [0.3, 0.2]),
       framed(orbit('tele', [300, 200, 10]), [-0.3, 0.15], { distance: 220 }),
     ),
@@ -317,7 +333,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'eagle',
     shots: [shot(orbit('normal', [70, 30, 15]), 10)],
     pinned: [
-      beat(T(125, 15), T(128, 2, 30), framed(orbit('normal', [70, 30, 15]), [-0.3, 0.1]), {
+      beat(T(125, 15), T(127, 46), framed(orbit('normal', [70, 30, 15]), [-0.3, 0.1]), {
         takes: takes(
           framed(orbit('normal', [70, 30, 15]), [-0.3, 0.1], { azimuth: 60 }),
           framed(orbit('longTele', [1500, 120, -3]), [0.3, 0.2]),
@@ -327,8 +343,13 @@ export const STATION_SHOTS: Record<string, StationShots> = {
           framed(orbit('wide', [45, 200, 25]), [0.25, -0.2], { azimuth: 230 }),
         ),
       }),
-      // Eagle coming in, seen from Columbia's window (its cockpit has no open view that way).
-      beat(T(128, 2, 30), T(128, 2, 55), framed(watch('normal', COLUMBIA_WINDOW), [0.2, 0.05])),
+      // Slowed (15 times real time): Eagle braking and turning its roof to Columbia, then
+      // stationkeeping and moving onto the docking axis, the two from outside; then coming in, from
+      // the side on a long lens, the light across them (from Columbia's window Eagle, some 15 to 30 m
+      // off, filled the picture past reading).
+      beat(T(127, 46), T(127, 52, 5), framed(orbit('wide', [40, 30, 15]), [-0.3, 0.1], { azimuth: 60 })),
+      beat(T(127, 52, 5), T(127, 58), framed(orbit('normal', [60, 150, 10]), [-0.2, 0.05]), { subject: 'columbia' }),
+      beat(T(127, 58), T(128, 2, 55), framed(lit(orbit('tele', [220, 0, 8]), SIDE_LIGHT), [0.2, 0.05]), { subject: 'columbia' }),
       beat(T(128, 2, 55), T(128, 3, 20), framed(orbit('normal', [45, 90, 12]), [-0.2, 0.1]), { subject: 'columbia' }),
       beat(T(128, 3, 20), T(130, 9, 27.2), framed(orbit('tele', [300, 60, 8]), [0.3, 0.2]), {
         subject: 'columbia',
@@ -339,7 +360,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
           shot(framed(orbit('longTele', [1500, 240, 5]), [0.3, 0.2]), 7, 'columbia'),
         ],
       }),
-      beat(T(130, 9, 27.2), T(130, 10, 30), framed(orbit('normal', [70, 130, 15]), [-0.3, 0.1], { azimuth: 110 }), { subject: 'columbia' }),
+      beat(T(130, 9, 27.2), T(130, 11, 30), framed(orbit('normal', [70, 130, 15]), [-0.3, 0.1], { azimuth: 110 }), { subject: 'columbia' }),
     ],
   },
   // Home: over the Moon's far side, the engine lighting (135:23:42.28), the Moon falling behind, the

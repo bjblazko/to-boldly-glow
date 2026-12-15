@@ -27,6 +27,14 @@ describe('a trajectory track', () => {
     expect(sampleTrack(track, -1)).toBeNull()
     expect(sampleTrack(track, 31)).toBeNull()
   })
+
+  it('bends as the path does right from its first and last points: a fall under constant pull, exact to a millimetre', () => {
+    // x = t^2 / 2 km (a constant pull), sampled every 10 s.
+    const fall = (t: number) => (t * t) / 2
+    const track = parseTrack(records(...[0, 10, 20, 30].map((t) => [t, fall(t), 0, 0])))
+    expect(Math.abs(sampleTrack(track, 5)![0] - fall(5))).toBeLessThan(1e-6)
+    expect(Math.abs(sampleTrack(track, 25)![0] - fall(25))).toBeLessThan(1e-6)
+  })
 })
 
 describe("Apollo 11's trajectory", () => {

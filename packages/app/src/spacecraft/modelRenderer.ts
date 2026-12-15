@@ -18,6 +18,8 @@ const MODEL_VERTEX_BUFFERS: GPUVertexBufferLayout[] = [
       { shaderLocation: 3, offset: 32, format: 'float32' },
     ],
   },
+  // Its hard edges, for its used look (modelFile.ts's edges; zeros: none).
+  { arrayStride: 8, attributes: [{ shaderLocation: 4, offset: 0, format: 'float16x4' }] },
 ]
 
 // How a model is shown this frame.
@@ -28,6 +30,8 @@ export interface ModelPose {
   toSun: Vec3
   // 0: assembled, 1: taken fully apart (each assembly moved by its offset).
   explode: number
+  // How strongly the relief map (the detail texture) tilts the light (bumpShader.ts); none if absent.
+  bump?: number
   // The assembly picked out (-1: none), and how strongly (0 hides the effect).
   highlight: { assembly: number; strength: number }
   // How strong the sunlight and the shadowless fill are; a texture that is a photo of something
@@ -156,7 +160,7 @@ export class ModelRenderer {
 
   private constructor(
     private readonly context: ModelContext,
-    private readonly mesh: { pipeline: GPURenderPipeline; vertex: GPUBuffer; index: GPUBuffer; format: GPUIndexFormat; indexCount: number; uniforms: GPUBuffer },
+    private readonly mesh: { pipeline: GPURenderPipeline; vertex: GPUBuffer; edges: GPUBuffer; index: GPUBuffer; format: GPUIndexFormat; indexCount: number; uniforms: GPUBuffer },
     private readonly draws: Draw[],
     private readonly shape: { cutaway: Cutaway; middle: Vec3; radius: number; shadowMap: ModelShadowMap | null },
   ) {}
@@ -191,7 +195,7 @@ export class ModelRenderer {
     const light = pose.light ?? SUNLIT
     values.set([...pose.toSun, light.sun], 32)
     values.set([viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], 1], 36)
-    values.set([light.fill, light.wear ?? 0, pose.explode, 0], 40)
+    values.set([light.fill, light.wear ?? 0, pose.explode, pose.bump ?? 0], 40)
     const cut = pose.cut ?? 0
     const { cutaway } = this.shape
     values.set([pose.highlight.assembly, pose.highlight.strength, cut > 0 ? 1 : 0, cutaway.bottom + cut * cutaway.reach], 44)
@@ -234,6 +238,7 @@ export class ModelRenderer {
   draw(pass: GPURenderPassEncoder): void {
     pass.setPipeline(this.mesh.pipeline)
     pass.setVertexBuffer(0, this.mesh.vertex)
+    pass.setVertexBuffer(1, this.mesh.edges)
     pass.setIndexBuffer(this.mesh.index, this.mesh.format)
     for (const { bindGroup, firstIndex, indexCount } of this.draws) {
       pass.setBindGroup(0, bindGroup)
@@ -296,15 +301,18 @@ function bindTexture({ device, sampler, shadows, noDetail }: ModelContext, { pip
 }
 
 // Buffer sizes must be multiples of 4 bytes: an odd count of 16-bit indices is padded.
-function uploadMesh(device: GPUDevice, { vertices, indices, description }: ModelData): { vertex: GPUBuffer; index: GPUBuffer; format: GPUIndexFormat } {
+function uploadMesh(device: GPUDevice, { vertices, indices, description, edges }: ModelData): { vertex: GPUBuffer; edges: GPUBuffer; index: GPUBuffer; format: GPUIndexFormat } {
   const vertex = device.createBuffer({ label: 'model vertices', size: vertices.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST })
   device.queue.writeBuffer(vertex, 0, vertices)
+  // A model without edges gets zeros (a new buffer is): no edge anywhere.
+  const edgeBuffer = device.createBuffer({ label: 'model edges', size: Math.max(8, description.vertexCount * 8), usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST })
+  if (edges) device.queue.writeBuffer(edgeBuffer, 0, edges)
   const indexBytes = Math.ceil(indices.byteLength / 4) * 4
   const index = device.createBuffer({ label: 'model indices', size: indexBytes, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST })
   const padded = new Uint8Array(indexBytes)
   padded.set(new Uint8Array(indices.buffer, indices.byteOffset, indices.byteLength))
   device.queue.writeBuffer(index, 0, padded)
-  return { vertex, index, format: description.indexFormat }
+  return { vertex, edges: edgeBuffer, index, format: description.indexFormat }
 }
 
 // The Moon region's maps (bindings 6 to 8), or the plain texel in their place.

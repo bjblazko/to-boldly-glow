@@ -2,7 +2,7 @@ import { mat4, vec3 } from 'gl-matrix'
 import { glance, handheld, leaning } from './cabinMoves'
 import type { Vec3 } from '../../math/tuples'
 import type { Framing } from './chaseShot'
-import { composeFraming } from './composition'
+import { composeFraming, inVisible, keptWhole, WHOLE_PICTURE, type Visible } from './composition'
 
 // The tour's shots: what a camera does for a few seconds. Lenses as on 35 mm film (vertical field
 // of view 2 atan(12 / f)). Kinds:
@@ -30,9 +30,13 @@ type Composed = { compose?: [number, number] }
 type Moving = { to?: { distance?: number; azimuth?: number; elevation?: number } }
 
 export type ShotSpec =
-  | ({ kind: 'orbit'; lens: Lens; distance: number; azimuth: number; elevation: number; drift?: number } & Composed & Moving)
+  // `sunAngle`: placed by the Sun instead (degrees round from it, across the orbit's plane: about 100
+  // the light from the side, about 150 against it), `azimuth` and a move's then counted from there.
+  | ({ kind: 'orbit'; lens: Lens; distance: number; azimuth: number; elevation: number; drift?: number; sunAngle?: number } & Composed & Moving)
   // aside: where the body sits, a share of half the picture's height off the middle (0.5 if not given).
-  | { kind: 'body'; lens: Lens; body: 'earth' | 'moon' | 'sun'; share: number; aside?: number }
+  // `approach`: moving in over the shot to beside the craft (m off it, elevation and angle round from
+  // the Sun as an orbit shot's), on one lens - a move, not a zoom.
+  | { kind: 'body'; lens: Lens; body: 'earth' | 'moon' | 'sun'; share: number; aside?: number; approach?: { distance: number; elevation: number; sunAngle: number } }
   | { kind: 'hull'; lens: Lens; eye: Vec3; look: Vec3 }
   | ({ kind: 'detail'; lens: Lens; point: Vec3; distance: number; azimuth: number; elevation: number } & Composed)
   // look: the point it looks at (m east, north and over the ground there), the craft where not given;
@@ -77,6 +81,15 @@ export interface ShotContext {
   groundAt?: (east: number, north: number) => number | null
   // A camera beside the craft on the other side from its azimuth (decided once, at the cut).
   flipped?: boolean
+  // Degrees the camera is turned round the craft at the cut, apart from the last shot (cutAngle.ts).
+  turnedBy?: number
+  // Where the Sun stood at the cut, in the craft's orbit frame (sunInFrameOf): a camera placed by
+  // the Sun stays where it put it, going round with the orbit, the light then sweeping over the
+  // craft - rather than the camera circling it with the Sun.
+  sunAtCut?: Vec3
+  // The part of the picture left free by the tour's panel and bar (composition.ts); all of it if
+  // absent (the interface hidden).
+  visible?: Visible
   // Where the subject's own model sits in its frame (the CSM in Columbia's while it turns round for
   // Eagle, say): what a cabin shot's points are measured in.
   model?: mat4
@@ -114,11 +127,19 @@ export const aim = (c: ShotContext): Vec3 => modelPoint(c, c.centre)
 // side: of the shot's azimuth and the one opposite, the one whose view has the Sun nearer to 60
 // degrees off it. Decided once when the shot starts (flipShot), kept while it runs: decided every
 // frame it would jump from side to side where the two are about as good.
+// The cosine of the angle between the camera and the Sun, seen from the craft, a side shot aims
+// for (about 95 degrees), and the one past which it looks mostly at the dark side (about 110).
+const SIDE_LIT = -0.1
+const DARK_SIDE = -0.35
 export function flipShot(spec: ShotSpec, c: ShotContext): boolean {
   if (spec.kind === 'ground') return groundFlip(spec, c)
-  if (spec.kind !== 'orbit' && spec.kind !== 'detail') return false
+  if ((spec.kind !== 'orbit' && spec.kind !== 'detail') || (spec.kind === 'orbit' && spec.sunAngle !== undefined)) return false
   const [a, b] = [orbitDirection(c, spec.azimuth, spec.elevation), orbitDirection(c, spec.azimuth + 180, spec.elevation)]
-  const off = (d: Vec3) => Math.abs(d[0] * c.toSun[0] + d[1] * c.toSun[1] + d[2] * c.toSun[2] - 0.5)
+  // Shot as a film (2026-12-13): the side whose view has the light raking across the hull (60
+  // degrees, lit from the camera's side, left it flat) - but never one looking mostly at its dark
+  // side while the other does not.
+  const toward = (d: Vec3) => d[0] * c.toSun[0] + d[1] * c.toSun[1] + d[2] * c.toSun[2]
+  const off = (d: Vec3) => Math.abs(toward(d) - SIDE_LIT) + (toward(d) < DARK_SIDE ? 2 : 0)
   return off(b) < off(a)
 }
 
@@ -152,6 +173,52 @@ function cabinUp(c: ShotContext, crewUp: Vec3): Vec3 {
   const [o, y] = [inModel(c, [0, 0, 0]), inModel(c, crewUp)]
   const up = vec3.transformMat4(vec3.create(), [y[0] - o[0], y[1] - o[1], y[2] - o[2]], c.turn)
   return unit([up[0], up[1], up[2]])
+}
+
+// The craft's orbit frame: ahead, its side, and up out of the orbit's plane.
+function orbitFrame(c: ShotContext): [Vec3, Vec3, Vec3] {
+  const forward = unit(c.velocity)
+  const side = unit(cross(forward, c.up))
+  return [forward, side, unit(cross(side, forward))]
+}
+
+// The Sun's direction in the orbit frame (ahead, side, up), and back.
+function inOrbitFrame(c: ShotContext, v: Vec3): Vec3 {
+  return orbitFrame(c).map((axis) => axis[0] * v[0] + axis[1] * v[1] + axis[2] * v[2]) as Vec3
+}
+export const sunInFrameOf = (c: ShotContext): Vec3 => inOrbitFrame(c, c.toSun)
+const fromFrame = (c: ShotContext, local: Vec3): Vec3 => {
+  const [f, s, u] = orbitFrame(c)
+  return unit([0, 1, 2].map((k) => f[k] * local[0] + s[k] * local[1] + u[k] * local[2]))
+}
+
+// Where the Sun stands round the craft, as an azimuth of orbitDirection's (degrees).
+export function sunAzimuthOf(c: ShotContext): number {
+  const forward = unit(c.velocity)
+  const side = unit(cross(forward, c.up))
+  const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  return Math.atan2(dot(c.toSun, side), -dot(c.toSun, forward)) / DEG
+}
+
+// Whether the Sun stands above the craft's orbit's plane (the side its up points to).
+export function sunAboveOf(c: ShotContext): boolean {
+  const forward = unit(c.velocity)
+  const up = unit(cross(unit(cross(forward, c.up)), forward))
+  return c.toSun[0] * up[0] + c.toSun[1] * up[1] + c.toSun[2] * up[2] >= 0
+}
+
+// A camera placed by the Sun: its angle to the Sun kept in space (with the Sun far out of the
+// orbit's plane - the burn out of Earth orbit - an angle across the plane alone left the light
+// coming from the camera's side, flat), in the direction nearest the one asked for: round from the
+// Sun across the orbit's plane, over or under it on the Sun's side.
+function sunPlaced(c: ShotContext, spec: Extract<ShotSpec, { kind: 'orbit' }>, turned: number, elevation: number): Vec3 {
+  const sun = c.sunAtCut ? fromFrame(c, c.sunAtCut) : c.toSun
+  const lit = { ...c, toSun: sun }
+  const wanted = orbitDirection(lit, sunAzimuthOf(lit) + spec.sunAngle! + turned - spec.azimuth, sunAboveOf(lit) ? elevation : -elevation)
+  const along = wanted[0] * sun[0] + wanted[1] * sun[1] + wanted[2] * sun[2]
+  const across = unit([0, 1, 2].map((k) => wanted[k] - sun[k] * along))
+  const angle = (spec.sunAngle! + turned - spec.azimuth) * DEG
+  return unit([0, 1, 2].map((k) => sun[k] * Math.cos(angle) + across[k] * Math.abs(Math.sin(angle))))
 }
 
 function litDirection(c: ShotContext, azimuth: number, elevation: number): Vec3 {
@@ -196,32 +263,54 @@ function zoomed(c: ShotContext, eyeKm: Vec3, lookKm: Vec3, share: number): numbe
   return Math.min(lensFov('ultraWide'), Math.max(lensFov('longTele'), fov))
 }
 
+type BodySpec = Extract<ShotSpec, { kind: 'body' }>
+
+// The body behind the craft: the craft `share` of the picture's height, the camera that far off on
+// the far side from the body.
+function behindTheCraft(spec: BodySpec, c: ShotContext): Framing {
+  const middle = aim(c)
+  const target = spec.body === 'sun' ? add(middle, c.toSun, 1e6) : spec.body === 'earth' ? c.earthKm : c.moonKm
+  // The craft `share` of the picture's height: that far off, on the far side from the body, the
+  // body `aside` (a share of half the picture's height) off the middle - toward the Sun's side, so
+  // the craft shows lit rather than black against it.
+  const fov = lensFov(spec.lens)
+  const distance = c.size / (spec.share * 2 * Math.tan(fov / 2))
+  const toBody = unit([target[0] - middle[0], target[1] - middle[1], target[2] - middle[2]])
+  const sunward = [0, 1, 2].map((k) => c.toSun[k] - toBody[k] * (c.toSun[0] * toBody[0] + c.toSun[1] * toBody[1] + c.toSun[2] * toBody[2]))
+  const side = Math.hypot(sunward[0], sunward[1], sunward[2]) > 1e-3 ? unit(sunward) : unit(cross(toBody, c.up))
+  const aside = (spec.aside ?? 0.5) * (fov / 2)
+  const back = unit([0, 1, 2].map((k) => -toBody[k] * Math.cos(aside) + side[k] * Math.sin(aside)))
+  return at(add(middle, back, distance / 1000), middle, c.up, spec.lens)
+}
+
+// Moving in from there to beside the craft (spec.approach): the eye's direction turning round
+// smoothly, its distance shrinking evenly in proportion - slowing as it nears, as a camera flying in
+// does - on the same lens throughout.
+function approached(spec: BodySpec, c: ShotContext): Framing {
+  const to = spec.approach!
+  const [from, end] = [behindTheCraft(spec, c), FRAMINGS.orbit({ kind: 'orbit', lens: spec.lens, distance: to.distance, azimuth: 0, elevation: to.elevation, sunAngle: to.sunAngle }, c)]
+  const middle = aim(c)
+  const off = (f: Framing) => [0, 1, 2].map((k) => f.eyeKm[k] - middle[k]) as Vec3
+  const [a, b] = [off(from), off(end)]
+  const p = progress(c)
+  const direction = unit([0, 1, 2].map((k) => (a[k] / Math.hypot(...a)) * (1 - p) + (b[k] / Math.hypot(...b)) * p))
+  const distance = Math.hypot(...a) * (Math.hypot(...b) / Math.hypot(...a)) ** p
+  return at(add(middle, direction, distance), middle, c.up, spec.lens)
+}
+
 const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>, c: ShotContext) => Framing } = {
   orbit: (spec, c) => {
     const { distance, azimuth, elevation } = moved(spec, c)
-    const direction = litDirection(c, azimuth + (spec.drift ?? 0) * c.seconds, elevation)
+    const turned = azimuth + (spec.drift ?? 0) * c.seconds + (c.turnedBy ?? 0)
+    const direction = spec.sunAngle === undefined ? litDirection(c, turned, elevation) : sunPlaced(c, spec, turned, elevation)
     return at(add(aim(c), direction, distance / 1000), aim(c), c.up, spec.lens)
   },
-  body: (spec, c) => {
-    const middle = aim(c)
-    const target = spec.body === 'sun' ? add(middle, c.toSun, 1e6) : spec.body === 'earth' ? c.earthKm : c.moonKm
-    // The craft `share` of the picture's height: that far off, on the far side from the body, the
-    // body `aside` (a share of half the picture's height) off the middle - toward the Sun's side, so
-    // the craft shows lit rather than black against it.
-    const fov = lensFov(spec.lens)
-    const distance = c.size / (spec.share * 2 * Math.tan(fov / 2))
-    const toBody = unit([target[0] - middle[0], target[1] - middle[1], target[2] - middle[2]])
-    const sunward = [0, 1, 2].map((k) => c.toSun[k] - toBody[k] * (c.toSun[0] * toBody[0] + c.toSun[1] * toBody[1] + c.toSun[2] * toBody[2]))
-    const side = Math.hypot(sunward[0], sunward[1], sunward[2]) > 1e-3 ? unit(sunward) : unit(cross(toBody, c.up))
-    const aside = (spec.aside ?? 0.5) * (fov / 2)
-    const back = unit([0, 1, 2].map((k) => -toBody[k] * Math.cos(aside) + side[k] * Math.sin(aside)))
-    return at(add(middle, back, distance / 1000), middle, c.up, spec.lens)
-  },
+  body: (spec, c) => (spec.approach ? approached(spec, c) : behindTheCraft(spec, c)),
   hull: (spec, c) => at(modelPoint(c, inModel(c, spec.eye)), modelPoint(c, inModel(c, spec.look)), c.up, spec.lens),
   cabin: (spec, c) => cabinFraming(spec, c),
   detail: (spec, c) => {
     const point = modelPoint(c, inModel(c, spec.point))
-    return at(add(point, litDirection(c, spec.azimuth, spec.elevation), spec.distance / 1000), point, c.up, spec.lens)
+    return at(add(point, litDirection(c, spec.azimuth + (c.turnedBy ?? 0), spec.elevation), spec.distance / 1000), point, c.up, spec.lens)
   },
   ground: (spec, c) => {
     if (!c.siteKm || !c.siteUp) return FRAMINGS.orbit({ kind: 'orbit', lens: spec.lens, distance: 60, azimuth: 30, elevation: 10 }, c)
@@ -245,9 +334,19 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
 export function frame(spec: ShotSpec, context: ShotContext): Framing {
   const framing = (FRAMINGS[spec.kind] as (spec: ShotSpec, c: ShotContext) => Framing)(spec, context)
   // Composed on what it shows: the subject, or a detail's part (a ground camera told where to look
-  // looks there).
+  // looks there) - in the part of the picture left free; a craft seen whole kept whole in it.
   const compose = 'compose' in spec ? spec.compose : undefined
   if (!compose || (spec.kind === 'ground' && spec.look)) return framing
   const shown = spec.kind === 'detail' ? modelPoint(context, inModel(context, spec.point)) : aim(context)
-  return composeFraming(framing, shown, compose, context.aspect ?? 16 / 9)
+  return composed(framing, { shown, compose, whole: spec.kind === 'orbit' }, context)
+}
+
+// Turned so what it shows lands on its point of the part seen; a craft seen whole (beside it in
+// orbit) first kept whole in that part.
+function composed(framing: Framing, { shown, compose, whole }: { shown: Vec3; compose: [number, number]; whole: boolean }, context: ShotContext): Framing {
+  const [aspect, visible] = [context.aspect ?? 16 / 9, context.visible ?? WHOLE_PICTURE]
+  if (!whole) return composeFraming(framing, shown, inVisible(compose, visible), aspect)
+  // Its half size, and a fifth more: from close by its near end looms larger than a sphere round it.
+  const kept = keptWhole(framing, { subjectKm: shown, radiusM: context.size * 0.6 }, visible, aspect)
+  return composeFraming(kept.framing, shown, inVisible(compose, visible, kept.extent), aspect)
 }

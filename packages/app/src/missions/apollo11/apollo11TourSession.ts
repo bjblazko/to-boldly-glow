@@ -4,7 +4,7 @@ import type { CameraLens } from '../../camera/cameraLens'
 import { NO_LENS_SHIFT, VERTICAL_FOV_RADIANS, type Viewpoint } from '../../camera/viewpoint'
 import type { DisplaySettings, LessonDisplaySnapshot } from '../../hud/displaySettings'
 import { msg } from '../../i18n/i18n'
-import { besideColumnShift } from '../../learn/lessonFrame'
+import { tourRoom } from '../../learn/lessonFrame'
 import type { Vec3 } from '../../math/tuples'
 import type { ScenePlayer } from '../../scene/scenePlayers'
 import type { SceneLayout } from '../../scene/sceneLayout'
@@ -20,8 +20,11 @@ import { APOLLO11_STATIONS } from './apollo11Stations'
 import { loadApollo11Trajectory } from './apollo11Trajectory'
 import { worldFloorUnits, type Framing } from './chaseShot'
 import { tourCamera, type ShotMemory, type TourCamera } from './apollo11Camera'
+import type { ShotView } from './cutAngle'
 import type { Site } from './lunarGround'
 import { exposeStoryboard } from './storyboardHook'
+import { missionClock, missionMark, missionWhen } from './missionTime'
+import { timecode } from '../scrubControls'
 
 export interface Apollo11TourParts {
   camera: CameraDirector
@@ -45,6 +48,8 @@ interface Running {
   rate: number
   // The running shot's directions, kept for as long as it runs.
   shot: ShotMemory | null
+  // Where the last frame saw its craft from, to cut away from (cutAngle.ts).
+  last?: ShotView
   // The ground's height at Tranquility Base, for cameras standing on it (once its terrain is in).
   groundAt?: (east: number, north: number) => number | null
 }
@@ -63,13 +68,6 @@ const STATION_STARTS = APOLLO11_STATIONS.map((_, i) => APOLLO11_STATIONS.slice(0
 
 function prefersReducedMotion(): boolean {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-}
-
-// "102:45:40" from seconds.
-export function formatGet(get: number): string {
-  const whole = Math.max(0, Math.floor(get))
-  const [h, m, s] = [Math.floor(whole / 3600), Math.floor((whole % 3600) / 60), whole % 60]
-  return `${String(h).padStart(3, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
 // Runs the Apollo 11 tour: takes the camera and the scene from the explore view, plays the
@@ -146,7 +144,8 @@ export class Apollo11TourSession implements ScenePlayer {
     const moment = advance(running, deltaSeconds)
     running.groundAt = this.craft.groundHeight ?? undefined
     const station = APOLLO11_STATIONS[moment.stationIndex]
-    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, piece: moment.piece, inOrbit: station.maxRate !== undefined, aspect: globalThis.innerWidth / Math.max(1, globalThis.innerHeight) }, running)
+    const room = screenRoom()
+    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, piece: moment.piece, inOrbit: station.maxRate !== undefined, aspect: globalThis.innerWidth / Math.max(1, globalThis.innerHeight), visible: room.visible }, running)
     const focus: Craft = camera?.subject ?? 'columbia'
     running.subject = focus
     running.camera = camera
@@ -187,7 +186,7 @@ export class Apollo11TourSession implements ScenePlayer {
     const look = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), framing.lookKm, framing.eyeKm))
     const { lens, camera } = this.parts
     lens.fov = framing.fov
-    lens.lensShift = besideColumnShift(globalThis.innerWidth, globalThis.innerHeight)
+    lens.lensShift = screenRoom().lensShift
     // The orbit camera turns about a point ahead along the look, as far as its zoom floor: what it
     // looks at is drawn in the metre pass, so the floor can follow the ground alone.
     const floor = worldFloorUnits(groundKm(running.scene, framing.eyeKm))
@@ -200,7 +199,7 @@ export class Apollo11TourSession implements ScenePlayer {
   private status(running: Running, moment: ClockMoment, focus: Craft): string {
     const motion = running.scene.motion(focus)
     const height = motion ? `${Math.round(motion.altitudeKm).toLocaleString()} km` : ''
-    return `GET ${formatGet(moment.get)} · ${height}`
+    return `${missionClock(moment.get, msg.missions.apollo11.time.day)} · ${height}`
   }
 
   private arrived(index: number): void {
@@ -277,17 +276,24 @@ function scrubbable(running: Running): Scrubbable {
       running.rate = rate
       running.clock.setPaused(true)
     },
-    readout: () => `GET ${formatGet(running.clock.moment.get)} · ${stations[running.clock.moment.stationIndex].title}`,
+    headline: () => missionClock(running.clock.moment.get, msg.missions.apollo11.time.day),
+    readout: () => `${msg.missions.apollo11.time.afterLaunch} · ${msg.missions.apollo11.time.tour} ${timecode(running.clock.position)}`,
   }
 }
 
 function outline(): TourOutline {
   const texts = msg.missions.apollo11.stations
-  return { id: 'apollo11', stations: APOLLO11_STATIONS.map((station) => ({ title: texts[station.id as keyof typeof texts].title, mark: formatGet(station.from).slice(0, 3).replace(/^0+(?=\d)/, '') + ' h' })) }
+  return { id: 'apollo11', stations: APOLLO11_STATIONS.map((station) => ({ title: texts[station.id as keyof typeof texts].title, mark: missionMark(station.from, msg.missions.apollo11.time) })) }
 }
 
 function card(index: number): StationCard {
   const station = APOLLO11_STATIONS[index]
   const text = msg.missions.apollo11.stations[station.id as keyof typeof msg.missions.apollo11.stations]
-  return { title: text.title, text: text.text, when: `GET ${formatGet(station.from)}` }
+  return { title: text.title, text: text.text, when: `${missionWhen(station.from, msg.missions.apollo11.time.day)} ${msg.missions.apollo11.time.afterLaunch}` }
+}
+
+// The tour's room on the screen: beside its panel and above its bar, or all of it with the
+// interface hidden (More, or H).
+function screenRoom(): ReturnType<typeof tourRoom> {
+  return tourRoom(globalThis.innerWidth, globalThis.innerHeight, globalThis.document?.body?.hasAttribute('data-ui-hidden') ?? false)
 }

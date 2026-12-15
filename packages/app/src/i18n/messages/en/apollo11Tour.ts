@@ -5,6 +5,8 @@
 export const apollo11Tour = {
   title: 'Apollo 11: to the Moon and back, at true scale',
   meta: 'Earth orbit to splashdown on the real path · 14 stations · about 22 minutes',
+  // Mission time in days, hours, minutes (missionTime.ts), and where the tour itself is.
+  time: { day: 'd', decimal: '.', afterLaunch: 'after launch', tour: 'Tour' },
   stations: {
     earthOrbit: {
       title: 'In Earth orbit',
