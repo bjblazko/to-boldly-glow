@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Apollo 11 tour: Columbia no longer jumps up and down beside Eagle at the undocking - Eagle's own path took up with a slope from one neighbour alone, missing the orbit's bend by up to 6 m for the first seconds; a path's ends now bend as it does (a parabola through three evenly spaced points).
 - Apollo 11 tour, transposition and docking: the adapter's panels gone at once at the separation, at a cut, instead of dissolving into a dotted screen; Columbia's turn round and its way back in to Eagle slowed to twelve times real time (40 s instead of a few seconds). A station's windows can now run at a rate of their own.
 - Eagle's footpads in gold foil all over (NASSP mapped half of each onto the black patch of its foil sheet, a hard line through every pad); the close-up of a footpad aims at the forward one, close, not at the empty space between two legs.
 - Apollo 11 tour: a cut to a craft from nearly the same angle and at nearly the same size is turned round it at least 50° apart (judged along the craft's length, as round hulls look the same from either side); the coast's opening move is answered by a reverse shot.
