@@ -2,6 +2,7 @@ import type { Vec3 } from '../../math/tuples'
 import { msg } from '../../i18n/i18n'
 import type { VehicleConfig } from '../vehicle/vehicleConfig'
 import { eyeLookingAt, VEHICLE_ROOM_FACING, vehicleShot, type VehicleFrame } from '../vehicle/vehicleCamera'
+import { lookedName, USED_LOOK, USED_SURFACE_WEAR } from '../../spacecraft/modelLook'
 
 // The assemblies of Eagle's two models (see the data pipeline's apollo/lmParts.ts and
 // apollo/lmNassp.ts): the outside and the cockpit - Project Apollo - NASSP's - with our tanks and
@@ -81,7 +82,8 @@ const OUTSIDE_MATERIALS = {
 export const EAGLE: VehicleConfig = {
   models: [
     { url: 'models/eagle', name: 'lm', materials: OUTSIDE_MATERIALS },
-    { url: 'models/eagle', name: 'cockpit', light: CABIN_LIGHT, lamps: CABIN_LAMPS, materials: CABIN_MATERIALS },
+    // In its used look where built so (spacecraft/modelLook.ts).
+    { url: 'models/eagle', name: lookedName('cockpit', true), light: USED_LOOK ? { ...CABIN_LIGHT, wear: USED_SURFACE_WEAR } : CABIN_LIGHT, lamps: CABIN_LAMPS, materials: CABIN_MATERIALS },
   ],
   // One turn every ninety seconds, starting with its front (the ladder) to the camera's side.
   turntable: { secondsPerTurn: 90, startAngle: 0, stageSeconds: 2.4 },

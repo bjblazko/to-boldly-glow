@@ -2,6 +2,7 @@ import { HINGE_WGSL } from './modelHinge'
 import { RELIEF_WGSL } from './reliefShader'
 import { SPACE_LIGHT_WGSL } from './spaceLightShader'
 import { BUMP_WGSL } from './bumpShader'
+import { WORN_EDGE_WGSL } from './wornEdgeShader'
 
 // A textured model lit by the Sun: Lambert with a soft highlight, a faint fill so the shadowed side
 // keeps its shape, and both faces of every triangle drawn (the model's thin sheets - the dish, the
@@ -72,6 +73,7 @@ struct Uniforms {
 ${RELIEF_WGSL}
 ${SPACE_LIGHT_WGSL}
 ${BUMP_WGSL}
+${WORN_EDGE_WGSL}
 ${HINGE_WGSL}
 
 @group(0) @binding(0) var<uniform> uni: Uniforms;
@@ -92,6 +94,8 @@ struct VertexInput {
   @location(1) normal: vec3f,
   @location(2) uv: vec2f,
   @location(3) assembly: f32,
+  // Its hard edges (wornEdgeShader.ts; zeros: none).
+  @location(4) edge: vec4f,
 }
 
 struct VertexOutput {
@@ -103,6 +107,7 @@ struct VertexOutput {
   // The point in the model's own frame, after the exploded view moved it, and its normal there.
   @location(4) local: vec3f,
   @location(5) localNormal: vec3f,
+  @location(6) edge: vec4f,
 }
 
 @vertex
@@ -118,6 +123,7 @@ fn vs(vert: VertexInput) -> VertexOutput {
   out.assembly = assembly;
   out.local = moved;
   out.localNormal = hinged(assembly, vert.normal, 0.0);
+  out.edge = vert.edge;
   return out;
 }
 
@@ -277,6 +283,10 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
   var normal = normalize(in.normal);
   if (!frontFacing) { normal = -normal; }
   if (uni.look.w > 0.0) { normal = bumpNormal(normal, in.worldPosition, in.uv); }
+  // Called where every pixel runs alike (it takes derivatives).
+  let worn = wornAt(in.edge, in.worldPosition, normal, albedo, in.local, footprint);
+  normal = worn.normal;
+  albedo = worn.albedo;
   var shade = 1.0;
   if (uni.space.w > 2.5) {
     let ground = blendedGround(in, albedo, footprint, frontFacing);

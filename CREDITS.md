@@ -297,8 +297,8 @@ inside - the crew's notes on the walls - is part of the scanned object.
 
 ## Apollo: Eagle, the lunar module
 
-Eagle's outside and cockpit (`packages/app/public/models/eagle/`: `lm.*`, `cockpit.*` and
-`nassp/`) are converted from Project Apollo - NASSP's lunar module
+Eagle's outside and cockpit (`packages/app/public/models/eagle/`: `lm.*`, `cockpit.*`, its used look
+`cockpit-used.*` - the same mesh with its hard edges marked for rounding and wear - and `nassp/`) are converted from Project Apollo - NASSP's lunar module
 (https://github.com/orbiternassp/NASSP, the Apollo add-on for the Orbiter space flight simulator),
 GNU General Public License, version 2 or later (`packages/app/public/licenses/nassp.txt`), used here
 under version 3 or later with the rest of To Boldly Glow. "Or later": NASSP's source files say so in
