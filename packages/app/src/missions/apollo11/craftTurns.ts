@@ -1,4 +1,4 @@
-import { vec3, type mat4 } from 'gl-matrix'
+import { mat4, quat, vec3 } from 'gl-matrix'
 import { DOCKED_LM_Y } from '../../learn/apolloRoute/closeupChoreography'
 import type { Vec3 } from '../../math/tuples'
 import type { Apollo11Scene } from './apollo11Scene'
@@ -18,11 +18,25 @@ export function craftTurns(scene: Apollo11Scene, cast: CraftCast): { columbia: m
   // Coming down, on the ground and rising its front faces west, as it landed (not along its way).
   // Up to the turn toward Columbia after the ascent (craftAttitude.ts).
   const heading = scene.get < T(124, 40) ? (siteWest(scene) ?? undefined) : undefined
-  const eagle = cast.eagle.frame === 'columbia' ? columbia : eagleAttitude({ get: scene.get, ...eagleMotion, toOther: toward(eagleKm, columbiaKm), heading })
+  const own = eagleAttitude({ get: scene.get, ...eagleMotion, toOther: toward(eagleKm, columbiaKm), heading })
+  const eagle = cast.eagle.frame === 'columbia' ? columbia : towardDocked(own, columbia, scene.get)
   return { columbia, eagle }
 }
 
 const T = (hours: number, minutes: number, seconds = 0) => hours * 3600 + minutes * 60 + seconds
+
+// Before the stationkeeping, where Eagle is posed upside down on Columbia's nose (in its frame:
+// craftChoreography.ts), it turns from its own attitude into that one - its roof to Columbia.
+const ROOF_TURN_SECONDS = 150
+const STATIONKEEPING = T(127, 52, 5.3)
+function towardDocked(own: mat4, columbia: mat4 | null, get: number): mat4 {
+  const s = (get - (STATIONKEEPING - ROOF_TURN_SECONDS)) / ROOF_TURN_SECONDS
+  if (!columbia || s <= 0 || s >= 1) return own
+  const docked = mat4.multiply(mat4.create(), columbia, mat4.fromXRotation(mat4.create(), Math.PI))
+  const [from, to] = [mat4.getRotation(quat.create(), own), mat4.getRotation(quat.create(), docked)]
+  return mat4.fromQuat(mat4.create(), quat.slerp(quat.create(), from, to, s * s * (3 - 2 * s)))
+}
+
 
 
 function toward(from: Vec3 | null, to: Vec3 | null): Vec3 | null {

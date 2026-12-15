@@ -333,7 +333,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'eagle',
     shots: [shot(orbit('normal', [70, 30, 15]), 10)],
     pinned: [
-      beat(T(125, 15), T(128, 2, 30), framed(orbit('normal', [70, 30, 15]), [-0.3, 0.1]), {
+      beat(T(125, 15), T(127, 46), framed(orbit('normal', [70, 30, 15]), [-0.3, 0.1]), {
         takes: takes(
           framed(orbit('normal', [70, 30, 15]), [-0.3, 0.1], { azimuth: 60 }),
           framed(orbit('longTele', [1500, 120, -3]), [0.3, 0.2]),
@@ -343,9 +343,13 @@ export const STATION_SHOTS: Record<string, StationShots> = {
           framed(orbit('wide', [45, 200, 25]), [0.25, -0.2], { azimuth: 230 }),
         ),
       }),
-      // Eagle coming in to Columbia, the two from the side on a long lens, the light across them
-      // (from Columbia's window Eagle, 11 m off, filled the picture past reading).
-      beat(T(128, 2, 30), T(128, 2, 55), framed(lit(orbit('tele', [220, 0, 8]), SIDE_LIGHT), [0.2, 0.05]), { subject: 'columbia' }),
+      // Slowed (15 times real time): Eagle braking and turning its roof to Columbia, then
+      // stationkeeping and moving onto the docking axis, the two from outside; then coming in, from
+      // the side on a long lens, the light across them (from Columbia's window Eagle, some 15 to 30 m
+      // off, filled the picture past reading).
+      beat(T(127, 46), T(127, 52, 5), framed(orbit('wide', [40, 30, 15]), [-0.3, 0.1], { azimuth: 60 })),
+      beat(T(127, 52, 5), T(127, 58), framed(orbit('normal', [60, 150, 10]), [-0.2, 0.05]), { subject: 'columbia' }),
+      beat(T(127, 58), T(128, 2, 55), framed(lit(orbit('tele', [220, 0, 8]), SIDE_LIGHT), [0.2, 0.05]), { subject: 'columbia' }),
       beat(T(128, 2, 55), T(128, 3, 20), framed(orbit('normal', [45, 90, 12]), [-0.2, 0.1]), { subject: 'columbia' }),
       beat(T(128, 3, 20), T(130, 9, 27.2), framed(orbit('tele', [300, 60, 8]), [0.3, 0.2]), {
         subject: 'columbia',
@@ -356,7 +360,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
           shot(framed(orbit('longTele', [1500, 240, 5]), [0.3, 0.2]), 7, 'columbia'),
         ],
       }),
-      beat(T(130, 9, 27.2), T(130, 10, 30), framed(orbit('normal', [70, 130, 15]), [-0.3, 0.1], { azimuth: 110 }), { subject: 'columbia' }),
+      beat(T(130, 9, 27.2), T(130, 11, 30), framed(orbit('normal', [70, 130, 15]), [-0.3, 0.1], { azimuth: 110 }), { subject: 'columbia' }),
     ],
   },
   // Home: over the Moon's far side, the engine lighting (135:23:42.28), the Moon falling behind, the

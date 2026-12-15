@@ -6,8 +6,10 @@ import type { Vec3 } from '../../math/tuples'
 // forward, LOI and DOI braking (the engine forward), Eagle's descent engine-first until it pitches
 // up near the ground, upright on it, the ascent climbing off upward and tipping forward. Between
 // burns the attitudes are plausible, not documented (APPROX): held still against the stars, the
-// long axis across the ecliptic (the passive thermal control attitude), Eagle's roof to Columbia
-// for the rendezvous. Changes of attitude take two minutes.
+// long axis across the ecliptic (the passive thermal control attitude). Eagle on its way up to
+// Columbia points its front at it (its windows and rendezvous radar: the crew tracked Columbia so),
+// its roof away from the Moon; at the stationkeeping it turns its roof to Columbia for the docking
+// (craftTurns.ts). Changes of attitude take two minutes.
 
 const T = (hours: number, minutes: number, seconds = 0) => hours * 3600 + minutes * 60 + seconds
 const TURN_SECONDS = 120
@@ -101,7 +103,15 @@ const climbing: Rule = (k) => {
   const front = k.heading ? vec3.lerp(vec3.create(), k.heading, unit(k.velocity), w) : k.velocity
   return pointing(vec3.lerp(vec3.create(), k.up, unit(k.velocity), w), front)
 }
-const toColumbia: Rule = (k) => pointing(k.toOther ?? k.up, k.up)
+// Its front (+Z) at Columbia, its roof square to that in the orbit's plane: away from the Moon
+// while Columbia is ahead, turning on smoothly as Columbia comes overhead (it was right above at
+// the end of the terminal phase).
+const toColumbia: Rule = (k) => {
+  const front = unit(k.toOther ?? k.velocity)
+  const across = vec3.cross(vec3.create(), k.up, k.velocity)
+  const roof = vec3.cross(vec3.create(), front, across)
+  return pointing(vec3.length(roof) > 1e-9 ? roof : k.up, front)
+}
 
 const EAGLE: [number, Rule][] = [
   [0, descending],
