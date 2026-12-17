@@ -23,7 +23,7 @@ function photo(nasaId: string, caption: keyof typeof TEXT.captions, credit: stri
 
 const STACK: SaturnVPart[] = ['les', 'cm', 'sm', 'sla', 'iu', 'sivb', 'sii', 'sic']
 // Everything but the command module, in the order it was left behind.
-const THROWN_OFF: SaturnVPart[] = ['person', 'sic', 'sicInside', 'sicEngines', 'les', 'sii', 'siiInside', 'siiEngines', 'sivb', 'sivbInside', 'sivbEngine', 'iu', 'sla', 'lm', 'sm']
+const THROWN_OFF: SaturnVPart[] = ['person', 'sic', 'sicInside', 'sicEngines', 'les', 'siiRing', 'sii', 'siiInside', 'siiEngines', 'sivb', 'sivbInside', 'sivbEngine', 'iu', 'sla', 'lm', 'sm']
 
 const CHAPTERS: Chapter[] = [
   chapter('whole', { shot: 'whole', labels: ['person'], heights: true }, {

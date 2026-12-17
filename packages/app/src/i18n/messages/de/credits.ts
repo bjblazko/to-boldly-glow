@@ -7,6 +7,9 @@ export const credits: Messages['credits'] = {
     ownWork: 'Für dieses Projekt gemacht',
   },
   uses: {
+    as506Trajectory: 'Der Aufstieg der Saturn V von der Rampe in den Orbit: ihre gemessenen Orte, Geschwindigkeiten und Beschleunigungen',
+    naip: 'Die Startrampe und das Kap um sie herum, aus der Luft',
+    modis: 'Florida und der Atlantik unter dem Aufstieg, an einem Sommermorgen wie dem des Starts',
     glMatrix: 'Matrizen- und Vektorrechnung für die 3D-Ansicht',
     assemblyScript: 'Seine Laufzeit steckt in den Bahnberechnungen (WebAssembly)',
     rolldown: 'Ein paar Zeilen seiner Modul-Laufzeit, aus dem Bündeln der App',
@@ -39,6 +42,8 @@ export const credits: Messages['credits'] = {
     spdf: 'Die Messwerte der Voyager-Sonden an der Heliopause, 2012 und 2018',
   },
   changes: {
+    as506Trajectory: 'Aus der Tabelle des Berichts zu ausgewählten Zeiten abgeschrieben, dazwischen geglättet, die Lage der Rakete aus den gefühlten Beschleunigungen abgeleitet, mit der Erde gedreht und an unsere Parkbahn angeschlossen.',
+    launchImagery: 'Aus den Aufnahmen von 2019–2023 entfernt, was nach 1969 gebaut wurde (der SpaceX-Turm und die Starship-Anlage an der Rampe, die Halle am Crawlerweg, die Shuttle-Landebahn, ein Solarpark), mit daneben kopiertem Gelände überdeckt; das Meer jenseits der Befliegung aus MODIS ergänzt.',
     solarSystemScope: 'Verkleinert und umbenannt; die Reliefkarten der Gasriesen sind aus ihren Farbkarten abgeleitet.',
     voyagerModel: 'Ins Format der App umgewandelt, in seine Hauptteile zerlegt; ein Aufkleber mit dem NASA-Schriftzug übermalt.',
     cropped: 'Auf die Platte zugeschnitten und verkleinert.',

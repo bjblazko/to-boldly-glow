@@ -88,6 +88,7 @@ export const saturnV = {
     sivbInside: 'Hydrogen and oxygen',
     sivbEngine: 'J-2',
     sii: 'S-II',
+    siiRing: 'S-II aft interstage',
     siiInside: 'Hydrogen above oxygen',
     siiEngines: '5 × J-2',
     sic: 'S-IC',

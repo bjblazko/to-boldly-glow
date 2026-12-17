@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { PICTURES, type DegreeBox, type MetreBox } from './apollo/launch/launchImagery'
+import { METRES_PER_DEGREE, PICTURES, type DegreeBox, type MetreBox } from './apollo/launch/launchImagery'
 import { retouch, type Patch } from './apollo/launch/retouch'
 
 type Point = [number, number]
@@ -57,50 +57,60 @@ async function raw(file: string, size?: number): Promise<Buffer> {
   return (size ? image.resize(size, size) : image).removeAlpha().raw().toBuffer()
 }
 
-// The aerial picture's area outside the survey (black) given the satellite's view of it, faded in.
-async function filled(image: Buffer, box: MetreBox, coast: { buffer: Buffer; box: DegreeBox }): Promise<Buffer> {
+// The satellite's picture of a metre box, at its size.
+async function satelliteUnder(box: MetreBox, coast: { buffer: Buffer; box: DegreeBox }): Promise<Buffer> {
   const { side, pixels } = box
-  const metresPerDegree = { latitude: 110_829.3, longitude: 97_803.9 }
+  const degrees = { longitude: coast.box.east - coast.box.west, latitude: coast.box.north - coast.box.south }
   const [lat0, lon0] = [(coast.box.north + coast.box.south) / 2, (coast.box.west + coast.box.east) / 2]
+  const span = { longitude: side / METRES_PER_DEGREE.longitude, latitude: side / METRES_PER_DEGREE.latitude }
   const crop = {
-    left: Math.round(((-side / 2 / metresPerDegree.longitude + lon0 - coast.box.west) / (coast.box.east - coast.box.west)) * coast.box.width),
-    top: Math.round(((coast.box.north - lat0 - side / 2 / metresPerDegree.latitude) / (coast.box.north - coast.box.south)) * coast.box.height),
-    width: Math.round(((side / metresPerDegree.longitude) / (coast.box.east - coast.box.west)) * coast.box.width),
-    height: Math.round(((side / metresPerDegree.latitude) / (coast.box.north - coast.box.south)) * coast.box.height),
+    left: Math.round(((lon0 - span.longitude / 2 - coast.box.west) / degrees.longitude) * coast.box.width),
+    top: Math.round(((coast.box.north - lat0 - span.latitude / 2) / degrees.latitude) * coast.box.height),
+    width: Math.round((span.longitude / degrees.longitude) * coast.box.width),
+    height: Math.round((span.latitude / degrees.latitude) * coast.box.height),
   }
-  const under = await sharp(coast.buffer, { raw: { width: coast.box.width, height: coast.box.height, channels: 3 } }).extract(crop).resize(pixels, pixels, { kernel: 'cubic' }).blur(2).raw().toBuffer()
-  // The ocean: outside the survey, or the shallows' green-blue; faded into the satellite's darker
-  // blue over the first 2 km from the shore (the lagoons, brown, stay as surveyed).
-  const sea = Buffer.alloc(pixels * pixels)
-  for (let i = 0; i < sea.length; i++) {
+  return sharp(coast.buffer, { raw: { width: coast.box.width, height: coast.box.height, channels: 3 } }).extract(crop).resize(pixels, pixels, { kernel: 'cubic' }).blur(2).raw().toBuffer()
+}
+
+// The ocean (outside the survey, dark, or the shallows' green-blue) as 0, the rest 255.
+function landMask(image: Buffer): Buffer {
+  const land = Buffer.alloc(image.length / 3)
+  for (let i = 0; i < land.length; i++) {
     const [r, g, b] = [image[i * 3], image[i * 3 + 1], image[i * 3 + 2]]
-    sea[i] = r + g + b < 60 || (g - r > 22 && b - r > 12) ? 0 : 255
+    land[i] = r + g + b < 60 || (g - r > 22 && b - r > 12) ? 0 : 255
   }
-  const sigma = (900 / side) * pixels
-  const land = await sharp(sea, { raw: { width: pixels, height: pixels, channels: 1 } }).blur(sigma).extractChannel(0).raw().toBuffer()
+  return land
+}
+
+// The aerial picture's ocean given the satellite's darker blue, faded in over the first 2 km from the
+// shore; outside the survey wholly (the lagoons, brown, stay as surveyed).
+async function filled(image: Buffer, box: MetreBox, coast: { buffer: Buffer; box: DegreeBox }): Promise<Buffer> {
+  const under = await satelliteUnder(box, coast)
+  const land = landMask(image)
+  const near = await sharp(land, { raw: { width: box.pixels, height: box.pixels, channels: 1 } }).blur((900 / box.side) * box.pixels).extractChannel(0).raw().toBuffer()
   const out = Buffer.from(image)
-  for (let i = 0; i < sea.length; i++) {
-    if (sea[i]) continue
-    const empty = image[i * 3] + image[i * 3 + 1] + image[i * 3 + 2] < 12
-    const a = empty ? 1 : Math.max(0, 1 - (land[i] / 255) * 3)
+  for (let i = 0; i < land.length; i++) {
+    if (land[i]) continue
+    const a = image[i * 3] + image[i * 3 + 1] + image[i * 3 + 2] < 12 ? 1 : Math.max(0, 1 - (near[i] / 255) * 3)
     for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(image[i * 3 + c] * (1 - a) + under[i * 3 + c] * a)
   }
   return out
 }
 
+const writeJpeg = (name: string, buffer: Buffer, size: { width: number; height: number }) =>
+  sharp(buffer, { raw: { ...size, channels: 3 } }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(OUT, `launch-${name}.jpg`))
+
 async function main(): Promise<void> {
   mkdirSync(OUT, { recursive: true })
-  const [pad, cape, coast, ocean] = PICTURES
+  const [pad, cape, coast] = PICTURES
   const coastBox = coast.box as DegreeBox
   const coastRaw = { buffer: await sharp(readFileSync(join(CACHE, 'coast.jpg'))).removeAlpha().raw().toBuffer(), box: coastBox }
   const padBox = pad.box as MetreBox
   const capeBox = cape.box as MetreBox
-  const write = (name: string, buffer: Buffer, width: number, height: number, quality: number) =>
-    sharp(buffer, { raw: { width, height, channels: 3 } }).jpeg({ quality, mozjpeg: true }).toFile(join(OUT, `launch-${name}.jpg`))
   const padImage = await retouch(await raw('pad.jpg'), { side: padBox.side, pixels: padBox.pixels }, PAD_PATCHES)
-  await write('pad', padImage, padBox.pixels, padBox.pixels, 82)
+  await writeJpeg('pad', padImage, { width: padBox.pixels, height: padBox.pixels })
   const capeImage = await filled(await retouch(await raw('cape.jpg'), { side: capeBox.side, pixels: capeBox.pixels }, CAPE_PATCHES), capeBox, coastRaw)
-  await write('cape', capeImage, capeBox.pixels, capeBox.pixels, 82)
+  await writeJpeg('cape', capeImage, { width: capeBox.pixels, height: capeBox.pixels })
   await sharp(readFileSync(join(CACHE, 'coast.jpg'))).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, 'launch-coast.jpg'))
   await sharp(readFileSync(join(CACHE, 'ocean.jpg'))).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, 'launch-ocean.jpg'))
   const description = {

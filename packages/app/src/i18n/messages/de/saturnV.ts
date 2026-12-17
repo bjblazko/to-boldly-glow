@@ -86,6 +86,7 @@ export const saturnV: Messages['lessons']['saturnV'] = {
     sivbInside: 'Wasserstoff und Sauerstoff',
     sivbEngine: 'J-2',
     sii: 'S-II',
+    siiRing: 'Zwischenstufe S-IC/S-II',
     siiInside: 'Wasserstoff über Sauerstoff',
     siiEngines: '5 × J-2',
     sic: 'S-IC',

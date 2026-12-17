@@ -6,6 +6,9 @@ export const credits = {
     ownWork: 'Made for this project',
   },
   uses: {
+    as506Trajectory: 'The Saturn V’s climb from the pad to orbit: its measured positions, speeds and accelerations',
+    naip: 'The pad and the Cape round it, from the air',
+    modis: 'Florida and the Atlantic under the climb, on a summer morning like the launch’s',
     glMatrix: 'Matrix and vector math for the 3D view',
     assemblyScript: 'Its runtime is compiled into the orbit calculations (WebAssembly)',
     rolldown: 'A few lines of its module runtime, from bundling the app',
@@ -38,6 +41,8 @@ export const credits = {
     nassp: 'Eagle’s outside and cockpit, the mobile launcher with its tower and arms, and the crawler: their 3D models and textures',
   },
   changes: {
+    as506Trajectory: 'Transcribed from the report’s table at chosen times; smoothed between them, the rocket’s attitude derived from the accelerations it felt, turned with Earth and joined to our parking orbit.',
+    launchImagery: 'Taken out of the 2019–2023 photographs: what was built after 1969 (SpaceX’s tower and the Starship site at the pad, the hangar on the crawlerway, the Shuttle Landing Facility, a solar farm), covered with ground copied from beside it; the ocean beyond the survey filled from MODIS.',
     solarSystemScope: 'Resized and renamed; the gas giants’ relief maps are derived from their color maps.',
     voyagerModel: 'Converted to the app’s format, split into its main parts; a sticker with NASA’s logotype painted over.',
     cropped: 'Cropped to the record and resized.',

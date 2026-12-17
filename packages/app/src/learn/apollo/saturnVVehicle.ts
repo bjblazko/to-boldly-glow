@@ -7,7 +7,7 @@ import { VEHICLE_AZIMUTH, VEHICLE_ROOM_FACING, vehicleShot, type VehicleFrame } 
 export type SaturnVPart =
   | 'les' | 'cm' | 'sm' | 'sla' | 'lm' | 'iu'
   | 'sivb' | 'sivbInside' | 'sivbEngine'
-  | 'sii' | 'siiInside' | 'siiEngines'
+  | 'sii' | 'siiRing' | 'siiInside' | 'siiEngines'
   | 'sic' | 'sicInside' | 'sicEngines'
   | 'person'
 

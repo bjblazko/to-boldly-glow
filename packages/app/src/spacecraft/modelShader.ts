@@ -11,7 +11,7 @@ import { WORN_EDGE_WGSL } from './wornEdgeShader'
 // an inside (the Saturn V) - be cut open: a shell loses the quarter between +X and +Z below the
 // cut's height, its inner face darker, and what is inside shows only there.
 
-export const MAX_ASSEMBLIES = 16
+export const MAX_ASSEMBLIES = 20
 // viewProjection, world, toLight, cameraPosition, look, highlight, then per assembly its offset
 // and its part (kind, visibility).
 // Lamps: a cabin's floodlights (none for a spacecraft in sunlight).

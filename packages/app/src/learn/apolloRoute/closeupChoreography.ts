@@ -42,7 +42,7 @@ const EXPLODE_STEP = 2.5
 const EXPLODES: Partial<Record<ActorModel, Record<string, Vec3>>> = { csm: { cm: [0, EXPLODE_STEP, 0] }, lm: { ascent: [0, EXPLODE_STEP, 0], ascentInside: [0, EXPLODE_STEP, 0] } }
 
 const SATURN_V_SHOWN = ['sivb', 'sivbEngine', 'iu', 'sla']
-const SATURN_V_PARTS = ['les', 'cm', 'sm', 'sla', 'lm', 'iu', 'sivb', 'sivbInside', 'sivbEngine', 'sii', 'siiInside', 'siiEngines', 'sic', 'sicInside', 'sicEngines', 'person']
+const SATURN_V_PARTS = ['les', 'cm', 'sm', 'sla', 'lm', 'iu', 'sivb', 'sivbInside', 'sivbEngine', 'sii', 'siiRing', 'siiInside', 'siiEngines', 'sic', 'sicInside', 'sicEngines', 'person']
 export const LM_DESCENT_PARTS = ['descent', 'descentInside', 'leg0', 'leg1', 'leg2', 'leg3', 'link0', 'link1', 'link2', 'link3', 'probes']
 const SM_PARTS = ['sm', 'smInside', 'sps', 'rcs', 'antenna']
 // Eagle docked to Columbia's nose, upside down to it (turned half round across its axis).

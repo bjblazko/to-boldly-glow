@@ -1,6 +1,6 @@
 {
- "vertexCount": 23281,
- "indexCount": 96228,
+ "vertexCount": 23669,
+ "indexCount": 97380,
  "indexFormat": "uint16",
  "draws": [
   {
@@ -11,7 +11,7 @@
   {
    "texture": "saturnV-palette.png",
    "firstIndex": 13848,
-   "indexCount": 82380
+   "indexCount": 83532
   }
  ],
  "bounds": {
@@ -118,6 +118,15 @@
    "kind": "shell"
   },
   {
+   "id": "siiRing",
+   "explode": [
+    0,
+    4,
+    0
+   ],
+   "kind": "shell"
+  },
+  {
    "id": "siiInside",
    "explode": [
     0,
@@ -185,12 +194,17 @@
   ],
   "sicEngines": [
    0,
-   2.8956000804901123,
+   20.531200408935547,
    0
   ],
   "sii": [
    0,
-   57.08015060424805,
+   59.56934928894043,
+   0
+  ],
+  "siiRing": [
+   0,
+   44.55159950256348,
    0
   ],
   "siiInside": [
@@ -200,7 +214,7 @@
   ],
   "siiEngines": [
    0,
-   44.75150108337402,
+   44.762399673461914,
    0
   ],
   "sivb": [
