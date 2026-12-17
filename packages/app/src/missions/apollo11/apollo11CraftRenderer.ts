@@ -307,6 +307,7 @@ export class Apollo11CraftRenderer {
     for (const slot of this.shown) this.loaded[slot]?.renderer.draw(pass)
     this.drawGroundExtras(pass)
     if (this.plumesShown) this.plumes?.draw(pass)
+    this.pad.drawExhaust(pass)
   }
 }
 

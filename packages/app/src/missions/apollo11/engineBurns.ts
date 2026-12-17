@@ -49,10 +49,12 @@ export interface Nozzle {
   craft: 'columbia' | 'eagle'
   // More than one, side by side (the first stage's and the second's five): their exits.
   exits?: Vec3[]
+  // How much brighter than an engine in vacuum: the F-1s' kerosene flame in the thick air.
+  glow?: number
 }
 const FIVE = (y: number, out: number): Vec3[] => [[0, y, 0], [out, y, 0], [-out, y, 0], [0, y, out], [0, y, -out]]
 export const NOZZLES: Record<Engine, Nozzle> = {
-  f1: { exit: [0, -91.5, 0], exits: FIVE(-91.5, 3.6), radius: 1.85, length: 120, color: [1, 0.62, 0.22], craft: 'columbia' },
+  f1: { exit: [0, -91.5, 0], exits: FIVE(-91.5, 3.6), radius: 1.85, length: 110, color: [1, 0.62, 0.22], craft: 'columbia', glow: 4 },
   j2Five: { exit: [0, -48.4, 0], exits: FIVE(-48.4, 2.7), radius: 0.98, length: 30, color: [0.55, 0.6, 1], craft: 'columbia' },
   j2: { exit: [0, -24.3, 0], radius: 0.98, length: 28, color: [0.55, 0.6, 1], craft: 'columbia' },
   sps: { exit: [0, -0.1, 0], radius: 1.2, length: 16, color: [1, 0.62, 0.32], craft: 'columbia' },

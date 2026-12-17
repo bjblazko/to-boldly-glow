@@ -257,7 +257,9 @@ fn layerAt(eye: vec3f, ray: vec3f, l: Layer, t: f32, through: f32) -> vec4f {
   let p = eye + ray * t;
   let far = 1.0 - smoothstep(60000.0, 140000.0, length(p.xy));
   let thick = cover(p, l.cell, l.amount, 1.0) * far;
-  let alpha = 1.0 - exp(-thick * l.opacity * through);
+  // Seen nearly edge on a thin layer's cells smear into streaks: it thins out there, the haze has it.
+  let edgeOn = smoothstep(0.02, 0.18, abs(ray.z));
+  let alpha = (1.0 - exp(-thick * l.opacity * through)) * edgeOn;
   let sunUp = dot(upAt(p), uni.sun.xyz);
   let lit = mix(0.55, 1.0, clamp(dot(ray, uni.sun.xyz) * 0.5 + 0.5, 0.0, 1.0));
   let underside = select(1.0, mix(0.55, 0.9, sunUp), dot(ray, upAt(p)) > 0.0 && l.opacity > 1.0);

@@ -63,7 +63,7 @@ export function plumesAt(scene: Apollo11Scene, cameraKm: Vec3): Plume[] {
     const way = vec3.normalize(vec3.create(), vec3.transformMat4(vec3.create(), [0, -1, 0], turn))
     return (nozzle.exits ?? [nozzle.exit]).map((point): Plume => {
       const exit = vec3.transformMat4(vec3.create(), point, frame)
-      return { exit: [exit[0], exit[1], exit[2]], way: [way[0], way[1], way[2]], radius: nozzle.radius, length: nozzle.length, color: nozzle.color, strength }
+      return { exit: [exit[0], exit[1], exit[2]], way: [way[0], way[1], way[2]], radius: nozzle.radius, length: nozzle.length, color: nozzle.color, strength: strength * (nozzle.glow ?? 1) }
     })
   })
 }

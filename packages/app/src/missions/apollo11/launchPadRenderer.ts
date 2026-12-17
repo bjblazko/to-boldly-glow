@@ -13,6 +13,8 @@ import { withDaylight } from './apollo11CraftRenderer'
 import { filmLight } from './spaceLight'
 import { ORBIT_INSERTION } from './launchCast'
 import { withPad } from './launchPad'
+import { exhaustAt } from './launchExhaust'
+import { LaunchExhaustRenderer } from './launchExhaustRenderer'
 import { LAUNCHER_BOTTOM_M, padFrame } from './launchSite'
 
 // Pad 39A with the mobile launcher on it (the launcher lesson's model, NASSP's - its own Saturn V
@@ -26,6 +28,8 @@ const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 // Drawn while the camera is within this of the pad (km).
 const NEAR_KM = 80
 const SHADOW_RADIUS_M = 170
+// The clouds' brightness in the Sun (the craft's key light).
+const EXHAUST_LIGHT = 1.0
 const smooth = (get: number, from: number, to: number) => {
   const u = Math.min(1, Math.max(0, (get - from) / (to - from)))
   return u * u * (3 - 2 * u)
@@ -49,6 +53,7 @@ export class LaunchPadRenderer {
   private renderer: ModelRenderer | null = null
   private description: ModelDescription | null = null
   private shown = false
+  private exhaust: LaunchExhaustRenderer | null = null
 
   constructor(private readonly models: ModelContext) {}
 
@@ -63,6 +68,7 @@ export class LaunchPadRenderer {
       const merged = withPad(data, uv, `../../${URL}/launch-pad.jpg`)
       this.description = merged.description
       this.renderer = await ModelRenderer.create(this.models, merged, config.url, { shadows: true })
+      this.exhaust = await LaunchExhaustRenderer.create(this.models.device, this.models.format)
     } catch (error) {
       console.warn('The Apollo 11 tour could not load pad 39A.', error)
     }
@@ -80,7 +86,9 @@ export class LaunchPadRenderer {
   prepare(viewpoint: Viewpoint, scene: Apollo11Scene, cameraKm: Vec3, light: SceneLight): void {
     const world = this.renderer && this.description && scene.get < ORBIT_INSERTION ? this.world(scene, cameraKm) : null
     this.shown = world !== null && Math.hypot(world[12], world[13], world[14]) < NEAR_KM * 1000
-    if (this.shown) this.update(viewpoint, scene, world!, light)
+    if (!this.shown) return
+    this.update(viewpoint, scene, world!, light)
+    this.exhaust?.update(viewpoint, world!, exhaustAt(scene.get), { toSun: light.toSun, light: EXHAUST_LIGHT + light.daylight })
   }
 
   private update(viewpoint: Viewpoint, scene: Apollo11Scene, world: mat4, light: SceneLight): void {
@@ -114,5 +122,10 @@ export class LaunchPadRenderer {
 
   draw(pass: GPURenderPassEncoder): void {
     if (this.shown) this.renderer?.draw(pass)
+  }
+
+  // After everything solid in the metre pass: the clouds are laid over it.
+  drawExhaust(pass: GPURenderPassEncoder): void {
+    if (this.shown) this.exhaust?.draw(pass)
   }
 }
