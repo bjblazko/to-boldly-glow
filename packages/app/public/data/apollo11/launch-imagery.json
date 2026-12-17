@@ -1,0 +1,34 @@
+{
+  "mount": [
+    1,
+    -14
+  ],
+  "pictures": [
+    {
+      "name": "pad",
+      "file": "launch-pad.jpg",
+      "side": 3200
+    },
+    {
+      "name": "cape",
+      "file": "launch-cape.jpg",
+      "side": 25600
+    },
+    {
+      "name": "coast",
+      "file": "launch-coast.jpg",
+      "west": -83.22161553392759,
+      "south": 26.29856350590142,
+      "east": -77.98665046607242,
+      "north": 30.918280494098582
+    },
+    {
+      "name": "ocean",
+      "file": "launch-ocean.jpg",
+      "west": -92,
+      "south": 18,
+      "east": -44,
+      "north": 42
+    }
+  ]
+}
