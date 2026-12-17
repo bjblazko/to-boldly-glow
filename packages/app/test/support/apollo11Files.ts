@@ -7,5 +7,5 @@ export function realApollo11Trajectory(): Apollo11Trajectory {
     const bytes = readFileSync(new URL(`../../public/data/apollo11/${name}.bin`, import.meta.url))
     return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
   }
-  return apollo11Trajectory({ translunar: file('translunar'), lunar: file('lunar'), eagle: file('eagle'), transearth: file('transearth'), moon: file('moon') })
+  return apollo11Trajectory({ ascent: file('ascent'), translunar: file('translunar'), lunar: file('lunar'), eagle: file('eagle'), transearth: file('transearth'), moon: file('moon') })
 }

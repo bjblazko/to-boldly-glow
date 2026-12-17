@@ -1,3 +1,4 @@
+import { launchAscent, type AscentMoment } from './launchAscent'
 // Apollo 11's reconstructed path for the tour (the data pipeline's buildApollo11Trajectory): where
 // Columbia, Eagle and the Moon were at any mission time (GET, s), in km from Earth's centre,
 // ecliptic J2000 - the frame of the planets' positions.
@@ -100,6 +101,8 @@ export function sampleTrack(track: Track, t: number): Vec3 | null {
 }
 
 export interface Apollo11Files {
+  // The climb from the pad (launchAscent.ts); without it the path starts in Earth orbit.
+  ascent?: ArrayBuffer
   translunar: ArrayBuffer
   lunar: ArrayBuffer
   eagle: ArrayBuffer
@@ -115,6 +118,8 @@ export interface Apollo11Trajectory {
   columbia(get: number): Vec3 | null
   // Eagle: on its own (alone) from the undocking to the docking, otherwise riding with Columbia.
   eagle(get: number): { position: Vec3; alone: boolean } | null
+  // The climb from the pad, while it lasts (null before and after).
+  ascent(get: number): AscentMoment | null
 }
 
 const plus = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
@@ -126,7 +131,9 @@ export function apollo11Trajectory(files: Apollo11Files): Apollo11Trajectory {
     const [here, centre] = [sampleTrack(track, get), moon(get)]
     return here && centre ? plus(here, centre) : null
   }
-  const columbia = joinedPath([geocentric(parseTrack(files.translunar)), aroundMoon(parseTrack(files.lunar), fromMoon), geocentric(parseTrack(files.transearth))])
+  const parking = geocentric(parseTrack(files.translunar))
+  const climb = files.ascent ? launchAscent(files.ascent, parking.at) : null
+  const columbia = joinedPath([...(climb ? [climb.leg] : []), parking, aroundMoon(parseTrack(files.lunar), fromMoon), geocentric(parseTrack(files.transearth))])
   const eagleTrack = parseTrack(files.eagle)
   const eagleAlone = fromMoon(eagleTrack)
   const eagle = (get: number) => {
@@ -135,11 +142,11 @@ export function apollo11Trajectory(files: Apollo11Files): Apollo11Trajectory {
     const ridden = columbia.at(get)
     return ridden ? { position: ridden, alone: false } : null
   }
-  return { start: columbia.start, end: columbia.end, moon, columbia: columbia.at, eagle }
+  return { start: columbia.start, end: columbia.end, moon, columbia: columbia.at, eagle, ascent: (get) => climb?.at(get) ?? null }
 }
 
 // A stretch of path: where it starts and ends, and its position at a time within.
-interface Leg {
+export interface Leg {
   start: number
   end: number
   at: (get: number) => Vec3 | null
@@ -175,7 +182,7 @@ function joinedPath(legs: Leg[]): Leg {
 
 // Fetches the files from public/data/apollo11/.
 export async function loadApollo11Trajectory(base = 'data/apollo11/'): Promise<Apollo11Trajectory> {
-  const names = ['translunar', 'lunar', 'eagle', 'transearth', 'moon'] as const
+  const names = ['ascent', 'translunar', 'lunar', 'eagle', 'transearth', 'moon'] as const
   const buffers = await Promise.all(
     names.map(async (name) => {
       const response = await fetch(`${base}${name}.bin`)
@@ -183,6 +190,6 @@ export async function loadApollo11Trajectory(base = 'data/apollo11/'): Promise<A
       return response.arrayBuffer()
     }),
   )
-  const [translunar, lunar, eagle, transearth, moon] = buffers
-  return apollo11Trajectory({ translunar, lunar, eagle, transearth, moon })
+  const [ascent, translunar, lunar, eagle, transearth, moon] = buffers
+  return apollo11Trajectory({ ascent, translunar, lunar, eagle, transearth, moon })
 }
