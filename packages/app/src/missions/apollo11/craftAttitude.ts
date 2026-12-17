@@ -27,6 +27,9 @@ export interface Kinematics {
   motionAt?: (get: number) => { velocity: Vec3; up: Vec3 } | null
   // Where Eagle's front (its window, its ladder) faced as it came down and stood: west.
   heading?: Vec3
+  // On the climb from the pad: its axis (pitched over from straight up toward the flight's way) and
+  // the side its tower faced on the pad (north), turned by the roll program (launchAttitude.ts).
+  launch?: { axis: Vec3; front: Vec3 }
 }
 
 type Rule = (k: Kinematics) => quat
@@ -60,8 +63,11 @@ const holding = (get: number, sign: 1 | -1): Rule => (k) => {
 // Columbia: (from GET, rule). Every turn falls in the cut between two stations, out of sight:
 // forward in Earth orbit through TLI, held after it to the Moon; against its way in lunar orbit
 // (from LOI on, the engine forward); forward for TEI, held after it; forward for entry.
+// From the pad to orbit insertion the stack's own attitude (launchAttitude.ts) - then along its way.
+const climbing_: Rule = (k) => (k.launch ? pointing(k.launch.axis, k.launch.front) : forward(k))
 const COLUMBIA: [number, Rule][] = [
-  [0, forward],
+  [-Infinity, climbing_],
+  [T(0, 11, 49.33), forward],
   [T(2, 51), holding(T(2, 50, 3), 1)],
   [T(75, 41, 30), backward],
   [T(135, 13), forward],

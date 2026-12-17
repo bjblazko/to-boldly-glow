@@ -15,6 +15,7 @@ import type { Scrubbable, TourShuttle } from '../tourShuttle'
 import { Apollo11Clock, type ClockMoment } from './apollo11Clock'
 import { Apollo11CraftRenderer } from './apollo11CraftRenderer'
 import { MoonRegionRenderer } from './moonRegionRenderer'
+import { LaunchWorld } from './launchWorld'
 import { Apollo11Scene, KM_PER_UNIT, type Craft } from './apollo11Scene'
 import { APOLLO11_STATIONS } from './apollo11Stations'
 import { loadApollo11Trajectory } from './apollo11Trajectory'
@@ -55,6 +56,18 @@ interface Running {
 }
 
 const MAX_TOUR_RADIUS = 6000
+
+// On the pad and on the way up (the launch's stations): the launch's world is drawn round it.
+const CLIMB_STATIONS = new Set(['launch', 'ascent'])
+function onTheClimb(running: Running): boolean {
+  return CLIMB_STATIONS.has(APOLLO11_STATIONS[running.clock.moment.stationIndex]?.id)
+}
+
+// Its height in the status line: metres near the ground, kilometres from 10 km.
+function heightOf(km: number | undefined): string {
+  if (km === undefined) return ''
+  return km < 10 ? `${Math.round(km * 1000).toLocaleString()} m` : `${Math.round(km).toLocaleString()} km`
+}
 const SITE_RADIUS_KM = 1735.47
 // The clock on by a frame: shuttled at its speed, or playing as it does.
 function advance(running: Running, deltaSeconds: number): ClockMoment {
@@ -77,11 +90,13 @@ export class Apollo11TourSession implements ScenePlayer {
   private starting = 0
   private readonly craft: Apollo11CraftRenderer
   private readonly region: MoonRegionRenderer
+  private readonly launchWorld: LaunchWorld
   private place: (stationId: string | null) => void = () => {}
 
   constructor(private readonly parts: Apollo11TourParts) {
     this.craft = new Apollo11CraftRenderer(parts.gpu.models)
     this.region = new MoonRegionRenderer(parts.gpu.models)
+    this.launchWorld = new LaunchWorld(parts.gpu.models)
   }
 
   get active(): boolean {
@@ -94,7 +109,7 @@ export class Apollo11TourSession implements ScenePlayer {
 
   // The region first: the ground cap round the site is laid with its maps.
   private async loadGround(site: Site): Promise<void> {
-    await this.region.load({ ...site, radius: 42_000 })
+    await Promise.all([this.region.load({ ...site, radius: 42_000 }), this.launchWorld.load()])
     await this.craft.load(site, this.region.maps)
   }
 
@@ -155,13 +170,15 @@ export class Apollo11TourSession implements ScenePlayer {
   }
 
   layout(): SceneLayout | null {
-    return this.running ? this.running.scene.layout() : null
+    return this.running ? this.running.scene.layout(!onTheClimb(this.running)) : null
   }
 
   updateOverlays(_layout: SceneLayout, viewpoint: Viewpoint): void {
     const running = this.running
     if (!running?.framing) return
     this.region.prepare(viewpoint, running.scene, running.framing.eyeKm)
+    const { scene } = running
+    this.launchWorld.prepare(viewpoint, { get: scene.get, eyeKm: running.framing.eyeKm, earthKm: scene.earthKm(), toSun: scene.toSun, shown: onTheClimb(running) ? 1 : 0 })
     // The eye as the shot placed it, in double precision - read back from the view matrix (float32,
     // turning about a point far ahead) it would shake by metres.
     this.craft.prepare(viewpoint, running.scene, { km: running.framing.eyeKm, fov: this.parts.lens.fov, lensShift: this.parts.lens.lensShift, inside: running.framing.inside ? running.subject : null })
@@ -175,6 +192,7 @@ export class Apollo11TourSession implements ScenePlayer {
 
   drawInFrontOfBodies(pass: GPURenderPassEncoder): void {
     if (!this.running) return
+    this.launchWorld.draw(pass)
     this.region.draw(pass)
     this.craft.draw(pass)
   }
@@ -198,7 +216,7 @@ export class Apollo11TourSession implements ScenePlayer {
 
   private status(running: Running, moment: ClockMoment, focus: Craft): string {
     const motion = running.scene.motion(focus)
-    const height = motion ? `${Math.round(motion.altitudeKm).toLocaleString()} km` : ''
+    const height = heightOf(running.scene.ascent()?.heightKm ?? motion?.altitudeKm)
     return `${missionClock(moment.get, msg.missions.apollo11.time.day)} · ${height}`
   }
 

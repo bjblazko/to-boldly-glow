@@ -12,7 +12,7 @@ import { composeFraming, inVisible, keptWhole, WHOLE_PICTURE, type Visible } fro
 // - hull: a wide lens right against the hull, the hull itself in the foreground;
 // - detail: a close-up of a part (an engine bell, the docking probe, a footpad);
 //   (their points, as a cabin shot's, on the subject's own model where it sits in its frame);
-// - ground: a camera standing on the Moon near Tranquility Base;
+// - ground: a camera standing on the ground: on the Moon near Tranquility Base, or round pad 39A;
 // - watch: from one craft at the other (the rendezvous, the undocking);
 // - cabin: inside, where the crew were - at the controls, out of a window.
 
@@ -77,6 +77,8 @@ export interface ShotContext {
   otherTurn: mat4 | null
   siteKm: Vec3 | null
   siteUp: Vec3 | null
+  // East at the site (where not given: across the ecliptic's pole - the Moon's site).
+  siteEast?: Vec3
   // The ground's height (m over the site's level) a way east and north of the site, if known.
   groundAt?: (east: number, north: number) => number | null
   // A camera beside the craft on the other side from its azimuth (decided once, at the cut).
@@ -132,7 +134,9 @@ export const aim = (c: ShotContext): Vec3 => modelPoint(c, c.centre)
 const SIDE_LIT = -0.1
 const DARK_SIDE = -0.35
 export function flipShot(spec: ShotSpec, c: ShotContext): boolean {
-  if (spec.kind === 'ground') return groundFlip(spec, c)
+  // Round the pad the cameras stand where real ones did (no ocean to stand in east of it), and the
+  // sky lights the rocket's shadowed side.
+  if (spec.kind === 'ground') return !c.siteEast && groundFlip(spec, c)
   if ((spec.kind !== 'orbit' && spec.kind !== 'detail') || (spec.kind === 'orbit' && spec.sunAngle !== undefined)) return false
   const [a, b] = [orbitDirection(c, spec.azimuth, spec.elevation), orbitDirection(c, spec.azimuth + 180, spec.elevation)]
   // Shot as a film (2026-12-13): the side whose view has the light raking across the hull (60
@@ -148,10 +152,15 @@ export function flipShot(spec: ShotSpec, c: ShotContext): boolean {
 function groundFlip(spec: Extract<ShotSpec, { kind: 'ground' }>, c: ShotContext): boolean {
   // A camera set to look at something placed stands where it was put.
   if (!c.siteUp || spec.look) return false
-  const east = unit(cross([0, 0, 1], c.siteUp))
+  const east = siteEastOf(c, c.siteUp)
   const north = unit(cross(c.siteUp, east))
   const toward = [0, 1, 2].map((k) => east[k] * spec.east + north[k] * spec.north)
   return toward[0] * c.toSun[0] + toward[1] * c.toSun[1] + toward[2] * c.toSun[2] < 0
+}
+
+// East at the ground camera's site: given (the pad), or across the ecliptic's pole (the Moon's).
+function siteEastOf(c: ShotContext, up: Vec3): Vec3 {
+  return c.siteEast ?? unit(cross([0, 0, 1], up))
 }
 
 // The ground's highest point round a camera's place (a few metres): it stands clear of a bump or a
@@ -314,7 +323,7 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
   },
   ground: (spec, c) => {
     if (!c.siteKm || !c.siteUp) return FRAMINGS.orbit({ kind: 'orbit', lens: spec.lens, distance: 60, azimuth: 30, elevation: 10 }, c)
-    const east = unit(cross([0, 0, 1], c.siteUp))
+    const east = siteEastOf(c, c.siteUp)
     const north = unit(cross(c.siteUp, east))
     const sign = c.flipped ? -1 : 1
     const [e, n] = [spec.east * sign, spec.north * sign]

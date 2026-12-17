@@ -1,5 +1,6 @@
 import type { Vec3 } from '../../math/tuples'
 import { adapterOpening, DOCKED_LM_Y, LM_DESCENT_PARTS, pose, posesAt, type ActorPose } from '../../learn/apolloRoute/closeupChoreography'
+import { droppedAt, launchStack, ORBIT_INSERTION } from './launchCast'
 
 // Which craft fly at a mission time and how they are put together, with the Apollo 11 lesson's
 // models and close-up poses (learn/apolloRoute/closeupChoreography.ts) laid on the real timeline:
@@ -47,6 +48,8 @@ export interface EagleCast {
 export interface CraftCast {
   // Drawn at Columbia's place, in Columbia's frame (+Y its nose).
   columbia: ActorPose[]
+  // The Saturn V's parts falling away on the climb to orbit (launchCast.ts), in Columbia's frame.
+  dropped?: ActorPose[]
   eagle: EagleCast | null
   // The descent stage, left on Tranquility Base.
   site: ActorPose | null
@@ -132,6 +135,7 @@ function home(get: number): CraftCast {
 }
 
 export function craftAt(get: number): CraftCast {
+  if (get < ORBIT_INSERTION) return { columbia: launchStack(get), dropped: droppedAt(get), eagle: null, site: null }
   if (get < T(99, 0)) return earthToMoon(get)
   if (get < OWN_WAY) return undocking(get)
   if (get < DOCKED) return onItsOwn(get)

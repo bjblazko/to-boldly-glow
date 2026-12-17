@@ -1,6 +1,7 @@
 import type { Vec3 } from '../../math/tuples'
 import type { Craft } from './apollo11Scene'
 import type { ShotSpec } from './shots'
+import { ENGINES_M, LAUNCHER_DECK_M } from './launchSite'
 
 // Each station's shots, in order: a list played round, each for its seconds, cut hard from one to
 // the next - and moments pinned to the mission time (the landing's last seconds from the ground).
@@ -119,6 +120,55 @@ const takes = (...specs: ShotSpec[]): PlannedShot[] => specs.map((spec) => shot(
 // the picture, a move in the shot; and the beats' edges where the tour's real-time windows begin and
 // end (a jump in mission time is a cut).
 export const STATION_SHOTS: Record<string, StationShots> = {
+  // The launch, in real time (spec 2026-12-17): the pad still, the engines lighting under the
+  // launcher, the rocket rising past its tower, followed from the ground with long lenses as it rolls
+  // onto its course and leans over the ocean, then from beside it through the speed of sound.
+  launch: {
+    focus: 'columbia',
+    shots: [shot(ground('tele', [-2600, -1800, 3]), 10)],
+    pinned: [
+      // From the marsh south-west of the pad, the whole stack on its launcher in the morning light.
+      beat(-20, -9, framed(ground('normal', [-900, -1350, 4]), [-0.2, 0])),
+      // On the launcher's deck beside the exhaust hole: the F-1s lighting.
+      beat(-9, 1.5, ground('wide', [16, -14, LAUNCHER_DECK_M + 1.6], [0, 0, ENGINES_M + 2])),
+      // From the tower's top, looking down the side as it rises past.
+      beat(1.5, 12, framed(ground('ultraWide', [-6, 19, LAUNCHER_DECK_M + 104]), [0.15, 0.1])),
+      // From the press site, five kilometres west: a long lens follows it, keeping it a third of the
+      // picture - the roll onto its course.
+      beat(12, 38, framed({ ...ground('longTele', [-5200, -1200, 6]), share: 0.42 }, [-0.25, 0])),
+      // From the beach to the south: climbing away over the ocean, leaning over.
+      beat(38, 62, framed({ ...ground('tele', [1500, -9000, 4]), share: 0.3 }, [0.25, 0.05])),
+      // Beside it now, through the speed of sound (1:06.3) and the most pressure (1:23).
+      beat(62, 90, framed(lit(orbit('wide', [260, 0, -12]), SIDE_LIGHT), [-0.3, 0.1], { distance: 180 })),
+    ],
+  },
+  // On to orbit: the first staging seen from the second stage looking back (2:41.6), the ring
+  // between them dropping away past the J-2s and the escape tower pulled off (3:12.3, 3:17.9), the
+  // long burns over the Atlantic, the second staging (9:08.2) and the third stage's cutoff (11:39.3).
+  ascent: {
+    focus: 'columbia',
+    shots: [shot(orbit('normal', [200, 140, 15]), 10)],
+    pinned: [
+      // Down the first stage's side at the ground falling away.
+      beat(90, 155, hull('normal', [5.7, -62, 0.8], [5.2, -150, -6])),
+      // From the second stage looking back: the first falls away, its engines' fire going out.
+      beat(155, 188, hull('wide', [5.6, -47, 1.0], [2.5, -170, 0])),
+      // Under the second stage looking aft past its J-2s: the ring drops away, Earth below.
+      beat(188, 196, hull('ultraWide', [5.6, -44, 1.0], [2.6, -95, 0])),
+      // The escape tower pulled off ahead.
+      beat(196, 201, framed(detail('normal', [0, 14, 0], [70, 110, 12]), [-0.2, -0.15])),
+      // The long burns: the stack over the Atlantic, Earth's curve under it.
+      beat(201, 330, framed(lit(orbit('tele', [700, 0, 8]), AGAINST_LIGHT), [0.3, 0.15], { distance: 500 })),
+      beat(330, 450, hull('wide', [5.6, -30, 0.8], [5.2, -80, -3])),
+      beat(450, 549, framed(lit(orbit('normal', [160, 0, -15]), -SIDE_LIGHT), [0.3, -0.1], { azimuth: -25 })),
+      // From the third stage looking back as the second falls away.
+      beat(549, 558, hull('wide', [3.55, -23.5, 0.8], [1.8, -110, 0])),
+      beat(558, 640, framed(lit(orbit('normal', [120, 0, 10]), SIDE_LIGHT), [-0.3, 0.15], { azimuth: 30 })),
+      beat(640, 693, body('ultraWide', 'earth', 0.08, 0.6)),
+      // The cutoff: from beside, the plume going out.
+      beat(693, 710, framed(lit(orbit('wide', [70, 0, 12]), -SIDE_LIGHT), [-0.25, 0.1], { azimuth: -20 })),
+    ],
+  },
   // Parking orbit, played as takes: the whole stack over Earth, from inside, long lens, the engine,
   // Earth under it, from above, against the hull.
   earthOrbit: {

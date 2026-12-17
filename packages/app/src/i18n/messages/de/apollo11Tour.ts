@@ -4,9 +4,26 @@ import type { apollo11Tour as English } from '../en/apollo11Tour'
 
 export const apollo11Tour: typeof English = {
   title: 'Apollo 11: zum Mond und zurück, im echten Maßstab',
-  meta: 'Vom Erdorbit bis zur Wasserung auf der echten Bahn · 14 Stationen · etwa 22 Minuten',
+  meta: 'Vom Start bis zur Wasserung auf der echten Bahn · 16 Stationen · etwa 30 Minuten',
   time: { day: 'Tg.', decimal: ',', afterLaunch: 'nach dem Start', tour: 'Tour' },
   stations: {
+    launch: {
+      title: 'Der Start',
+      text:
+        'Startrampe 39A, Kennedy Space Center, 16. Juli 1969, 9:32 Uhr morgens. Neun Sekunden vor dem Start zünden ' +
+        'die fünf Triebwerke der ersten Stufe; Haltearme halten die Saturn V fest, bis sie vollen Schub haben. Dann ' +
+        'hebt sie ab, langsam – zehn Sekunden braucht sie an ihrem eigenen Turm vorbei –, dreht sich auf ihren Kurs ' +
+        'und neigt sich über den Atlantik. Nach einer Minute ist sie schneller als der Schall, zwanzig Sekunden ' +
+        'später durch den größten Druck der Luft hindurch.',
+    },
+    ascent: {
+      title: 'Hinauf in den Orbit',
+      text:
+        'Nach zweieinhalb Minuten ist die erste Stufe leer und fällt ab, 67 Kilometer hoch; die fünf Triebwerke der ' +
+        'zweiten zünden. Eine halbe Minute später fällt der Ring zwischen den Stufen, dann der Rettungsturm. Die ' +
+        'zweite Stufe brennt sechseinhalb Minuten, die dritte noch zweieinhalb: nach 11 Minuten 39 Sekunden ist ' +
+        'Apollo 11 im Orbit, 190 Kilometer hoch, mit 7,8 Kilometern pro Sekunde.',
+    },
     earthOrbit: {
       title: 'Im Erdorbit',
       text:

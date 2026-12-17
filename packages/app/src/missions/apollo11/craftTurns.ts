@@ -5,6 +5,8 @@ import type { Apollo11Scene } from './apollo11Scene'
 import { columbiaAttitude, eagleAttitude } from './craftAttitude'
 import type { CraftCast } from './craftChoreography'
 import { siteWest } from './siteGround'
+import { launchAttitude } from './launchAttitude'
+import { padFrame } from './launchSite'
 
 // How Columbia and Eagle are turned at the scene's moment (model frame to the scene's), for the
 // renderer and the shots alike: Eagle close by Columbia (the undocking, the last approach) is
@@ -13,7 +15,9 @@ export function craftTurns(scene: Apollo11Scene, cast: CraftCast): { columbia: m
   const [motion, eagleMotion] = [scene.motion('columbia'), scene.motion('eagle')]
   const [columbiaKm, eagleKm] = [scene.craftKm('columbia'), scene.craftKm('eagle')]
   const motionAt = (get: number) => scene.motionAt('columbia', get)
-  const columbia = motion ? columbiaAttitude({ get: scene.get, ...motion, toOther: toward(columbiaKm, eagleKm), motionAt }) : null
+  const climb = scene.ascent()
+  const launch = climb ? launchAttitude(padFrame(scene.get), climb, scene.get) : undefined
+  const columbia = motion ? columbiaAttitude({ get: scene.get, ...motion, toOther: toward(columbiaKm, eagleKm), motionAt, launch }) : null
   if (!cast.eagle || !eagleMotion) return { columbia, eagle: null }
   // Coming down, on the ground and rising its front faces west, as it landed (not along its way).
   // Up to the turn toward Columbia after the ascent (craftAttitude.ts).

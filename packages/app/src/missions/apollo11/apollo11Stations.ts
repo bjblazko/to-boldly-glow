@@ -1,6 +1,7 @@
 import type { TourStation } from './apollo11Clock'
 
-// The Apollo 11 tour's stations (spec 2026-11-23-apollo11-tour-design.md): each one's stretch of
+// The Apollo 11 tour's stations (spec 2026-11-23-apollo11-tour-design.md; the launch and the climb
+// to orbit: 2026-12-17-apollo11-launch-design.md): each one's stretch of
 // the mission (GET), its length in the tour and the moments it shows in real time - an event's
 // moment with some seconds before and after it. In orbit time runs at most 90 times real time (in
 // takes, cut together): sped up further an orbit whirls round the picture. Times from apollo11Events.ts (Apollo by the
@@ -11,6 +12,19 @@ const T = (hours: number, minutes: number, seconds = 0) => hours * 3600 + minute
 const around = (moment: number, before: number, after: number) => ({ from: moment - before, to: moment + after })
 
 export const APOLLO11_STATIONS: TourStation[] = [
+  // From 20 s before the launch (the engines lit 8.9 s before it) to past the moment of most
+  // aerodynamic pressure (1:23), all in real time.
+  { id: 'launch', from: -20, to: 90, seconds: 110, realTime: [{ from: -20, to: 90 }] },
+  // On to orbit: the first staging (2:41.6), the ring between the stages cast off (3:12.3) and the
+  // escape tower (3:17.9), the second staging (9:08.2), the third stage's cutoff (11:39.3) in real
+  // time (the launch vehicle report's times).
+  {
+    id: 'ascent',
+    from: 90,
+    to: T(0, 11, 49.33),
+    seconds: 120,
+    realTime: [{ from: 155, to: 174 }, { from: 188, to: 201 }, { from: 544, to: 558 }, { from: 693, to: 703 }],
+  },
   { id: 'earthOrbit', from: T(0, 11, 49.33), to: T(2, 44), seconds: 50, maxRate: 90 },
   // To the stack coasting out, some minutes after the burn (the docking station takes it up at 3:15).
   { id: 'tli', from: T(2, 44), to: T(2, 58), seconds: 90, realTime: [around(T(2, 44, 16.2), 16.2, 20)] },
@@ -51,4 +65,4 @@ export const APOLLO11_STATIONS: TourStation[] = [
 ]
 
 // The original audio at its station: the Apollo 11 lesson's clips (learn/lessons/apollo11Audio.json).
-export const APOLLO11_ORIGINAL: Partial<Record<string, string>> = { tli: 'tli', landing: 'landing', firstStep: 'surface', liftoff: 'liftoff' }
+export const APOLLO11_ORIGINAL: Partial<Record<string, string>> = { launch: 'launch', tli: 'tli', landing: 'landing', firstStep: 'surface', liftoff: 'liftoff' }

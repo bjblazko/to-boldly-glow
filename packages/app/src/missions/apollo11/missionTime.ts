@@ -13,8 +13,12 @@ function large({ d, h }: { d: number; h: number }, day: string): string[] {
   return h > 0 ? [`${h} h`] : []
 }
 
-// The running clock, to the second.
+// The running clock, to the second; before the launch counting down (T−15 s).
 export function missionClock(seconds: number, day: string): string {
+  if (seconds < 0) {
+    const left = parts(Math.ceil(-seconds))
+    return `T\u2212${left.m > 0 ? `${left.m} min ` : ''}${left.s} s`
+  }
   const t = parts(seconds)
   return [...large(t, day), `${t.m} min`, `${String(t.s).padStart(2, '0')} s`].join(' ')
 }

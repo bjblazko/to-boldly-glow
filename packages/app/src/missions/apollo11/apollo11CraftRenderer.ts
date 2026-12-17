@@ -18,7 +18,7 @@ import { withBoulders } from './boulders'
 import { boulderField, craterField } from './craterField'
 import { terrainBlendZone, terrainHeight, tileCircle, tranquilityTerrain } from './tranquilityTerrain'
 import { flattenOnto, groundAt, heightOver, heightOverPlane, loadTerrain, TERRAIN_FILES, type Ground } from './siteGround'
-import { placed, plumeLamp, plumesAt, type Placed, type Slot } from './craftPlacement'
+import { DROPPED_SLOTS, placed, plumeLamp, plumesAt, type Placed, type Slot } from './craftPlacement'
 import { craftAt } from './craftChoreography'
 import { EnginePlumes } from './enginePlume'
 import { puffsAt } from './rcsPuffs'
@@ -26,6 +26,7 @@ import { EvaRenderer } from './evaRenderer'
 import { CabinRenderer } from './cabinRenderer'
 import type { Craft } from './apollo11Scene'
 import { bounceFrom, EARTH_LIGHT, filmBounce, filmLight, keyLight, MOON_LIGHT, SPACE_FILL, type BodyLight } from './spaceLight'
+import { LaunchPadRenderer } from './launchPadRenderer'
 
 // The craft on the GPU - the vehicle lessons' outside models (shared with them) - placed each frame
 // where the reconstruction has them, turned as they flew, lit by the Sun unless Earth or the Moon is
@@ -64,8 +65,10 @@ const SHADOW_FOCUS_M = 350
 const CABIN_PLANES = { near: 0.03, far: 6 }
 const CABIN_DEPTH = 0.0005
 
-interface SceneLight {
+export interface SceneLight {
   toSun: Vec3
+  // Near the ground the sky's light from all round (0 in space).
+  daylight: number
   // The burning engines' light on the craft.
   lamps: Lamp[]
   shadows: { centreKm: Vec3; radiusKm: number }[]
@@ -84,7 +87,7 @@ export function metrePlanes(spheres: { centre: Vec3; radius: number }[], groundM
 }
 
 export class Apollo11CraftRenderer {
-  private loaded: Record<Slot, LoadedModel> | null = null
+  private loaded: Partial<Record<Slot, LoadedModel>> | null = null
   private plumes: EnginePlumes | null = null
   // Tranquility Base's terrain (drawn with the ground, casting its own shadows).
   private terrain: LoadedModel | null = null
@@ -106,8 +109,12 @@ export class Apollo11CraftRenderer {
   // The cockpits, for a camera in one (cabinRenderer.ts).
   private cabin: CabinRenderer | null = null
   private evaShown = false
+  // Pad 39A and the mobile launcher, while the Saturn V is on it and climbing away.
+  private readonly pad: LaunchPadRenderer
 
-  constructor(private readonly models: ModelContext) {}
+  constructor(private readonly models: ModelContext) {
+    this.pad = new LaunchPadRenderer(models)
+  }
 
   // The vehicle lessons' models, each with renderers of its own that cast the Sun's shadows (Eagle on
   // its own and the descent stage left behind are two more of the LM), and the ground at the site.
@@ -119,12 +126,12 @@ export class Apollo11CraftRenderer {
       const relief = model === 'saturnV' ? await this.models.textures.loadData(`${MODELS.saturnV.url}/${SATURN_V_RELIEF}`) : undefined
       return { model: data.description, data, renderer: await ModelRenderer.create(this.models, data, MODELS[model].url, { shadows: true, detail: relief }) }
     }
-    const [saturnV, csm, lm, sla, eagle, siteStage] = await Promise.all([own('saturnV'), own('csm'), own('lm'), own('sla'), own('lm'), own('lm')])
-    const ground = await this.loadGround(site, maps)
+    const [saturnV, csm, lm, sla, eagle, siteStage, ...dropped] = await Promise.all([own('saturnV'), own('csm'), own('lm'), own('sla'), own('lm'), own('lm'), ...DROPPED_SLOTS.map(() => own('saturnV'))])
+    const [ground] = await Promise.all([this.loadGround(site, maps), this.pad.load()])
     this.shadows = [await ModelRenderer.create(this.models, lm.data, MODELS.lm.url), await ModelRenderer.create(this.models, lm.data, MODELS.lm.url)]
     this.plumes = await EnginePlumes.create(this.models.device, this.models.format)
     this.cabin = await CabinRenderer.create(this.models)
-    this.loaded = { saturnV, csm, lm, sla, eagle, site: siteStage, ground }
+    this.loaded = { saturnV, csm, lm, sla, eagle, site: siteStage, ground, ...Object.fromEntries(DROPPED_SLOTS.map((slot, i) => [slot, dropped[i]])) }
   }
 
   // The ground round the site: the cap - laid with the region's maps and relief where they loaded,
@@ -154,10 +161,20 @@ export class Apollo11CraftRenderer {
   // Before the scene's pass: the Sun's shadow maps of the craft shown.
   encodeShadows(encoder: GPUCommandEncoder): void {
     if (!this.loaded) return
-    for (const slot of this.shown) this.loaded[slot].renderer.encodeShadow(encoder)
+    for (const slot of this.shown) this.rendererOf(slot)?.encodeShadow(encoder)
     if (this.terrainShown) this.terrain?.renderer.encodeShadow(encoder)
+    this.encodeSurroundShadows(encoder)
+  }
+
+  // The figures on the Moon, the pad, the cabin.
+  private encodeSurroundShadows(encoder: GPUCommandEncoder): void {
     if (this.evaShown) this.eva?.encodeShadows(encoder)
+    this.pad.encodeShadows(encoder)
     this.cabin?.encodeShadows(encoder)
+  }
+
+  private rendererOf(slot: Slot): ModelRenderer | undefined {
+    return this.loaded?.[slot]?.renderer
   }
 
   // `camera.km`: the camera relative to the scene's origin; `inside`: the craft whose cabin it is in.
@@ -167,7 +184,7 @@ export class Apollo11CraftRenderer {
     if (!this.loaded) return
     const items = placed(scene, craftAt(scene.get), camera.km)
     const ground = groundAt(scene, camera.km)
-    const outside = items.filter((item) => !isCabinOf(item, camera.inside))
+    const outside = items.filter((item) => !isCabinOf(item, camera.inside) && this.loaded![item.slot])
     const planes = metrePlanes(outside.map((item) => this.sphereOf(item)), ground ? heightOver(ground) : null)
     const [viewpoint, cabinView] = views(world, camera, planes)
     const light = this.preparePlumes(viewpoint, scene, camera.km)
@@ -176,6 +193,7 @@ export class Apollo11CraftRenderer {
     if (ground) this.prepareGround(viewpoint, ground.world, scene.toSun)
     this.prepareShadows(viewpoint, items, ground, scene.toSun)
     this.prepareEva(viewpoint, items, ground, scene)
+    this.pad.prepare(viewpoint, scene, camera.km, light)
   }
 
   // The cockpit the camera is in (none: not in one).
@@ -201,8 +219,10 @@ export class Apollo11CraftRenderer {
     this.plumes?.update(viewpoint, shown)
     this.plumesShown = shown.length > 0
     const [earthKm, moonKm] = [scene.earthKm(), scene.moonKm()]
+    const climb = scene.ascent()
     return {
       toSun: scene.toSun,
+      daylight: climb ? DAYLIGHT_FILL * Math.max(0, 1 - climb.heightKm / DAYLIGHT_UP_TO_KM) : 0,
       lamps: plumes.map(plumeLamp),
       shadows: [{ centreKm: earthKm, radiusKm: 6378 }, { centreKm: moonKm, radiusKm: 1737.4 }],
       bodies: [{ ...EARTH_LIGHT, centreKm: earthKm }, { ...MOON_LIGHT, centreKm: moonKm }],
@@ -211,13 +231,13 @@ export class Apollo11CraftRenderer {
 
   // An item's bounds as a sphere, camera-relative (metres).
   private sphereOf({ slot, actor, world }: Placed): { centre: Vec3; radius: number } {
-    const { min, max } = this.loaded![slot].model.bounds
+    const { min, max } = this.loaded![slot]!.model.bounds
     const middle = vec3.transformMat4(vec3.create(), [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2], mat4.multiply(mat4.create(), world, actorMatrix(actor)))
     return { centre: [middle[0], middle[1], middle[2]], radius: Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2 }
   }
 
   private prepareOne(viewpoint: Viewpoint, { slot, actor, world }: Placed, light: SceneLight, cameraKm: Vec3): void {
-    const { renderer, model: description } = this.loaded![slot]
+    const { renderer, model: description } = this.loaded![slot]!
     const config = MODELS[actor.model]
     const at: Vec3 = [world[12] / 1000 + cameraKm[0], world[13] / 1000 + cameraKm[1], world[14] / 1000 + cameraKm[2]]
     const placed = mat4.multiply(mat4.create(), world, actorMatrix(actor))
@@ -232,7 +252,7 @@ export class Apollo11CraftRenderer {
         cut: 0,
         visibility: description.assemblies.map((assembly) => actor.visibility[assembly.id] ?? 1),
         // In a body's shadow day for night, so the craft keeps its shape (a film's cheat).
-        light: filmLight(sunlit(at, light.shadows, light.toSun)),
+        light: withDaylight(filmLight(sunlit(at, light.shadows, light.toSun)), light.daylight),
         materials: description.assemblies.map((assembly) => materialFor(FILM_MATERIALS[actor.model] ?? config.materials, assembly.id)),
         hinges: description.assemblies.map((assembly) => hingeMatrix(assembly.hinge, actor.fold)),
         space: { bounce: filmBounce(bounceFrom(at, light.bodies, light.toSun)) },
@@ -252,7 +272,7 @@ export class Apollo11CraftRenderer {
     onGround.slice(0, 2).forEach((item, i) => {
       const flatten = flattenOnto(ground, toSun)
       if (!flatten) return
-      const { model } = this.loaded![item.slot]
+      const { model } = this.loaded![item.slot]!
       const world = mat4.multiply(mat4.create(), flatten, mat4.multiply(mat4.create(), item.world, actorMatrix(item.actor)))
       const hinges = model.assemblies.map((assembly) => hingeMatrix(assembly.hinge, item.actor.fold))
       this.shadows![i].update(viewpoint, { world, toSun, explode: item.actor.explode, highlight: NO_HIGHLIGHT, cut: 0, visibility: model.assemblies.map((assembly) => item.actor.visibility[assembly.id] ?? 1), light: { sun: 0, fill: 0 }, hinges }, model.assemblies.map((assembly) => assembly.explode))
@@ -264,7 +284,7 @@ export class Apollo11CraftRenderer {
     // In space light, its fine detail made up; the terrain casting the Sun's shadows in its craters.
     const pose = { world, toSun, explode: 0, highlight: NO_HIGHLIGHT, cut: 0, light: { sun: SUN_STRENGTH, fill: SPACE_FILL }, materials: [GROUND_MATERIAL], space: { bounce: null, regolith: true } }
     const cap = this.capRelief ? { ...pose, space: { bounce: null, relief: this.capRelief } } : pose
-    this.loaded!.ground.renderer.update(viewpoint, cap, [[0, 0, 0]])
+    this.loaded!.ground!.renderer.update(viewpoint, cap, [[0, 0, 0]])
     this.shown.push('ground')
     // Its shadow map spent on the ground round the site, sharp enough for the boulders' shadows.
     // Handing over to the cap's look toward its edge, where the cap has the region's maps.
@@ -283,10 +303,18 @@ export class Apollo11CraftRenderer {
   draw(pass: GPURenderPassEncoder): void {
     if (!this.loaded) return
     this.cabin?.draw(pass)
-    for (const slot of this.shown) this.loaded[slot].renderer.draw(pass)
+    this.pad.draw(pass)
+    for (const slot of this.shown) this.loaded[slot]?.renderer.draw(pass)
     this.drawGroundExtras(pass)
     if (this.plumesShown) this.plumes?.draw(pass)
   }
+}
+
+// Near the ground the sky lights the shadowed side from all round, fading out with height.
+const DAYLIGHT_FILL = 0.2
+const DAYLIGHT_UP_TO_KM = 40
+export function withDaylight(light: { sun: number; fill: number }, daylight: number): { sun: number; fill: number } {
+  return { ...light, fill: light.fill + daylight }
 }
 
 // The craft's outside the camera is inside of: Columbia's (the CSM), or Eagle's while it flies on

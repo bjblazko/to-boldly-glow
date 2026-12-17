@@ -4,12 +4,13 @@ import { APOLLO11_RANGE_ZERO_UTC } from './apollo11Events'
 
 // Launch Complex 39, pad A, turning with Earth: where Apollo 11 stood and the frame its climb was
 // measured in (the postflight trajectory's: up at the pad, along the flight azimuth, to its right).
-// Geodetic place: NASA KSC, pad 39A (28.608422 N, 80.604133 W), on the WGS 84 ellipsoid; the pad's
-// hardstand 48 ft over the sea. The ecliptic frame of J2000 at the floating origin, km.
+// Geodetic place: where its launch mount is in the aerial photographs of the pad (launch-imagery.json:
+// 1 m east and 14 m south of 28.608422 N, 80.604133 W, the pad's published place), on the WGS 84
+// ellipsoid; the hardstand 48 ft over the sea. The ecliptic frame of J2000, km from Earth's centre.
 
 const DEG = Math.PI / 180
-export const PAD_LATITUDE = 28.608422
-export const PAD_LONGITUDE = -80.604133
+export const PAD_LATITUDE = 28.608422 - 14 / 110_829.3
+export const PAD_LONGITUDE = -80.604133 + 1 / 97_803.9
 export const FLIGHT_AZIMUTH = 72.058
 // The pad's own azimuth (the rocket's fins I-III east-west), before the roll to the flight's.
 export const PAD_AZIMUTH = 90
@@ -45,6 +46,9 @@ function earthFixed(): { place: Vec3; up: Vec3; east: Vec3; north: Vec3 } {
 }
 
 const FIXED = earthFixed()
+
+// The pad's axes in Earth's own frame (x to Greenwich, z to the north pole).
+export const PAD_AXES = { east: FIXED.east, north: FIXED.north, up: FIXED.up }
 // The radius of the ground's curvature round the pad (km): the Gaussian mean, as the world's ground
 // is drawn with it.
 export const PAD_GROUND_RADIUS_KM = (() => {
@@ -80,6 +84,14 @@ export function padFrame(get: number): PadFrame {
     downrange: combine(north, Math.cos(azimuth), east, Math.sin(azimuth)),
     right: combine(east, Math.cos(azimuth), north, -Math.sin(azimuth)),
   }
+}
+
+// Where a point (km from the origin, its Earth's centre at `earthKm`) is in the pad's frame: m east,
+// north and up of the pad at sea level - in double precision, before it is handed to float32.
+export function inPadFrame(frame: PadFrame, earthKm: Vec3, pointKm: Vec3): Vec3 {
+  const d = [0, 1, 2].map((k) => (pointKm[k] - earthKm[k] - frame.place[k]) * 1000)
+  const dot = (axis: Vec3) => axis[0] * d[0] + axis[1] * d[1] + axis[2] * d[2]
+  return [dot(frame.east), dot(frame.north), dot(frame.up)]
 }
 
 // A point given in the pad's frame (m: east, north, up over the ground there) among the stars (km).

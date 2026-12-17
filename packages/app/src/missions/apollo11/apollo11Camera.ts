@@ -11,6 +11,8 @@ import { aim, flipShot, frame, sunInFrameOf, type ShotContext, type ShotSpec } f
 import { cutShift, type ShotView } from './cutAngle'
 import { sunlit } from './craftPass'
 import { STATION_SHOTS } from './stationShots'
+import { ORBIT_INSERTION, S_IC_SEPARATION, S_II_SEPARATION, TOWER_JETTISON } from './launchCast'
+import { padFrame } from './launchSite'
 
 // The tour's camera at a moment: the director's shot for the station, framed on its craft. The
 // scene is centred on that craft first (its floating origin).
@@ -33,12 +35,22 @@ export interface TourCamera {
 // sits above its nose).
 function sizeOf(scene: Apollo11Scene, subject: Craft): { size: number; centre: Vec3 } {
   if (subject === 'eagle') return { size: 8, centre: [0, 3.5, 0] }
+  if (scene.get < ORBIT_INSERTION) return climbingSize(scene.get)
   const cast = craftAt(scene.get)
   const models = cast.columbia.map((actor) => actor.model)
   if (models.includes('saturnV')) return { size: 35, centre: [0, -12, 0] }
   // Docked, or Eagle close by in Columbia's frame (the undocking, the last approach): the pair.
   const pair = models.includes('lm') || cast.eagle?.frame === 'columbia'
   return pair ? { size: 20, centre: [0, 9, 0] } : { size: 11, centre: [0, 5, 0] }
+}
+
+// On the climb the Saturn V shortens as it drops its stages: from the F-1s (91.5 m below Columbia's
+// frame) to the escape tower's tip (19 m above); without the first stage from the S-II's base (49 m
+// below); without the second, the third stage and spacecraft as in Earth orbit.
+function climbingSize(get: number): { size: number; centre: Vec3 } {
+  const top = get < TOWER_JETTISON ? 19 : 11
+  const bottom = get < S_IC_SEPARATION ? -91.5 : get < S_II_SEPARATION ? -49.5 : -24.5
+  return { size: top - bottom, centre: [0, (top + bottom) / 2, 0] }
 }
 
 // A shot keeps the directions it started with - along the craft's way and up - for as long as it
@@ -73,7 +85,9 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   scene.setMoment(at.get, subject)
   const found = shotContext(scene, subject, running.seconds)
   if (!found) return null
-  const context = { ...found, length: running.length, tourSeconds: at.stationSeconds, aspect: at.aspect, visible: at.visible, groundAt: memory.groundAt }
+  // Round the pad there is no Moon's ground to stand on.
+  const groundAt = at.get < ORBIT_INSERTION ? undefined : memory.groundAt
+  const context = { ...found, length: running.length, tourSeconds: at.stationSeconds, aspect: at.aspect, visible: at.visible, groundAt }
   // In orbit the camera goes round with it, as the craft does (the ground stays put below); on the
   // way between Earth and the Moon, and nearly at rest (on the ground, touching down), it keeps the
   // directions the shot started with. Decided at the cut, with the side it stands on.
@@ -81,7 +95,7 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   if (cut) memory.shot = rememberShot(running, context, at.inOrbit === true)
   const chosen = watchable(running.shot.spec, context)
   const spec = memory.shot!.inShadow ? inTheDark(chosen, context.size) : chosen
-  const framing = aboveGround(shotFraming(spec, context, memory, cut), scene, memory.groundAt)
+  const framing = aboveGround(shotFraming(spec, context, memory, cut), scene, groundAt)
   return { framing, shotKey: running.key, subject, aimKm: aim(context), sizeM: context.size, spec }
 }
 
@@ -204,7 +218,15 @@ function shotContext(scene: Apollo11Scene, subject: Craft, seconds: number): Sho
     // Before the landing the ground camera stands at the site itself (where Eagle will land).
     siteKm: siteKm ?? scene.siteNowKm(),
     siteUp: siteKm ? scene.moonUpAt(siteKm) : scene.moonUpAt(subjectKm),
+    ...(scene.get < ORBIT_INSERTION ? padSite(scene) : {}),
   }
+}
+
+// On the climb a ground camera stands round pad 39A (at its sea level): its place, up and east.
+function padSite(scene: Apollo11Scene): Pick<ShotContext, 'siteKm' | 'siteUp' | 'siteEast'> {
+  const frame = padFrame(scene.get)
+  const earth = scene.earthKm()
+  return { siteKm: [0, 1, 2].map((k) => earth[k] + frame.place[k]) as Vec3, siteUp: frame.up, siteEast: frame.east }
 }
 
 // The subject's own model in its frame (actorMatrix): the CSM among Columbia's actors, Eagle's pose.

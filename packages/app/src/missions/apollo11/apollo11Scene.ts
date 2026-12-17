@@ -8,6 +8,7 @@ import { MOONS } from '../../solarSystem/moons'
 import { ephemerisAt, type Ephemeris } from '../../time/ephemeris'
 import { APOLLO11_RANGE_ZERO_UTC } from './apollo11Events'
 import type { Apollo11Trajectory } from './apollo11Trajectory'
+import type { AscentMoment } from './launchAscent'
 import { fromMoonFrame, moonAxes, moonAxes64, moonTilt, toMoonFrame } from './moonOrientation'
 
 // Apollo 11's world at true scale: Earth, the Moon and the Sun where they were at a mission time,
@@ -83,6 +84,11 @@ export class Apollo11Scene {
     return minus([0, 0, 0], this.originKm)
   }
 
+  // The climb from the pad, while it lasts (launchAscent.ts).
+  ascent(): AscentMoment | null {
+    return this.trajectory.ascent(this.get_)
+  }
+
   // Toward the Sun, from Earth (the same from the Moon to well under a degree).
   get toSun(): Vec3 {
     const earth = planetAuPosition(EARTH, this.ephemeris.julianMillennia)
@@ -148,12 +154,13 @@ export class Apollo11Scene {
     return unit(minus(km, this.moonKm()))
   }
 
-  layout(): SceneLayout {
+  // `withEarth`: false while the launch's world (launchWorld.ts) draws Earth's ground and sky itself.
+  layout(withEarth = true): SceneLayout {
     const earth: PlanetPose = { definition: EARTH, position: this.units(this.earthKm()), radius: EARTH.radiusKm / KM_PER_UNIT, ...realOrientation(EARTH, this.ephemeris) }
     const moon: MoonPose = { definition: MOON, parent: earth, position: this.units(this.moonKm()), radius: DRAWN_MOON_RADIUS_KM / KM_PER_UNIT, tilt: moonTilt(this.julianDay()), spinRadians: 0 }
     const sunUnits = this.toSun.map((value) => value * SUN_DISTANCE_UNITS) as Vec3
     const sun = { position: sunUnits, radius: (SUN.radiusKm / AU_KM) * SUN_DISTANCE_UNITS, ...realOrientation(SUN, this.ephemeris) }
-    return { sun, planets: [earth], moons: [moon] }
+    return { sun, planets: withEarth ? [earth] : [], moons: [moon] }
   }
 
   private units(km: Vec3): Vec3 {

@@ -4,10 +4,27 @@
 
 export const apollo11Tour = {
   title: 'Apollo 11: to the Moon and back, at true scale',
-  meta: 'Earth orbit to splashdown on the real path · 14 stations · about 22 minutes',
+  meta: 'Liftoff to splashdown on the real path · 16 stations · about 30 minutes',
   // Mission time in days, hours, minutes (missionTime.ts), and where the tour itself is.
   time: { day: 'd', decimal: '.', afterLaunch: 'after launch', tour: 'Tour' },
   stations: {
+    launch: {
+      title: 'Liftoff',
+      text:
+        'Pad 39A, Kennedy Space Center, 16 July 1969, 9:32 in the morning. Nine seconds before the launch the five ' +
+        'engines of the first stage light; the hold-down arms keep the Saturn V on the pad until they are at full ' +
+        'thrust. Then it rises, slowly – it takes ten seconds to clear its own tower – rolls onto its course and ' +
+        'leans out over the Atlantic. A minute in it is faster than sound; twenty seconds later it is through the ' +
+        'worst of the air’s pressure.',
+    },
+    ascent: {
+      title: 'Up to orbit',
+      text:
+        'After two and a half minutes the first stage is empty and falls away, 67 kilometres up; the five engines of ' +
+        'the second light. Half a minute later the ring between the stages drops off, then the escape tower. The ' +
+        'second stage burns for six and a half minutes, the third for two and a half more: at 11 minutes 39 seconds ' +
+        'Apollo 11 is in orbit, 190 kilometres up, at 7.8 kilometres a second.',
+    },
     earthOrbit: {
       title: 'In Earth orbit',
       text:

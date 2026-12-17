@@ -37,6 +37,8 @@ const IU_TOP = 85.71 // the Saturn V's instrument unit, under the adapter
 // On the stack Columbia stands on the adapter, 28 ft tall: its service module's base (9 ft over
 // the engine's exit, the model's origin) on the adapter's top.
 const ON_THE_STACK = 28 * 0.3048 - 9 * 0.3048
+// Where the Saturn V's own frame (the F-1s' exits) sits in Columbia's on the stack.
+export const STACK_BASE_Y = -(IU_TOP + ON_THE_STACK)
 // Taken apart, the command module and Eagle's ascent stage move up by this much per unit of explode.
 const EXPLODE_STEP = 2.5
 const EXPLODES: Partial<Record<ActorModel, Record<string, Vec3>>> = { csm: { cm: [0, EXPLODE_STEP, 0] }, lm: { ascent: [0, EXPLODE_STEP, 0], ascentInside: [0, EXPLODE_STEP, 0] } }
