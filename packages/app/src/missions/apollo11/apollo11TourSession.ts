@@ -186,7 +186,7 @@ export class Apollo11TourSession implements ScenePlayer {
   private hear(running: Running, moment: ClockMoment, stationId: string, deltaSeconds: number): void {
     if (!running.framing) return
     const still = running.rate === 0 && (moment.paused || moment.ended)
-    this.sound.update({ scene: running.scene, eyeKm: running.framing.eyeKm, stationId, deltaSeconds, paused: still })
+    this.sound.update({ scene: running.scene, eyeKm: running.framing.eyeKm, stationId, subject: running.subject ?? null, deltaSeconds, paused: still })
   }
 
   layout(): SceneLayout | null {

@@ -363,12 +363,18 @@ asserted); the German ones are our translation.
 The Apollo 11 tour's recorded sounds (`packages/app/public/audio/apollo11/sound/`) are cut, looped
 (their ends faded over their starts), their loudness evened and encoded as Opus and MP3 by
 `packages/data-pipeline/src/fetchApollo11Sounds.ts` (sources and cuts in `src/apollo/tourSounds.ts`);
-the rest of the tour's sound is made in the browser.
+the rest of the tour's sound - the cabins' hum, the thrusters' pulses, the pyrotechnics' bangs
+and the docking latches - is made in the browser from noise and tones (our own).
 
 - `saturnRoar`: a Saturn V's launch, seconds 5 to 125 of "Launch-Sound_Saturn-V" from NASA's audio
   highlight reels, digitized by the Houston Audio Control Room at Johnson Space Center and published by
   NASA on the Internet Archive (https://archive.org/details/NasaAudioHighlightReels, public domain mark).
   NASA content is generally not subject to copyright in the United States; NASA is the source.
+- `radio*`: the radio from the time, from Johnson Space Center's Apollo 11 audio as NASA published
+  it on the Internet Archive (https://archive.org/details/Apollo11Audio, public domain mark): the
+  climb's air-to-ground (tape 155-AAA), the landing on the flight director's loop (tape 550-AAG),
+  the liftoff from the Moon from Eagle's own recorder ("Apollo 11 Onboard Audio Highlight Clip 5").
+  Cut to the moments, mono, loudness evened. NASA is the source.
 - `marsh`: "Crimson Mallow & Black Needlerush Marsh Wildlife Audio, 15 hours from dusk to late morning,
   SMNWR" by KevinSonger (https://freesound.org/s/687335/), licensed under Creative Commons Attribution
   4.0 (https://creativecommons.org/licenses/by/4.0/). Seconds 40 to 100 of its high-quality preview,

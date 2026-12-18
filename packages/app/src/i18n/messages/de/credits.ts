@@ -30,7 +30,7 @@ export const credits: Messages['credits'] = {
     goldenRecord: 'Hülle und Platte der Goldenen Schallplatte (Fotos)',
     voyagerPhotos: 'Die Fotos der Voyager-Lektionen und -Touren, aufgenommen von den Sonden (und von den Starts)',
     saturnVModel: 'Maße und Zahlen der Saturn V, aus denen ihr Modell und die Zahlen der Lektion stammen',
-    apollo11Audio: 'Die Originalaufnahmen in der Lektion und der Tour zu Apollo 11; das Dröhnen der Saturn V beim Start',
+    apollo11Audio: 'Die Originalaufnahmen in der Lektion und der Tour zu Apollo 11 - der Funk beim Aufstieg, bei der Landung und beim Start vom Mond; das Dröhnen der Saturn V beim Start',
     marsh: 'Die Marsch um die Startrampe vor dem Start von Apollo 11: Insekten und Vögel',
     saturnVPhotos: 'Die Fotos der Lektionen zu Saturn V, Columbia und Eagle',
     csmModel: 'Maße und Aufbau von Kommando- und Versorgungsmodul, aus denen ihr Modell entsteht',

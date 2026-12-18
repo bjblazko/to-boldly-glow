@@ -25,3 +25,39 @@ export const TOUR_SOUNDS: readonly TourSound[] = [
   // Control Room: archive.org item NasaAudioHighlightReels, public domain mark).
   { name: 'saturnRoar', source: 'https://archive.org/download/NasaAudioHighlightReels/Launch-Sound_Saturn-V.flac', from: 5, to: 125, loudness: -16 },
 ]
+
+// NASA's Apollo 11 audio, digitized by the Houston Audio Control Room at Johnson Space Center and
+// published on the Internet Archive (item "Apollo11Audio", public domain mark).
+const JSC_TAPES = 'https://archive.org/download/Apollo11Audio/'
+
+// The radio from the time, each stretch laid on the mission clock in the tour (apollo11
+// tourSoundEvents.ts: RADIO names each at its mission time). Found with a speech recogniser over the
+// tapes and set by the words against the events: the climb's air-to-ground as NASA played it back
+// after the launch (tape 155-AAA, its silences shortened - so each stretch has its own offset: the
+// first staging's "staging", the S-IVB's "ignition", the cutoff's "shutdown"); the landing from the
+// flight director's loop (tape 550-AAG, "contact light" at 102:45:39.9); Eagle's own recorder at
+// the liftoff from the Moon ("proceed" at the ignition, 124:22:00.79).
+export interface RadioStretch {
+  name: 'radioLaunch' | 'radioStaging' | 'radioStaging2' | 'radioOrbit' | 'radioAlarm' | 'radioLanding' | 'radioMoonLiftoff'
+  source: string
+  from: number
+  to: number
+}
+
+export const TOUR_RADIO: readonly RadioStretch[] = [
+  // GET 5 to 90: the roll program, "you're good at one minute" (tape second = GET + 5661.3).
+  { name: 'radioLaunch', source: `${JSC_TAPES}155-AAA.mp3`, from: 5666.3, to: 5751.3 },
+  // GET 150 to 205: "staging, and ignition", "skirt sep", "tower is gone".
+  // (tape second = GET + 5661.6: "skirt sep" a moment after the ring's cast off)
+  { name: 'radioStaging', source: `${JSC_TAPES}155-AAA.mp3`, from: 5811.6, to: 5866.6 },
+  // GET 540 to 562: "staging and ignition", "ignition confirmed, thrust is go" (GET + 5663).
+  { name: 'radioStaging2', source: `${JSC_TAPES}155-AAA.mp3`, from: 6203, to: 6225 },
+  // GET 688 to 712: "shutdown", the orbit read out (GET + 5661).
+  { name: 'radioOrbit', source: `${JSC_TAPES}155-AAA.mp3`, from: 6349, to: 6373 },
+  // 102:38:15 to 102:39:15: the 1202 program alarm, "we're go on that alarm" (tape second = GET - 368034.7).
+  { name: 'radioAlarm', source: `${JSC_TAPES}550-AAG.mp3`, from: 1460.3, to: 1520.3 },
+  // 102:43:45 to 102:46:17: "60 seconds", "contact light", "the Eagle has landed", "breathing again".
+  { name: 'radioLanding', source: `${JSC_TAPES}550-AAG.mp3`, from: 1790.3, to: 1942.3 },
+  // 124:21:50 to 124:22:50 ("Apollo 11 Onboard Audio Highlight Clip 5": clip second = GET - 447634.29).
+  { name: 'radioMoonLiftoff', source: `${JSC_TAPES}Apollo11OnboardAudioHighlightClip5.mp3`, from: 75.71, to: 135.71 },
+]

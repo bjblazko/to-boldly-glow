@@ -33,7 +33,7 @@ export const credits = {
     horizons: 'The Voyagers’ trajectories, speeds and planet flybys',
     spdf: 'The Voyagers’ measurements at the heliopause, 2012 and 2018',
     saturnVModel: 'The Saturn V’s dimensions and figures, from which its model and the lesson’s numbers are made',
-    apollo11Audio: 'The recordings from the time in the Apollo 11 lesson and tour; the Saturn V’s roar at the launch',
+    apollo11Audio: 'The recordings from the time in the Apollo 11 lesson and tour - the radio on the climb, at the landing and the liftoff from the Moon; the Saturn V’s roar at the launch',
     marsh: 'The marsh round the pad before the Apollo 11 launch: insects and birds',
     saturnVPhotos: 'The photos in the Saturn V, Columbia and Eagle lessons',
     csmModel: 'The command and service module’s dimensions and layout, from which its model is made',

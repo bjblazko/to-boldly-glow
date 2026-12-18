@@ -288,9 +288,9 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // From behind and above, the ground going by under it, pushing in.
       { from: T(102, 37, 30), to: T(102, 38, 20), spec: { ...orbit('tele', [320, 165, 18]), to: { distance: 200 }, compose: [0, -0.3] }, seconds: 6 },
       // The first program alarm: 1202 on the DSKY, the PROG lamp lit.
-      { from: T(102, 38, 20), to: T(102, 38, 50), spec: inEagle('normal', ALDRIN_SHOULDER, DSKY_DISPLAY), seconds: 30 },
+      { from: T(102, 38, 20), to: T(102, 39, 0), spec: inEagle('normal', ALDRIN_SHOULDER, DSKY_DISPLAY), seconds: 40 },
       // Coming down, from the side and far off, the longest lens: small over the ground's curve.
-      { from: T(102, 38, 50), to: T(102, 41, 20), spec: { ...orbit('longTele', [1400, 95, 4]), compose: [0.3, 0.25] }, seconds: 19 },
+      { from: T(102, 39, 0), to: T(102, 41, 20), spec: { ...orbit('longTele', [1400, 95, 4]), compose: [0.3, 0.25] }, seconds: 19 },
       // High gate: the pitch-over to upright (102:41:35), from beside, arcing.
       { from: T(102, 41, 20), to: T(102, 42, 40), spec: { ...orbit('normal', [70, 85, 6]), to: { azimuth: 55 }, compose: [-0.3, 0.1] }, seconds: 10 },
       // Low over the ground now, from above and behind: the ground it is looking at going by.
@@ -300,7 +300,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // The last hundred feet, from the ground near by, the camera following it down.
       { from: T(102, 44, 40), to: T(102, 45, 25), spec: { ...ground('normal', [70, -50, 1.7]), share: 0.22, compose: [0, 0.15] }, seconds: 45 },
       // Contact light, engine stop: low beside a footpad, the dust settling.
-      { from: T(102, 45, 25), to: T(102, 46, 10), spec: { ...ground('wide', [16, -11, 0.8]), compose: [0.25, 0.2] }, seconds: 45 },
+      { from: T(102, 45, 25), to: T(102, 46, 16), spec: { ...ground('wide', [16, -11, 0.8]), compose: [0.25, 0.2] }, seconds: 51 },
     ],
   },
   // Armstrong on the ladder and his step off the footpad (109:24:15), in one take from the
