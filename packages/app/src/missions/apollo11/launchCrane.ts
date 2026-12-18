@@ -15,12 +15,12 @@ const FLOATS = 9
 
 type Bounds = number[]
 
-function cornerKey(vertices: Float32Array, i: number): string {
+export function cornerKey(vertices: Float32Array, i: number): string {
   return `${vertices[i * FLOATS].toFixed(3)},${vertices[i * FLOATS + 1].toFixed(3)},${vertices[i * FLOATS + 2].toFixed(3)}`
 }
 
 // Joined pieces (union-find over corner places, a mesh may repeat its vertices).
-class Pieces {
+export class Pieces {
   private readonly parent = new Map<string, string>()
 
   root(k: string): string {

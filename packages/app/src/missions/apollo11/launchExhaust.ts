@@ -19,7 +19,7 @@ export interface Puff {
   seed?: number
 }
 
-export const MAX_PUFFS = 384
+export const MAX_PUFFS = 720
 const IGNITION = -8.9
 const LIFTOFF = 0.63
 const WIND_NORTH = 3.3
@@ -42,22 +42,34 @@ function random(seed: number): () => number {
 const thrown = (speed: number, age: number, slowing = 2.5) => speed * slowing * (1 - Math.exp(-age / slowing))
 
 interface Birth {
-  // Born at (s, mission time); from the trench's ends (0) or the deck after liftoff (1).
+  // Born at (s, mission time); from the trench's ends (0), the deck after liftoff (1), or the
+  // deluge water's steam round the launcher's foot (2).
   time: number
-  source: 0 | 1
+  source: 0 | 1 | 2
   numbers: () => number
 }
 
+// Half from the trench, most of them in the first seconds of full thrust; a quarter off the deck;
+// a quarter the steam.
 function birth(i: number): Birth {
   const numbers = random(i + 1)
-  const fromDeck = i % 3 === 2
-  const time = fromDeck ? LIFTOFF + numbers() * 14 : IGNITION + 1.2 + Math.pow(numbers(), 1.3) * 34
-  return { time, source: fromDeck ? 1 : 0, numbers }
+  const source = ([0, 0, 1, 2] as const)[i % 4]
+  if (source === 1) return { time: LIFTOFF + Math.pow(numbers(), 1.4) * 14, source, numbers }
+  if (source === 2) return { time: IGNITION + 2 + numbers() * 30, source, numbers }
+  return { time: IGNITION + 1.0 + Math.pow(numbers(), 1.8) * 34, source, numbers }
+}
+
+// The steam: out from under the launcher's sides, slowly, rising.
+function steam(r: () => number, age: number): [number, number, number] {
+  const angle = r() * Math.PI * 2
+  const out = 24 + r() * 8 + thrown(6 + r() * 6, age, 4)
+  return [Math.sin(angle) * out, Math.cos(angle) * out + WIND_NORTH * age, HARDSTAND_M + 2 + age * (1.2 + r() * 1.5)]
 }
 
 // East, north, up (m over the sea) of a puff `age` seconds after its birth.
 function place(b: Birth, age: number): [number, number, number] {
   const r = b.numbers
+  if (b.source === 2) return steam(r, age)
   if (b.source === 0) {
     const north = r() < 0.55
     const out = thrown(55 + r() * 40, age)
@@ -86,9 +98,10 @@ function puffOf(i: number, get: number): Puff | null {
   if (fade <= 0) return null
   const smoky = r()
   const colour = STEAM.map((v, k) => v + (SMOKE[k] - v) * smoky * 0.6) as [number, number, number]
-  const fire = Math.max(0, 1 - age / (1.2 + r() * 1.5)) * burning(b.time)
-  const size = 5 + 7 * Math.pow(age, 0.75) * (0.7 + r() * 0.6)
-  return { at: [-east, up - LAUNCHER_BOTTOM_M, north], size, colour, cover: 0.85 * fade, fire }
+  // Fire only in the trench's mouths, for a moment; the steam none.
+  const fire = b.source === 2 ? 0 : Math.max(0, 1 - age / (0.3 + r() * 0.6)) * burning(b.time) * 0.7
+  const size = (b.source === 2 ? 6 : 8) + 9 * Math.pow(age, 0.75) * (0.7 + r() * 0.6)
+  return { at: [-east, up - LAUNCHER_BOTTOM_M, north], size, colour, cover: 0.75 * fade, fire }
 }
 
 // The puffs there are at a mission time.

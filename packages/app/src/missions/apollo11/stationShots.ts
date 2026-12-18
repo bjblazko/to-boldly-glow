@@ -92,12 +92,19 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     shots: [shot(ground('tele', [-2600, -1800, 3]), 10)],
     pinned: [
       // From the marsh south-west of the pad, the whole stack on its launcher in the morning light.
-      beat(-20, -9, framed(ground('normal', [-900, -1350, 4]), [-0.2, 0])),
+      beat(-40, -24, framed(ground('normal', [-900, -1350, 4]), [-0.2, 0])),
+      // From the air west of the pad, a little above it, looking down: the whole rocket on its
+      // launcher, the tower, the pad round them (the S-IC intertank arm swinging back at -16.2 s).
+      beat(-24, -9, ground('wide', [-210, -110, 125], [0, 0, 62])),
       // On the launcher's deck beside the exhaust hole: the F-1s lighting.
-      beat(-9, 1.5, ground('ultraWide', [16, -14, LAUNCHER_DECK_M + 1.6], [0, 0, ENGINES_M + 2])),
-      // From a camera high on the launcher's south-west corner, clear of the tower: the rocket
-      // rising past it, the tower beside.
-      beat(1.5, 12, framed(ground('wide', [-34, -30, LAUNCHER_DECK_M + 62]), [0.15, 0.1])),
+      beat(-9, 0.2, ground('ultraWide', [16, -14, LAUNCHER_DECK_M + 1.6], [0, 0, ENGINES_M + 2])),
+      // Slow motion, as NASA's high-speed cameras filmed it (apollo11Stations.ts): beside a hold-down
+      // arm, its hood flying back at the release, the rocket's base lifting off it...
+      beat(0.2, 0.95, ground('normal', [-3, 15, LAUNCHER_DECK_M + 2.5], [-6.2, 0, LAUNCHER_DECK_M + 4])),
+      // ...and from over the tower's top down along the rocket: the arms swinging away, the rocket rising.
+      beat(0.95, 3.2, ground('ultraWide', [12, 4, LAUNCHER_DECK_M + 118], [0, 6, LAUNCHER_DECK_M + 40])),
+      // From high on the launcher's south-west corner, clear of the tower: the rocket rising past it.
+      beat(3.2, 12, framed(ground('wide', [-34, -30, LAUNCHER_DECK_M + 62]), [0.15, 0.1])),
       // From the press site, five kilometres west: a long lens follows it, keeping it a third of the
       // picture - the roll onto its course.
       beat(12, 38, framed({ ...ground('longTele', [-5200, -1200, 6]), share: 0.42 }, [-0.25, 0])),

@@ -14,6 +14,7 @@ import { filmLight } from './spaceLight'
 import { ORBIT_INSERTION } from './launchCast'
 import { withPad } from './launchPad'
 import { withCraneAside } from './launchCrane'
+import { withHoodsHinged } from './launchHoldDown'
 import { exhaustAt } from './launchExhaust'
 import { LaunchExhaustRenderer } from './launchExhaustRenderer'
 import { LAUNCHER_BOTTOM_M, padFrame } from './launchSite'
@@ -28,6 +29,8 @@ const URL = 'data/apollo11'
 const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 // Drawn while the camera is within this of the pad (km).
 const NEAR_KM = 80
+// The exhaust's clouds' farthest from the pad (m), with the wind's drift over their life.
+const CLOUDS_REACH_M = 700
 const SHADOW_RADIUS_M = 170
 // How weathered the launcher and the pad look (modelShader's wear, at a craft's 1 barely there).
 const PAD_WEAR = 3.2
@@ -52,6 +55,8 @@ function fold(id: string, get: number): number {
   if (id.startsWith('mast')) return smooth(get, 0.63, 2.5)
   if (id.startsWith('cover')) return smooth(get, 2.5, 4)
   if (id === 'serviceArms' || id === 'damperArm') return thrown(get, 0.3, 2.8)
+  // The hold-down arms' hoods let go at the release and fly back.
+  if (id.startsWith('hood')) return thrown(get, 0.3, 0.9)
   return 1
 }
 
@@ -76,7 +81,7 @@ export class LaunchPadRenderer {
       const uv = (east: number, north: number): [number, number] => [(imagery.mount[0] + east) / side + 0.5, 0.5 - (imagery.mount[1] + north) / side]
       const config = LAUNCHER.models[0]
       const { data } = await loadVehicleModel(this.models, config)
-      const merged = withPad(withCraneAside(data), uv, `../../${URL}/launch-pad.jpg`)
+      const merged = withPad(withHoodsHinged(withCraneAside(data)), uv, `../../${URL}/launch-pad.jpg`)
       this.description = merged.description
       this.renderer = await ModelRenderer.create(this.models, merged, config.url, { shadows: true })
       this.exhaust = await LaunchExhaustRenderer.create(this.models.device, this.models.format)
@@ -92,6 +97,16 @@ export class LaunchPadRenderer {
     const at = [0, 1, 2].map((k) => (earth[k] + frame.place[k] - cameraKm[k]) * 1000 + frame.up[k] * LAUNCHER_BOTTOM_M)
     const west = frame.east.map((v) => -v)
     return mat4.fromValues(west[0], west[1], west[2], 0, frame.up[0], frame.up[1], frame.up[2], 0, frame.north[0], frame.north[1], frame.north[2], 0, at[0], at[1], at[2], 1)
+  }
+
+  // How far past the camera the pad and its exhaust's clouds reach (m; 0 when not drawn): the metre
+  // pass's far plane must take them in, or a cloud drifting past it is cut off from one frame to
+  // the next.
+  reachM(scene: Apollo11Scene, cameraKm: Vec3): number {
+    if (!this.renderer || scene.get >= ORBIT_INSERTION) return 0
+    const world = this.world(scene, cameraKm)
+    const distance = Math.hypot(world[12], world[13], world[14])
+    return distance < NEAR_KM * 1000 ? distance + CLOUDS_REACH_M : 0
   }
 
   prepare(viewpoint: Viewpoint, scene: Apollo11Scene, cameraKm: Vec3, light: SceneLight): void {

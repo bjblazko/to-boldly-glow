@@ -77,13 +77,13 @@ export interface SceneLight {
 
 // The metre pass's planes for what it draws (each as a sphere, camera-relative metres): the near one
 // halfway to the nearest hull, the far one past the farthest - so the depth buffer's steps fall
-// where the craft are; with the ground, out to its horizon.
-export function metrePlanes(spheres: { centre: Vec3; radius: number }[], groundM: number | null): { near: number; far: number } {
+// where the craft are; with the ground, out to its horizon; and out to `reachM` (the launch pad's).
+export function metrePlanes(spheres: { centre: Vec3; radius: number }[], groundM: number | null, reachM = 0): { near: number; far: number } {
   const gaps = spheres.map(({ centre, radius }) => Math.hypot(...centre) - radius)
   const reach = spheres.map(({ centre, radius }) => Math.hypot(...centre) + radius)
   // Halfway to the nearest hull - and with the ground drawn, half the camera's height over it.
   const near = Math.max(0.05, Math.min(Math.min(Infinity, ...gaps) * 0.5, groundM === null ? Infinity : Math.max(0.1, groundM * 0.5)))
-  return { near, far: Math.max(near * 100, ...reach.map((r) => r * 1.5), groundM === null ? 0 : 60_000) }
+  return { near, far: Math.max(near * 100, ...reach.map((r) => r * 1.5), groundM === null ? 0 : 60_000, reachM) }
 }
 
 export class Apollo11CraftRenderer {
@@ -185,7 +185,7 @@ export class Apollo11CraftRenderer {
     const items = placed(scene, craftAt(scene.get), camera.km)
     const ground = groundAt(scene, camera.km)
     const outside = items.filter((item) => !isCabinOf(item, camera.inside) && this.loaded![item.slot])
-    const planes = metrePlanes(outside.map((item) => this.sphereOf(item)), ground ? heightOver(ground) : null)
+    const planes = metrePlanes(outside.map((item) => this.sphereOf(item)), ground ? heightOver(ground) : null, this.pad.reachM(scene, camera.km))
     const [viewpoint, cabinView] = views(world, camera, planes)
     const light = this.preparePlumes(viewpoint, scene, camera.km)
     for (const item of outside) this.prepareOne(viewpoint, item, light, camera.km)

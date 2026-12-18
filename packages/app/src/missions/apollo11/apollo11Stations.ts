@@ -14,7 +14,8 @@ const around = (moment: number, before: number, after: number) => ({ from: momen
 export const APOLLO11_STATIONS: TourStation[] = [
   // From 20 s before the launch (the engines lit 8.9 s before it) to past the moment of most
   // aerodynamic pressure (1:23), all in real time.
-  { id: 'launch', from: -20, to: 90, seconds: 110, realTime: [{ from: -20, to: 90 }] },
+  // Real time, but the release and the first seconds of the rise in slow motion (a quarter speed).
+  { id: 'launch', from: -40, to: 90, seconds: 139, realTime: [{ from: -40, to: 0.2 }, { from: 0.2, to: 3.2, rate: 0.25 }, { from: 3.2, to: 90 }] },
   // On to orbit: the first staging (2:41.6), the ring between the stages cast off (3:12.3) and the
   // escape tower (3:17.9), the second staging (9:08.2), the third stage's cutoff (11:39.3) in real
   // time (the launch vehicle report's times).
