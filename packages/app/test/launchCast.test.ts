@@ -18,7 +18,7 @@ describe('the Saturn V on its way up', () => {
   it('drops each part back along the stack, never ahead of it (but the tower)', () => {
     for (const t of [0.5, 2, 10, 60]) {
       const [sic] = droppedAt(S_IC_SEPARATION + t)
-      expect(sic.translation![1]).toBeLessThan(launchStack(S_IC_SEPARATION + t)[0].translation![1])
+      expect(sic.translation[1]).toBeLessThan(launchStack(S_IC_SEPARATION + t)[0].translation[1])
     }
   })
 

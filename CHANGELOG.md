@@ -7,7 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Apollo 11 tour from the launch: two new stations before Earth orbit. Liftoff - pad 39A on the
+  morning of 16 July 1969 (aerial photographs of the pad and the Cape with what was built after
+  1969 taken out, Florida and the Atlantic from MODIS, a sky with the day's cloud layers), the
+  mobile launcher with its arms swinging back, the F-1s lighting, fire and steam rolling out of the
+  flame trench, the Saturn V rising past its tower, rolling onto its course and leaning out over
+  the ocean, filmed from the deck, the tower's top, the press site and the beach. Up to orbit - the
+  climb as measured (the AS-506 postflight trajectory), the first stage falling away seen from the
+  second, the ring between them dropping off past the J-2s with Earth below, the escape tower
+  pulled away, the second staging, the third stage's cutoff in orbit. The tour now runs about 30
+  minutes.
+- Apollo 11 tour: rendezvous as flown - the terminal phase initiation an intercept burn, Eagle
+  coming up to Columbia from below, its front at Columbia; the last approach slowed to 15 times
+  real time with shots of its own.
+
 ### Changed
+
+- The launch tower lesson: the Saturn V on the launcher as the lesson's own now (the S-IVB's closed
+  aft end, the interstage with the S-II); the Saturn V's ring between the first and second stages
+  a part of its own, the S-IC's top and the S-II's base closed.
 
 - Used look (Eagle's cockpit, Columbia's cockpit and outside): its hard edges rounded off in the light (no geometry added), paint rubbed in patches along outer edges, dirt along folds, a little mottling all over; edges between faces narrower than 12 mm left sharp (a lever's facets) - a variant built beside the model (`*-used.*`, the pipeline's wornEdges.ts), chosen at build time (`VITE_MODEL_LOOK=clean` for the models as they were).
 - Apollo 11 tour and lesson: Columbia and Eagle docked nose to tunnel rim, no longer nearly a metre apart (Eagle was docked at the antenna on its roof); Columbia standing on the adapter, not 1.2 m above it.
