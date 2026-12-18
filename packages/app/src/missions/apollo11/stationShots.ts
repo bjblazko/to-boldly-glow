@@ -130,9 +130,10 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // From the marsh south-west of the pad, the whole stack on its launcher in the morning light.
       beat(-20, -9, framed(ground('normal', [-900, -1350, 4]), [-0.2, 0])),
       // On the launcher's deck beside the exhaust hole: the F-1s lighting.
-      beat(-9, 1.5, ground('wide', [16, -14, LAUNCHER_DECK_M + 1.6], [0, 0, ENGINES_M + 2])),
-      // From the tower's top, looking down the side as it rises past.
-      beat(1.5, 12, framed(ground('ultraWide', [-6, 19, LAUNCHER_DECK_M + 104]), [0.15, 0.1])),
+      beat(-9, 1.5, ground('ultraWide', [16, -14, LAUNCHER_DECK_M + 1.6], [0, 0, ENGINES_M + 2])),
+      // From a camera high on the launcher's south-west corner, clear of the tower: the rocket
+      // rising past it, the tower beside.
+      beat(1.5, 12, framed(ground('wide', [-34, -30, LAUNCHER_DECK_M + 62]), [0.15, 0.1])),
       // From the press site, five kilometres west: a long lens follows it, keeping it a third of the
       // picture - the roll onto its course.
       beat(12, 38, framed({ ...ground('longTele', [-5200, -1200, 6]), share: 0.42 }, [-0.25, 0])),

@@ -72,7 +72,8 @@ export function plumesAt(scene: Apollo11Scene, cameraKm: Vec3): Plume[] {
 const PLUME_LAMP = 260
 export function plumeLamp(plume: Plume): Lamp {
   const place: Vec3 = [0, 1, 2].map((k) => plume.exit[k] + plume.way[k] * plume.radius * 1.5) as Vec3
-  return { place, reach: 80, color: plume.color.map((c) => c * PLUME_LAMP * plume.strength) as Vec3 }
+  // An engine lights its surroundings as one does in vacuum, however bright its flame is drawn.
+  return { place, reach: 80, color: plume.color.map((c) => c * PLUME_LAMP * Math.min(plume.strength, 1)) as Vec3 }
 }
 
 // The descent stage stands where Eagle landed, upright on the ground.

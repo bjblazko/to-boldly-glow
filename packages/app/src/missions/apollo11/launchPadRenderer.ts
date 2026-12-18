@@ -28,6 +28,8 @@ const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 // Drawn while the camera is within this of the pad (km).
 const NEAR_KM = 80
 const SHADOW_RADIUS_M = 170
+// How weathered the launcher and the pad look (modelShader's wear, at a craft's 1 barely there).
+const PAD_WEAR = 3.2
 // The clouds' brightness in the Sun (the craft's key light).
 const EXHAUST_LIGHT = 1.0
 const smooth = (get: number, from: number, to: number) => {
@@ -105,7 +107,8 @@ export class LaunchPadRenderer {
         highlight: NO_HIGHLIGHT,
         cut: 0,
         visibility: ids.map((id) => (id === 'rocket' || id === 'person' ? 0 : 1)),
-        light: withDaylight(filmLight(1), light.daylight),
+        // Weathered: the salt air and years of launches - streaked, the paint uneven.
+        light: { ...withDaylight(filmLight(1), light.daylight), wear: PAD_WEAR },
         materials: ids.map((id) => materialFor(materials, id)),
         hinges: description.assemblies.map((assembly) => hingeMatrix(assembly.hinge, fold(assembly.id, scene.get))),
         lamps: light.lamps,

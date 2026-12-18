@@ -216,10 +216,14 @@ fn noise(p: vec2f) -> f32 {
 }
 
 fn fbm(p: vec2f) -> f32 {
+  return fbmOf(p, 5);
+}
+
+fn fbmOf(p: vec2f, octaves: i32) -> f32 {
   var sum = 0.0;
   var amplitude = 0.5;
   var q = p;
-  for (var i = 0; i < 5; i++) {
+  for (var i = 0; i < octaves; i++) {
     sum += amplitude * noise(q);
     q = q * 2.03 + vec2f(17.1, 9.2);
     amplitude *= 0.5;
@@ -232,10 +236,15 @@ fn drifted(p: vec3f, speed: f32) -> vec2f {
   return p.xy - vec2f(-0.29, 3.28) * speed * uni.misc.x;
 }
 
-// How thick a layer's cloud is over a point (0: none), given its cell size and its cover.
+// How thick a layer's cloud is over a point (0: none), given its cell size and its cover: where the
+// clouds are from a smooth field (whole, rounded clouds round its peaks, not scraps of the finest
+// noise), their edges broken up a little by finer noise; the threshold set so about the given amount of the
+// sky is covered.
 fn cover(p: vec3f, cell: f32, amount: f32, speed: f32) -> f32 {
-  let n = fbm(drifted(p, speed) / cell);
-  return smoothstep(1.0 - amount - 0.08, 1.0 - amount + 0.12, n);
+  let q = drifted(p, speed) / cell;
+  let n = noise(q) * 0.62 + fbmOf(q * 2.7 + vec2f(3.1, 7.7), 3) * 0.38;
+  let threshold = 0.5 + (0.5 - amount) * 0.72;
+  return smoothstep(threshold - 0.05, threshold + 0.11, n);
 }
 
 struct Layer {
@@ -246,8 +255,8 @@ struct Layer {
   opacity: f32,
 };
 
-const CUMULUS = Layer(730.0, 1500.0, 1800.0, 0.13, 6.0);
-const ALTOCUMULUS = Layer(4570.0, 4900.0, 900.0, 0.22, 2.5);
+const CUMULUS = Layer(730.0, 1500.0, 1300.0, 0.13, 6.0);
+const ALTOCUMULUS = Layer(4570.0, 4900.0, 700.0, 0.22, 2.5);
 const CIRRUS = Layer(8500.0, 8800.0, 9000.0, 0.95, 0.07);
 
 // A layer crossed between two distances: its light (lit by the Sun through the air above it, its
@@ -264,7 +273,10 @@ fn layerAt(eye: vec3f, ray: vec3f, l: Layer, t: f32, through: f32) -> vec4f {
   let lit = mix(0.55, 1.0, clamp(dot(ray, uni.sun.xyz) * 0.5 + 0.5, 0.0, 1.0));
   let underside = select(1.0, mix(0.55, 0.9, sunUp), dot(ray, upAt(p)) > 0.0 && l.opacity > 1.0);
   let sunlight = extinction(toSunDepth(l.top, sunUp)) * uni.sun.w * max(sunUp, 0.05);
-  let colour = sunlight * lit * underside * vec3f(0.97, 0.97, 1.0) + vec3f(0.10, 0.13, 0.18) * uni.sun.w;
+  // Its own shade: more cloud toward the Sun than here, the side away from it.
+  let towardSun = cover(p + vec3f(normalize(uni.sun.xy + vec2f(1.0e-4)) * l.cell * 0.18, 0.0), l.cell, l.amount, 1.0);
+  let shaded = 1.0 - 0.45 * clamp(towardSun - thick * 0.6, 0.0, 1.0);
+  let colour = sunlight * lit * underside * shaded * vec3f(0.97, 0.97, 1.0) + vec3f(0.10, 0.13, 0.18) * uni.sun.w;
   return vec4f(colour * alpha, alpha);
 }
 
@@ -275,7 +287,7 @@ fn crossing(eye: vec3f, ray: vec3f, l: Layer, limit: f32) -> vec4f {
   let t = select(hit.x, hit.y, hit.x < 0.0 || heightAt(eye) < middle);
   if (t < 0.0 || t > limit) { return vec4f(0.0); }
   let slant = 1.0 / max(abs(dot(ray, upAt(eye + ray * t))), 0.08);
-  return layerAt(eye, ray, l, t, min(slant, 6.0));
+  return layerAt(eye, ray, l, t, min(slant, 3.0));
 }
 
 // The cumulus's shadow on the ground under a point.
