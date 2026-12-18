@@ -13,6 +13,7 @@ import { withDaylight } from './apollo11CraftRenderer'
 import { filmLight } from './spaceLight'
 import { ORBIT_INSERTION } from './launchCast'
 import { withPad } from './launchPad'
+import { withCraneAside } from './launchCrane'
 import { exhaustAt } from './launchExhaust'
 import { LaunchExhaustRenderer } from './launchExhaustRenderer'
 import { LAUNCHER_BOTTOM_M, padFrame } from './launchSite'
@@ -75,7 +76,7 @@ export class LaunchPadRenderer {
       const uv = (east: number, north: number): [number, number] => [(imagery.mount[0] + east) / side + 0.5, 0.5 - (imagery.mount[1] + north) / side]
       const config = LAUNCHER.models[0]
       const { data } = await loadVehicleModel(this.models, config)
-      const merged = withPad(data, uv, `../../${URL}/launch-pad.jpg`)
+      const merged = withPad(withCraneAside(data), uv, `../../${URL}/launch-pad.jpg`)
       this.description = merged.description
       this.renderer = await ModelRenderer.create(this.models, merged, config.url, { shadows: true })
       this.exhaust = await LaunchExhaustRenderer.create(this.models.device, this.models.format)
