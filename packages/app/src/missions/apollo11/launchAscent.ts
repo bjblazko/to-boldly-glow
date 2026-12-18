@@ -7,9 +7,8 @@ import { parseTrack, sampleTrack, type Leg, type Track } from './apollo11Traject
 // from where it stood) - and how far its engines had tipped it over, every half to two seconds.
 // Turned with Earth into the tour's frame here, so the rocket stays on the pad to the centimetre.
 // At the third stage's first cutoff it joins the parking orbit (translunar.bin): that one is
-// reconstructed from the cutoff's documented state, some kilometres from the measured climb's end
-// (the documents count its height from a sphere; the climb from the ellipsoid) - closed over the
-// second stage's last minutes, where nothing near shows it.
+// reconstructed from the cutoff's documented state, within some 30 m of the measured climb's end -
+// what is left closed over the second stage's last minutes, where nothing near shows it.
 
 // The pitch records follow the places, their times counted on by this.
 const PITCH_RECORDS = 100_000

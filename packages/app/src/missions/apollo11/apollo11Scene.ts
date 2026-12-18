@@ -5,6 +5,7 @@ import type { MoonPose, PlanetPose, SceneLayout } from '../../scene/sceneLayout'
 import { AU_KM, PLANETS, SUN } from '../../solarSystem/bodies'
 import { planetAuPosition } from '../../solarSystem/entities'
 import { MOONS } from '../../solarSystem/moons'
+import { toEcliptic } from '../../time/earthFrame'
 import { ephemerisAt, type Ephemeris } from '../../time/ephemeris'
 import { APOLLO11_RANGE_ZERO_UTC } from './apollo11Events'
 import type { Apollo11Trajectory } from './apollo11Trajectory'
@@ -37,8 +38,19 @@ const MOON_INFLUENCE_KM = 60_000
 // fight with it; 0.25% of its size, nothing from afar.
 const DRAWN_MOON_RADIUS_KM = 1733
 const LANDING_SITE_RADIUS_KM = 1735.47
+// Earth's ellipsoid (WGS 84) and its axis in the scene's frame: heights over the ground under the
+// craft, as the climb's are - over the 6,371 km mean sphere the parking orbit read some 10 km high.
+const ELLIPSOID = { a: 6378.137, b: 6378.137 * (1 - 1 / 298.257) }
+const EARTH_AXIS = toEcliptic([0, 0, 1])
 const LANDED = 102 * 3600 + 45 * 60 + 40
 const LIFTOFF = 124 * 3600 + 22 * 60 + 0.79
+
+// The ellipsoid's radius under a point (km from Earth's centre).
+function groundUnder(p: Vec3): number {
+  const sin = (p[0] * EARTH_AXIS[0] + p[1] * EARTH_AXIS[1] + p[2] * EARTH_AXIS[2]) / Math.hypot(...p)
+  const { a, b } = ELLIPSOID
+  return (a * b) / Math.hypot(b * Math.sqrt(1 - sin * sin), a * sin)
+}
 
 const minus = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 const unit = (v: Vec3): Vec3 => {
@@ -114,7 +126,7 @@ export class Apollo11Scene {
     const velocity = minus(minus(after, centre(2)), minus(before, centre(0)))
     const fromCentre = minus(here, centre(1))
     // The Moon's heights from the landing site's radius, as Apollo's documents give them.
-    const radius = nearMoon ? LANDING_SITE_RADIUS_KM : EARTH.radiusKm
+    const radius = nearMoon ? LANDING_SITE_RADIUS_KM : groundUnder(fromCentre)
     return { velocity, up: unit(fromCentre), altitudeKm: Math.hypot(...fromCentre) - radius, body: nearMoon ? 'moon' : 'earth' }
   }
 

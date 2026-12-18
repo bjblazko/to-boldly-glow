@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { longitudeOf, parkingOrbit } from '../src/apollo/trajectory/apollo11Parking'
+import { firstCutoffState, longitudeOf, parkingOrbit } from '../src/apollo/trajectory/apollo11Parking'
+import { EARTH_MU } from '../src/apollo/trajectory/propagate'
 import { CHECKPOINTS, closestApproach, coast, correction, LOI, lunarArrival, MIDCOURSE, pericynthionFromLoi, solveCorrection, tliState, toMidcourse } from '../src/apollo/trajectory/apollo11Translunar'
 
 const FT = 0.0003048
@@ -41,11 +42,24 @@ describe("Apollo 11's coast to the Moon, reconstructed from the documented TLI s
 })
 
 describe("Apollo 11's parking orbit, from the S-IVB's first cutoff", () => {
-  it('comes round one and a half times to where the second burn was lit, over 172.55 degrees E (mission report)', () => {
+  it('comes round one and a half times to where the second burn was lit, over 172.55 degrees E (mission report), at its documented speed', () => {
     const atIgnition = parkingOrbit()
     expect(Math.abs(longitudeOf(atIgnition) - 172.55)).toBeLessThan(0.5)
     expect((Math.hypot(...atIgnition.position) - EARTH_SPHERE) / NMI).toBeGreaterThan(98)
-    expect((Math.hypot(...atIgnition.position) - EARTH_SPHERE) / NMI).toBeLessThan(104)
+    expect((Math.hypot(...atIgnition.position) - EARTH_SPHERE) / NMI).toBeLessThan(110)
+    expect(Math.abs(Math.hypot(...atIgnition.velocity) / FT - 25560.2)).toBeLessThan(5)
+  })
+
+  // The ascent table's altitudes are over the ellipsoid (0.032 n mi at liftoff), the orbit's apogee
+  // and perigee over the sphere: at the cutoff's 32.5 degrees north the two differ by some 6 km.
+  it('is the documented 100.4 by 98.9 n mi orbit over the spherical Earth', () => {
+    const { position, velocity } = firstCutoffState()
+    const [r, v] = [Math.hypot(...position), Math.hypot(...velocity)]
+    const a = 1 / (2 / r - (v * v) / EARTH_MU)
+    const h = Math.hypot(position[1] * velocity[2] - position[2] * velocity[1], position[2] * velocity[0] - position[0] * velocity[2], position[0] * velocity[1] - position[1] * velocity[0])
+    const e = Math.sqrt(1 - (h * h) / (EARTH_MU * a))
+    expect((a * (1 + e) - EARTH_SPHERE) / NMI).toBeCloseTo(100.4, 0)
+    expect((a * (1 - e) - EARTH_SPHERE) / NMI).toBeCloseTo(98.9, 0)
   })
 })
 

@@ -244,7 +244,8 @@ export class Apollo11TourSession implements ScenePlayer {
 
   private status(running: Running, moment: ClockMoment, focus: Craft): string {
     const motion = running.scene.motion(focus)
-    const height = heightOf(running.scene.ascent()?.heightKm ?? motion?.altitudeKm)
+    // Over the ground's ellipsoid on the climb as in orbit, one measure throughout (apollo11Scene.ts).
+    const height = heightOf(motion?.altitudeKm ?? running.scene.ascent()?.heightKm)
     return `${missionClock(moment.get, msg.missions.apollo11.time.day)} · ${height}`
   }
 
