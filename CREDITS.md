@@ -399,11 +399,16 @@ Imagery Program (NAIP), fetched from the USGS National Map's image service
 (`packages/app/public/data/apollo11/launch-pad.jpg`, `launch-cape.jpg`), public domain as works of
 the US government; what was built after 1969 (the pad's fixed service structure, the Starship site,
 a hangar on the crawlerway, the Shuttle Landing Facility, a solar farm) covered with ground copied
-from beside it by `packages/data-pipeline/src/buildLaunchImagery.ts`. Florida and the Atlantic
-beyond (`launch-coast.jpg`, `launch-ocean.jpg`, and the sea round the Cape): MODIS Terra Corrected
+from beside it by `packages/data-pipeline/src/buildLaunchImagery.ts`. Florida and the sea
+off it (`launch-coast.jpg`, and the sea round the Cape): MODIS Terra Corrected
 Reflectance of 16 July 2019 from NASA's Global Imagery Browse Services (GIBS), part of NASA's
 EOSDIS - "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse
-Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)." Public domain.
+Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)." Public domain. The Atlantic
+and the coasts farther out (`launch-ocean.jpg`): NASA Earth Observatory's Blue Marble: Next
+Generation for July (Reto Stöckli, NASA Earth Observatory; Stöckli et al. 2005), cloud free, through
+the same GIBS service - public domain. MODIS's mosaic of one day is put together from passes some
+100 minutes apart and shows their seams that far out; the app's own cloud layers lie over the Blue
+Marble instead.
 
 The sky, its clouds (the weather at launch from the Mission Report), the pad's mound and flame
 trench, the exhaust's clouds and the launcher's arms swinging back are our own, drawn at run time.

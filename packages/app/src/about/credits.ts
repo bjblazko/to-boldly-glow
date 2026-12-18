@@ -227,7 +227,14 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         use: TEXT.uses.modis,
         license: TEXT.licenses.publicDomain,
         home: 'https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api',
-        files: ['data/apollo11/launch-coast.jpg', 'data/apollo11/launch-ocean.jpg', 'data/apollo11/launch-cape.jpg'],
+        files: ['data/apollo11/launch-coast.jpg', 'data/apollo11/launch-cape.jpg'],
+      },
+      {
+        name: 'NASA Earth Observatory, Blue Marble: Next Generation, July (Reto Stöckli; via NASA GIBS)',
+        use: TEXT.uses.blueMarble,
+        license: TEXT.licenses.publicDomain,
+        home: 'https://earthobservatory.nasa.gov/features/BlueMarble',
+        files: ['data/apollo11/launch-ocean.jpg'],
       },
       {
         name: 'NASA/GSFC, GRAIL lunar gravity field GRGM660PRIM (Lemoine et al. 2013, NASA Planetary Data System)',

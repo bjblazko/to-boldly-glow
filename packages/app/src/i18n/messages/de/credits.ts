@@ -9,7 +9,8 @@ export const credits: Messages['credits'] = {
   uses: {
     as506Trajectory: 'Der Aufstieg der Saturn V von der Rampe in den Orbit: ihre gemessenen Orte, Geschwindigkeiten und Beschleunigungen',
     naip: 'Die Startrampe und das Kap um sie herum, aus der Luft',
-    modis: 'Florida und der Atlantik unter dem Aufstieg, an einem Sommermorgen wie dem des Starts',
+    modis: 'Florida und das Meer davor unter dem Aufstieg, an einem Sommermorgen wie dem des Starts',
+    blueMarble: 'Der Atlantik und die Küsten weiter draußen unter dem Aufstieg, wolkenfrei',
     glMatrix: 'Matrizen- und Vektorrechnung für die 3D-Ansicht',
     assemblyScript: 'Seine Laufzeit steckt in den Bahnberechnungen (WebAssembly)',
     rolldown: 'Ein paar Zeilen seiner Modul-Laufzeit, aus dem Bündeln der App',

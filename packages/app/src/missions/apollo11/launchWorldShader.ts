@@ -260,11 +260,15 @@ const ALTOCUMULUS = Layer(4570.0, 4900.0, 700.0, 0.22, 2.5);
 const CIRRUS = Layer(8500.0, 8800.0, 9000.0, 0.95, 0.07);
 
 // A layer crossed between two distances: its light (lit by the Sun through the air above it, its
-// underside darker) and what of the view behind gets through. Fades out far away, where the
-// satellite's pictures show the day's clouds instead.
+// underside darker) and what of the view behind gets through. Fades out over the coast's satellite
+// picture, which shows the day's clouds instead.
 fn layerAt(eye: vec3f, ray: vec3f, l: Layer, t: f32, through: f32) -> vec4f {
   let p = eye + ray * t;
-  let far = 1.0 - smoothstep(60000.0, 140000.0, length(p.xy));
+  // Round the pad, and beyond the coast's picture (the day's clouds are in it; the ocean's beyond is
+  // cloud free).
+  let nearPad = 1.0 - smoothstep(60000.0, 140000.0, length(p.xy));
+  let beyondCoast = 1.0 - fade(degreeUv(lonLat(p), uni.coast), 0.04);
+  let far = max(nearPad, beyondCoast);
   let thick = cover(p, l.cell, l.amount, 1.0) * far;
   // Seen nearly edge on a thin layer's cells smear into streaks: it thins out there, the haze has it.
   let edgeOn = smoothstep(0.02, 0.18, abs(ray.z));

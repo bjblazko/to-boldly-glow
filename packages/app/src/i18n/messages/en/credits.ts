@@ -8,7 +8,8 @@ export const credits = {
   uses: {
     as506Trajectory: 'The Saturn V’s climb from the pad to orbit: its measured positions, speeds and accelerations',
     naip: 'The pad and the Cape round it, from the air',
-    modis: 'Florida and the Atlantic under the climb, on a summer morning like the launch’s',
+    modis: 'Florida and the sea off it under the climb, on a summer morning like the launch’s',
+    blueMarble: 'The Atlantic and the coasts farther out under the climb, cloud free',
     glMatrix: 'Matrix and vector math for the 3D view',
     assemblyScript: 'Its runtime is compiled into the orbit calculations (WebAssembly)',
     rolldown: 'A few lines of its module runtime, from bundling the app',
