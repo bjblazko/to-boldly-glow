@@ -21,8 +21,10 @@ export const S_IVB_CUTOFF = 699.33
 export const ORBIT_INSERTION = 709.33
 
 // Parts of the Saturn V never seen in flight (its insides, Eagle within the adapter, the figure for
-// scale).
-const HIDDEN = { sicInside: 0, siiInside: 0, sivbInside: 0, lm: 0, person: 0 }
+// scale) - and its plain service module: Columbia's own model sits in its place, as it does in Earth
+// orbit after. Its plain command module stays under the escape tower's cover (Columbia's own is a
+// little wider than the cover); with the tower gone Columbia's own shows.
+const HIDDEN = { sicInside: 0, siiInside: 0, sivbInside: 0, lm: 0, person: 0, sm: 0 }
 const ONLY = (...parts: string[]): Record<string, number> => {
   const all = ['les', 'cm', 'sm', 'sla', 'lm', 'iu', 'sivb', 'sivbInside', 'sivbEngine', 'sii', 'siiRing', 'siiInside', 'siiEngines', 'sic', 'sicInside', 'sicEngines', 'person']
   return Object.fromEntries(all.map((part) => [part, parts.includes(part) ? 1 : 0]))
@@ -73,6 +75,7 @@ function stack(get: number): ActorPose {
   const on = {
     ...HIDDEN,
     les: get < TOWER_JETTISON ? 1 : 0,
+    cm: get < TOWER_JETTISON ? 1 : 0,
     sic: get < S_IC_SEPARATION ? 1 : 0,
     sicEngines: get < S_IC_SEPARATION ? 1 : 0,
     siiRing: get < RING_JETTISON ? 1 : 0,
@@ -99,7 +102,8 @@ export function droppedAt(get: number): ActorPose[] {
   return dropped
 }
 
-// Columbia's actors from the pad to orbit insertion: the stack.
+// Columbia's actors from the pad to orbit insertion: the stack, and Columbia itself on top (inside
+// the escape tower's cover until the tower goes).
 export function launchStack(get: number): ActorPose[] {
-  return [stack(get)]
+  return [stack(get), pose('csm', { visibility: { person: 0, cm: get < TOWER_JETTISON ? 0 : 1 } })]
 }

@@ -60,7 +60,9 @@ export function launchAscent(buffer: ArrayBuffer, parking: (get: number) => Vec3
   const at = (get: number): AscentMoment | null => {
     if (get < start || get > end) return null
     const r = rise(get)
-    return { rise: r, pitch: get <= pitches.times[0] ? 0 : (sampleTrack(pitches, Math.min(get, end))?.[0] ?? 0), heightKm: (STANDING_M + r[0]) / 1000 }
+    // Over the ground's sphere under it, not along the pad's up: far out the Earth curves away below.
+    const heightKm = Math.hypot(...position(get)) - Math.hypot(...padFrame(get).place)
+    return { rise: r, pitch: get <= pitches.times[0] ? 0 : (sampleTrack(pitches, Math.min(get, end))?.[0] ?? 0), heightKm }
   }
   return { leg: { start, end, at: (get) => (get < start || get > end ? null : position(get)) }, at }
 }
