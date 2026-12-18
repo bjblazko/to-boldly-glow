@@ -11,7 +11,13 @@ import { padFrame } from './launchSite'
 // How Columbia and Eagle are turned at the scene's moment (model frame to the scene's), for the
 // renderer and the shots alike: Eagle close by Columbia (the undocking, the last approach) is
 // posed in Columbia's frame.
-export function craftTurns(scene: Apollo11Scene, cast: CraftCast): { columbia: mat4 | null; eagle: mat4 | null } {
+// How Columbia and Eagle are turned (null: not there).
+export interface CraftTurns {
+  columbia: mat4 | null
+  eagle: mat4 | null
+}
+
+export function craftTurns(scene: Apollo11Scene, cast: CraftCast): CraftTurns {
   const [motion, eagleMotion] = [scene.motion('columbia'), scene.motion('eagle')]
   const [columbiaKm, eagleKm] = [scene.craftKm('columbia'), scene.craftKm('eagle')]
   const motionAt = (get: number) => scene.motionAt('columbia', get)

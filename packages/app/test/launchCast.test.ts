@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { droppedAt, launchStack, RING_JETTISON, S_IC_SEPARATION, S_II_SEPARATION, TOWER_JETTISON } from '../src/missions/apollo11/launchCast'
+import { mat4 } from 'gl-matrix'
 import { exhaustAt } from '../src/missions/apollo11/launchExhaust'
+import { towerJettisonPlumes } from '../src/missions/apollo11/launchPlumes'
 
 const shownOf = (get: number) => launchStack(get)[0].visibility ?? {}
 
@@ -27,5 +29,14 @@ describe('the Saturn V on its way up', () => {
     expect(exhaustAt(2).length).toBeGreaterThan(20)
     expect(exhaustAt(2).every((puff) => puff.cover >= 0 && puff.cover <= 1 && puff.size > 0)).toBe(true)
     expect(exhaustAt(300)).toHaveLength(0)
+  })
+
+  it('fires the escape tower\'s jettison motor for a second as the tower goes, two nozzles canted apart', () => {
+    const at = (t: number) => towerJettisonPlumes(TOWER_JETTISON + t, droppedAt(TOWER_JETTISON + t), mat4.create())
+    expect(at(-0.1)).toHaveLength(0)
+    expect(at(1.2)).toHaveLength(0)
+    const [a, b] = at(0.5)
+    expect(a.strength).toBeGreaterThan(0)
+    expect(a.way[0] * b.way[0] + a.way[1] * b.way[1] + a.way[2] * b.way[2]).toBeLessThan(0.9)
   })
 })
