@@ -29,7 +29,7 @@ export const apollo11Tour = {
       title: 'In Earth orbit',
       text:
         'Twelve minutes after liftoff Columbia, Eagle and the third stage circle Earth 190 kilometres up. For a ' +
-        'turn and a half the crew and Houston check every system. Night falls every forty-five minutes.',
+        'turn and a half the crew and Houston check every system. Every hour and a half they pass from day into night and back.',
     },
     tli: {
       title: 'Off to the Moon',
@@ -67,7 +67,7 @@ export const apollo11Tour = {
       title: 'The landing',
       text:
         'Powered descent. Program alarms - 1202, 1201 - the computer is overloaded but keeps flying. Below, the ' +
-        'planned site is a crater strewn with boulders; Armstrong takes over and flies on. With seconds of fuel ' +
+        'planned site is a crater strewn with boulders; Armstrong takes over and flies on. With less than a minute of fuel ' +
         'to spare: "The Eagle has landed."',
     },
     firstStep: {
@@ -111,7 +111,7 @@ export const apollo11Tour = {
     entry: {
       title: 'Entry',
       text:
-        'Fifteen minutes before entry the command module leaves its service module. It hits the air at eleven ' +
+        'Fourteen minutes before entry the command module leaves its service module. It hits the air at eleven ' +
         'kilometres a second, heat shield first, wrapped in glowing plasma - and splashes down in the Pacific.',
     },
   },

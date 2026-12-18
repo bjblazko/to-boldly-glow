@@ -28,7 +28,7 @@ export const apollo11Tour: typeof English = {
       title: 'Im Erdorbit',
       text:
         'Zwölf Minuten nach dem Start umkreisen Columbia, Eagle und die dritte Stufe die Erde in 190 Kilometern ' +
-        'Höhe. Anderthalb Umläufe lang prüfen Crew und Houston jedes System. Alle 45 Minuten wird es Nacht.',
+        'Höhe. Anderthalb Umläufe lang prüfen Crew und Houston jedes System. Alle anderthalb Stunden fliegen sie einmal durch Tag und Nacht.',
     },
     tli: {
       title: 'Aufbruch zum Mond',
@@ -67,7 +67,7 @@ export const apollo11Tour: typeof English = {
       text:
         'Der Motorabstieg. Programmalarme – 1202, 1201 –, der Computer ist überlastet, fliegt aber weiter. Unten ' +
         'ist der geplante Landeplatz ein Krater voller Felsbrocken; Armstrong übernimmt und fliegt weiter. Mit ' +
-        'Treibstoff für Sekunden: „The Eagle has landed.“',
+        'Treibstoff für weniger als eine Minute: „The Eagle has landed.“',
     },
     firstStep: {
       title: 'Der erste Schritt',
@@ -110,7 +110,7 @@ export const apollo11Tour: typeof English = {
     entry: {
       title: 'Wiedereintritt',
       text:
-        'Eine Viertelstunde vor dem Eintritt trennt sich die Kapsel vom Versorgungsmodul. Mit elf Kilometern pro ' +
+        'Vierzehn Minuten vor dem Eintritt trennt sich die Kapsel vom Versorgungsmodul. Mit elf Kilometern pro ' +
         'Sekunde trifft sie auf die Luft, Hitzeschild voran, eingehüllt in glühendes Plasma – und wassert im ' +
         'Pazifik.',
     },

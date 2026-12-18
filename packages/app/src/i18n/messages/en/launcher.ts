@@ -58,7 +58,7 @@ export const launcher = {
     platform: {
       title: 'The Launch Platform',
       text:
-        'The launcher’s base is a steel platform two storeys high, 49 by 40 metres, with a 14-metre square ' +
+        'The launcher’s base is a steel platform two storeys high, 49 by 41 metres, with a 14-metre square ' +
         'opening in its middle for the engines’ flame. Inside it, rooms of computers and equipment, linked to ' +
         'the launch control centre, checked the rocket until it lifted off. In the Vehicle Assembly Building ' +
         'the Saturn V was stacked on it stage by stage.',

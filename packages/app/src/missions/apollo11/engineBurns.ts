@@ -28,11 +28,11 @@ export const BURNS: readonly Burn[] = [
   { engine: 'sps', from: T(26, 44, 58.64), to: T(26, 45, 1.77) },
   { engine: 'sps', from: T(75, 49, 50.37), to: T(75, 55, 47.9) },
   { engine: 'sps', from: T(80, 11, 36.75), to: T(80, 11, 53.63) },
-  { engine: 'descent', from: T(101, 36, 14), to: T(101, 36, 42.5) },
-  { engine: 'descent', from: T(102, 33, 5.01), to: T(102, 45, 40) },
+  { engine: 'descent', from: T(101, 36, 14), to: T(101, 36, 44) },
+  { engine: 'descent', from: T(102, 33, 5.01), to: T(102, 45, 41.4) },
   { engine: 'ascent', from: T(124, 22, 0.79), to: T(124, 29, 15.67) },
   { engine: 'sps', from: T(135, 23, 42.28), to: T(135, 26, 13.69) },
-  { engine: 'sps', from: T(150, 29, 57.4), to: T(150, 30, 8.2) },
+  { engine: 'sps', from: T(150, 29, 57.4), to: T(150, 30, 7.4) },
 ]
 
 // Each engine's nozzle exit in its craft's frame (m; the stack's J-2 24 m below Columbia's), the way its

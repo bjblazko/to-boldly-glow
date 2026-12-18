@@ -25,7 +25,7 @@ export const columbia: Messages['lessons']['columbia'] = {
     engine: {
       title: 'Das Triebwerk, das funktionieren musste',
       text:
-        'Das Haupttriebwerk schiebt mit etwa 89 Kilonewton und lässt sich neu zünden. Es bremste Apollo 11 ' +
+        'Das Haupttriebwerk schiebt mit etwa 91 Kilonewton und lässt sich neu zünden. Es bremste Apollo 11 ' +
         'in eine Umlaufbahn um den Mond und schickte Columbia nach der Landung nach Hause. Ein zweites ' +
         'Triebwerk als Reserve gab es nicht.',
     },
@@ -102,7 +102,7 @@ export const columbia: Messages['lessons']['columbia'] = {
     diameter: { label: 'Durchmesser', value: '3,9 m' },
     smMass: { label: 'Versorgungsmodul, betankt', value: 'etwa 25 t' },
     propellant: { label: 'Anteil Treibstoff', value: 'etwa 75 %' },
-    thrust: { label: 'Haupttriebwerk', value: 'etwa 89 kN' },
+    thrust: { label: 'Haupttriebwerk', value: 'etwa 91 kN' },
     room: { label: 'Platz innen', value: 'etwa 6 m³' },
     crew: { label: 'Besatzung', value: '3' },
   },

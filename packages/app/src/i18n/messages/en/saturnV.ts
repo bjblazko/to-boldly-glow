@@ -36,7 +36,7 @@ export const saturnV = {
         'with liquid oxygen and together push with about 34 meganewtons. Every second they swallow ' +
         'almost 13 t of propellant; the oxygen runs from the upper tank through five ducts straight ' +
         'through the fuel tank below it. The centre engine shuts down after 2 minutes 15 seconds, the ' +
-        'outer four after 2 minutes 42 seconds; at 67 km the empty stage drops away.',
+        'outer four 2 minutes 42 seconds after liftoff; at 67 km the empty stage drops away.',
     },
     sii: {
       title: 'S-II: Burning Hydrogen',
@@ -44,7 +44,7 @@ export const saturnV = {
         'The second stage burns liquid hydrogen, at −253 °C, with liquid oxygen. Hydrogen gives more push ' +
         'per kilogram but is so light it needs a huge tank. To save length and weight, the hydrogen and ' +
         'oxygen tanks share one wall - a common bulkhead, insulated so the oxygen does not freeze against ' +
-        'the colder hydrogen. Its five J-2 engines burn for 6 minutes 25 seconds.',
+        'the colder hydrogen. Its five J-2 engines burn for 6 minutes 24 seconds.',
     },
     sivb: {
       title: 'S-IVB: Fired Twice',
@@ -109,11 +109,11 @@ export const saturnV = {
     mass: { label: 'Mass at liftoff', value: '2,938 t' },
     diameter: { label: 'Diameter', value: '10.1 m' },
     thrust: { label: 'Thrust at liftoff', value: 'about 34 MN' },
-    sicBurn: { label: 'Burns for', value: '2 min 42 s' },
+    sicBurn: { label: 'Burns for', value: '2 min 48 s' },
     flow: { label: 'Propellant per second', value: 'almost 13 t' },
     hydrogen: { label: 'Liquid hydrogen', value: '−253 °C' },
-    siiBurn: { label: 'Burns for', value: '6 min 25 s' },
-    siiPropellant: { label: 'Propellant', value: '427 t' },
+    siiBurn: { label: 'Burns for', value: '6 min 24 s' },
+    siiPropellant: { label: 'Propellant', value: '443 t' },
     tli: { label: 'Trans-lunar injection', value: '5 min 47 s' },
     tliSpeed: { label: 'Speed afterwards', value: 'about 39,000 km/h' },
     iuHeight: { label: 'Height', value: '91 cm' },

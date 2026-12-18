@@ -27,7 +27,7 @@ export const columbia = {
     engine: {
       title: 'The Engine That Had to Work',
       text:
-        'The service propulsion engine pushes with about 89 kilonewtons and can be restarted. It braked ' +
+        'The service propulsion engine pushes with about 91 kilonewtons and can be restarted. It braked ' +
         'Apollo 11 into orbit around the Moon and, after the landing, sent Columbia home. There was no ' +
         'second engine to fall back on.',
     },
@@ -104,7 +104,7 @@ export const columbia = {
     diameter: { label: 'Diameter', value: '3.9 m' },
     smMass: { label: 'Service module, fuelled', value: 'about 25 t' },
     propellant: { label: 'Share of propellant', value: 'about 75 %' },
-    thrust: { label: 'Main engine', value: 'about 89 kN' },
+    thrust: { label: 'Main engine', value: 'about 91 kN' },
     room: { label: 'Room inside', value: 'about 6 m³' },
     crew: { label: 'Crew', value: '3' },
   },
