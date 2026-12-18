@@ -34,6 +34,7 @@ struct VertexOutput {
   @builtin(position) position: vec4f,
   @location(0) corner: vec2f,
   @location(1) @interpolate(flat) index: u32,
+  @location(2) @interpolate(flat) near: f32,
 }
 
 @vertex
@@ -41,8 +42,16 @@ fn vs(@builtin(vertex_index) vertexIndex: u32, @builtin(instance_index) instance
   var corners = array<vec2f, 4>(vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(-1.0, 1.0), vec2f(1.0, 1.0));
   let corner = corners[vertexIndex];
   let p = uni.places[instance];
+  // A flat disc would cut through the ground and the launcher behind it and vanish where it does: it
+  // is drawn pulled toward the camera by most of its size, shrunk to look the same size.
+  let distance = max(length(p.xyz), 0.001);
+  let pull = min(p.w * 0.8, distance * 0.5);
+  let centre = p.xyz * ((distance - pull) / distance);
+  let size = p.w * (distance - pull) / distance;
   var out: VertexOutput;
-  out.position = uni.viewProjection * vec4f(p.xyz + (uni.right.xyz * corner.x + uni.up.xyz * corner.y) * p.w, 1.0);
+  out.position = uni.viewProjection * vec4f(centre + (uni.right.xyz * corner.x + uni.up.xyz * corner.y) * size, 1.0);
+  // Gone soft as the camera comes into it: never a cloud's rim swept across the picture.
+  out.near = smoothstep(p.w * 0.9, p.w * 2.2, distance);
   out.corner = corner;
   out.index = instance;
   return out;
@@ -86,7 +95,7 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
   // Thick in the middle, broken into billows toward the rim.
   let density = (1.0 - r2) * 1.1 + (n - 0.5) * 1.2;
   let edge = smoothstep(0.08, 0.5, density);
-  let alpha = colour.a * edge;
+  let alpha = colour.a * edge * in.near;
   // The fire glows in its billows, hottest in their thick, yellower there.
   let hot = clamp(density - 0.15, 0.0, 1.0) * (0.3 + 1.4 * n * n);
   let flame = mix(vec3f(1.0, 0.42, 0.12), vec3f(1.0, 0.75, 0.4), hot) * fire * 6.0 * hot;
