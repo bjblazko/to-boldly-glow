@@ -38,7 +38,11 @@ const JSC_TAPES = 'https://archive.org/download/Apollo11Audio/'
 // flight director's loop (tape 550-AAG, "contact light" at 102:45:39.9); Eagle's own recorder at
 // the liftoff from the Moon ("proceed" at the ignition, 124:22:00.79).
 export interface RadioStretch {
-  name: 'radioLaunch' | 'radioStaging' | 'radioStaging2' | 'radioOrbit' | 'radioAlarm' | 'radioLanding' | 'radioMoonLiftoff'
+  // Its level against the others' (dB; each is set by its loudest words).
+  gain?: number
+  // Of a long tape, only its first bytes fetched (enough for the stretch).
+  bytes?: number
+  name: 'radioLaunch' | 'radioTli' | 'radioStaging' | 'radioStaging2' | 'radioOrbit' | 'radioAlarm' | 'radioLanding' | 'radioMoonLiftoff' | 'radioEntry'
   source: string
   from: number
   to: number
@@ -54,10 +58,17 @@ export const TOUR_RADIO: readonly RadioStretch[] = [
   { name: 'radioStaging2', source: `${JSC_TAPES}155-AAA.mp3`, from: 6203, to: 6225 },
   // GET 688 to 712: "shutdown", the orbit read out (GET + 5661).
   { name: 'radioOrbit', source: `${JSC_TAPES}155-AAA.mp3`, from: 6349, to: 6373 },
+  // 2:44:00 to 2:44:38: the burn out of Earth orbit, "ignition", "we confirm ignition and the thrust
+  // is go" (later on the same tape: tape second = GET + 1268.5).
+  { name: 'radioTli', source: `${JSC_TAPES}155-AAA.mp3`, from: 11108.5, to: 11146.5 },
   // 102:38:15 to 102:39:15: the 1202 program alarm, "we're go on that alarm" (tape second = GET - 368034.7).
   { name: 'radioAlarm', source: `${JSC_TAPES}550-AAG.mp3`, from: 1460.3, to: 1520.3 },
   // 102:43:45 to 102:46:17: "60 seconds", "contact light", "the Eagle has landed", "breathing again".
   { name: 'radioLanding', source: `${JSC_TAPES}550-AAG.mp3`, from: 1790.3, to: 1942.3 },
   // 124:21:50 to 124:22:50 ("Apollo 11 Onboard Audio Highlight Clip 5": clip second = GET - 447634.29).
-  { name: 'radioMoonLiftoff', source: `${JSC_TAPES}Apollo11OnboardAudioHighlightClip5.mp3`, from: 75.71, to: 135.71 },
+  { name: 'radioMoonLiftoff', source: `${JSC_TAPES}Apollo11OnboardAudioHighlightClip5.mp3`, from: 75.71, to: 135.71, gain: -5 },
+  // 194:49:00 to 194:49:30: the command module off the service module, Apollo Control "we're awaiting
+  // confirmation of separation" (tape 313-AAA, second 2922): the tape's clock not known to the second
+  // here, the words laid some 9 s after the separation.
+  { name: 'radioEntry', source: `${JSC_TAPES}313-AAA.mp3`, from: 2900, to: 2930, bytes: 48_000_000 },
 ]

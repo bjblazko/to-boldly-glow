@@ -55,6 +55,8 @@ export const RADIO: readonly RadioClip[] = [
   { file: 'sound/radioStaging', get: 150, seconds: 55 },
   { file: 'sound/radioStaging2', get: 540, seconds: 22 },
   { file: 'sound/radioOrbit', get: 688, seconds: 24 },
+  // The burn out of Earth orbit: "ignition", "we confirm ignition and the thrust is go".
+  { file: 'sound/radioTli', get: T(2, 44), seconds: 38 },
   // The landing (tape 550-AAG, the flight director's loop with the air-to-ground): the 1202 program
   // alarm, "we're go on that alarm"...
   { file: 'sound/radioAlarm', get: T(102, 38, 15), seconds: 60 },
@@ -64,6 +66,8 @@ export const RADIO: readonly RadioClip[] = [
   { file: 'surface', get: T(109, 24, 12), seconds: 13 },
   // Eagle's own recorder at the liftoff from the Moon: Aldrin's count, "proceed", "beautiful".
   { file: 'sound/radioMoonLiftoff', get: T(124, 21, 50), seconds: 60 },
+  // The command module off the service module: Apollo Control awaiting the separation's confirmation.
+  { file: 'sound/radioEntry', get: T(194, 49), seconds: 30 },
 ]
 
 // The clip on the air at a mission time, and how far into it.

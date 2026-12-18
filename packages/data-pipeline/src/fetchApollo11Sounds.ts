@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createWriteStream, existsSync, mkdirSync, renameSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
@@ -48,17 +48,27 @@ function cut(source: string, sound: TourSound): void {
   ])
 }
 
-// A stretch of radio as it was: mono, faded in and out a little, its loudness evened.
+// A stretch of radio as it was: mono, faded in and out a little, set by its loudest words (not by its
+// average: a stretch mostly of the tape's hiss would have the hiss raised), in the radio's band.
 function cutRadio(source: string, radio: RadioStretch): void {
   const target = join(OUT, radio.name)
   const length = radio.to - radio.from
   // Trimmed after decoding: seeking in an MP3 lands seconds off.
-  const filter = `atrim=start=${radio.from}:end=${radio.to},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,afade=t=out:st=${length - 0.4}:d=0.4,loudnorm=I=-18:TP=-1.5:LRA=11,asplit=2[opus][mp3]`
+  const trim = `atrim=start=${radio.from}:end=${radio.to},asetpts=PTS-STARTPTS,highpass=f=150,lowpass=f=4000`
+  const filter = `${trim},volume=${-2 + (radio.gain ?? 0) - peakDb(source, trim)}dB,afade=t=in:d=0.3,afade=t=out:st=${length - 0.4}:d=0.4,asplit=2[opus][mp3]`
   execFileSync(FFMPEG, [
     '-loglevel', 'error', '-y', '-i', source, '-filter_complex', `[0:a]${filter}`, '-map_metadata', '-1',
     '-map', '[opus]', '-ac', '1', '-ar', '48000', '-c:a', 'libopus', '-b:a', '40k', `${target}.webm`,
     '-map', '[mp3]', '-ac', '1', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '64k', `${target}.mp3`,
   ])
+}
+
+// The loudest peak of a stretch (dB below full scale; ffmpeg's volumedetect reports it on stderr).
+function peakDb(source: string, trim: string): number {
+  const run = spawnSync(FFMPEG, ['-hide_banner', '-i', source, '-af', `${trim},volumedetect`, '-f', 'null', '-'], { encoding: 'utf8' })
+  const peak = /max_volume: (-?[\d.]+) dB/.exec(run.stderr)
+  if (!peak) throw new Error(`${source}: no peak found`)
+  return Number(peak[1])
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -68,7 +78,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`${sound.name}: ${sound.to - sound.from} s`)
   }
   for (const radio of TOUR_RADIO) {
-    cutRadio(await cached(radio.source), radio)
+    cutRadio(await cached(radio.source, radio.bytes), radio)
     console.log(`${radio.name}: ${radio.to - radio.from} s`)
   }
 }
