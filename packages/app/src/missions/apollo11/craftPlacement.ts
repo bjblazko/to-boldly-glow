@@ -53,6 +53,12 @@ export function placed(scene: Apollo11Scene, cast: CraftCast, cameraKm: Vec3): P
 
 // The engines burning now, in camera-relative metres: each nozzle on its craft as that is placed
 // and turned (the J-2 only while the third stage is still on).
+// The burning engines' plumes alone (no staging fireworks): what the tour's sound hears.
+export function enginePlumesAt(scene: Apollo11Scene, cameraKm: Vec3): Plume[] {
+  const cast = craftAt(scene.get)
+  return enginePlumes(scene, cast, craftTurns(scene, cast), cameraKm)
+}
+
 export function plumesAt(scene: Apollo11Scene, cameraKm: Vec3): Plume[] {
   const cast = craftAt(scene.get)
   const turns = craftTurns(scene, cast)

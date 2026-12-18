@@ -1,3 +1,4 @@
+import { TourSoundDriver } from './tourSoundDriver'
 import { vec3 } from 'gl-matrix'
 import type { CameraDirector, CameraSnapshot } from '../../camera/cameraDirector'
 import type { CameraLens } from '../../camera/cameraLens'
@@ -34,6 +35,8 @@ export interface Apollo11TourParts {
   gpu: { models: ModelContext }
   ui: MissionTourUi
   shuttle: TourShuttle
+  // The settings' switch for the tour's sounds.
+  soundToggle: HTMLInputElement
   activeChanged(active: boolean): void
 }
 
@@ -91,12 +94,14 @@ export class Apollo11TourSession implements ScenePlayer {
   private readonly craft: Apollo11CraftRenderer
   private readonly region: MoonRegionRenderer
   private readonly launchWorld: LaunchWorld
+  private readonly sound: TourSoundDriver
   private place: (stationId: string | null) => void = () => {}
 
   constructor(private readonly parts: Apollo11TourParts) {
     this.craft = new Apollo11CraftRenderer(parts.gpu.models)
     this.region = new MoonRegionRenderer(parts.gpu.models)
     this.launchWorld = new LaunchWorld(parts.gpu.models)
+    this.sound = new TourSoundDriver(parts.soundToggle)
   }
 
   get active(): boolean {
@@ -137,7 +142,7 @@ export class Apollo11TourSession implements ScenePlayer {
     })
     this.parts.shuttle.attach(scrubbable(running))
     this.parts.activeChanged(true)
-    clock.start()
+    this.begin(clock)
     if (stationIndex !== null && stationIndex > 0) clock.jumpTo(stationIndex)
   }
 
@@ -146,6 +151,7 @@ export class Apollo11TourSession implements ScenePlayer {
     const running = this.running
     if (!running) return
     this.running = null
+    this.sound.stop()
     this.parts.ui.close()
     this.parts.shuttle.detach()
     this.place(null)
@@ -165,8 +171,22 @@ export class Apollo11TourSession implements ScenePlayer {
     running.subject = focus
     running.camera = camera
     if (camera) this.steer(running, camera.framing)
+    this.hear(running, moment, station.id, deltaSeconds)
     this.parts.ui.update({ stationIndex: moment.stationIndex, fade: moment.fade, paused: running.rate === 0 && (moment.paused || moment.ended), travelling: false }, this.status(running, moment, focus))
     this.parts.shuttle.update()
+  }
+
+  // The sound starts with the clock.
+  private begin(clock: Apollo11Clock): void {
+    this.sound.start()
+    clock.start()
+  }
+
+  // The tour's sound for the frame: silent while it stands still.
+  private hear(running: Running, moment: ClockMoment, stationId: string, deltaSeconds: number): void {
+    if (!running.framing) return
+    const still = running.rate === 0 && (moment.paused || moment.ended)
+    this.sound.update({ scene: running.scene, eyeKm: running.framing.eyeKm, stationId, deltaSeconds, paused: still })
   }
 
   layout(): SceneLayout | null {

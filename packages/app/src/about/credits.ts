@@ -151,12 +151,17 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         files: ['images/apollo/'],
       },
       {
-        name: 'NASA, Apollo 11 recordings (NASA Historical Sounds; Johnson Space Center’s Apollo 11 audio, Internet Archive “Apollo11Audio”: tape 155-AAA, Onboard Audio Highlight Clip 5)',
+        name: 'NASA, Apollo 11 recordings (NASA Historical Sounds; Johnson Space Center’s Apollo 11 audio, Internet Archive “Apollo11Audio”: tape 155-AAA, Onboard Audio Highlight Clip 5) and a Saturn V’s launch (JSC, Internet Archive “NasaAudioHighlightReels”: Launch-Sound_Saturn-V)',
         use: TEXT.uses.apollo11Audio,
         license: TEXT.licenses.publicDomain,
         home: 'https://archive.org/details/Apollo11Audio',
         changes: TEXT.changes.apollo11Audio,
         files: ['audio/apollo11/'],
+      },
+      {
+        name: 'KevinSonger (Freesound), “Crimson Mallow & Black Needlerush Marsh Wildlife Audio, 15 hours from dusk to late morning, SMNWR”',
+        ...{ use: TEXT.uses.marsh, license: 'CC BY 4.0', home: 'https://freesound.org/s/687335/', text: CC_BY_4 },
+        ...{ changes: TEXT.changes.marsh, files: ['audio/apollo11/sound/marsh.webm', 'audio/apollo11/sound/marsh.mp3'] },
       },
       {
         name: 'North American Rockwell for NASA, “Apollo Spacecraft News Reference” (1968)',

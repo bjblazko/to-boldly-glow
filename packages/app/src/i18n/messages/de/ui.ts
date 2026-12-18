@@ -30,6 +30,7 @@ export const ui: Messages['ui'] = {
     title: 'Erzählte Tour',
     subtitles: 'Untertitel',
     sound: 'Stimme',
+    missionSound: 'Geräusche',
     voice: 'Erzählstimme',
     loading: 'Stimme lädt …',
     previousStop: 'Vorheriger Halt',

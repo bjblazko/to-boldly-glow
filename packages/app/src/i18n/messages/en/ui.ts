@@ -29,6 +29,7 @@ export const ui = {
     title: 'Narrated tour',
     subtitles: 'Subtitles',
     sound: 'Voice',
+    missionSound: 'Sounds',
     voice: 'Narrator',
     loading: 'Voice loading …',
     previousStop: 'Previous stop',
