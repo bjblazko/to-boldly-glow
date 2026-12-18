@@ -37,12 +37,20 @@ const smooth = (get: number, from: number, to: number) => {
   return u * u * (3 - 2 * u)
 }
 
-// How far each folding part has swung back at a mission time (1: as at liftoff and after).
+// Started at full speed and slowing to a stop: an arm thrown back by its own weight and cylinders.
+const thrown = (get: number, from: number, to: number) => {
+  const u = Math.min(1, Math.max(0, (get - from) / (to - from)))
+  return 1 - (1 - u) * (1 - u)
+}
+
+// How far each folding part has swung back at a mission time (1: as at liftoff and after). The
+// service arms go at the liftoff signal, fast: their long arms to the third stage sweep within 5 m
+// of the rocket's axis halfway round, where the wider second stage comes up a few seconds later.
 function fold(id: string, get: number): number {
   if (id === 'intertankArm') return smooth(get, -16.2, -10)
   if (id.startsWith('mast')) return smooth(get, 0.63, 2.5)
   if (id.startsWith('cover')) return smooth(get, 2.5, 4)
-  if (id === 'serviceArms' || id === 'damperArm') return smooth(get, 0.63, 6.5)
+  if (id === 'serviceArms' || id === 'damperArm') return thrown(get, 0.3, 2.8)
   return 1
 }
 
