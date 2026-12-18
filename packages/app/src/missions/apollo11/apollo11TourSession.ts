@@ -19,6 +19,7 @@ import { MoonRegionRenderer } from './moonRegionRenderer'
 import { LaunchWorld } from './launchWorld'
 import { Apollo11Scene, KM_PER_UNIT, type Craft } from './apollo11Scene'
 import { APOLLO11_STATIONS } from './apollo11Stations'
+import { stationMedia } from './apollo11StationMedia'
 import { loadApollo11Trajectory } from './apollo11Trajectory'
 import { worldFloorUnits, type Framing } from './chaseShot'
 import { tourCamera, type ShotMemory, type TourCamera } from './apollo11Camera'
@@ -336,7 +337,7 @@ function outline(): TourOutline {
 function card(index: number): StationCard {
   const station = APOLLO11_STATIONS[index]
   const text = msg.missions.apollo11.stations[station.id as keyof typeof msg.missions.apollo11.stations]
-  return { title: text.title, text: text.text, when: `${missionWhen(station.from, msg.missions.apollo11.time.day)} ${msg.missions.apollo11.time.afterLaunch}` }
+  return { title: text.title, text: text.text, when: `${missionWhen(station.from, msg.missions.apollo11.time.day)} ${msg.missions.apollo11.time.afterLaunch}`, ...stationMedia(station.id, text) }
 }
 
 // The tour's room on the screen: beside its panel and above its bar, or all of it with the
