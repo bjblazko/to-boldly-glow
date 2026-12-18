@@ -15,6 +15,8 @@ export interface Puff {
   colour: [number, number, number]
   cover: number
   fire: number
+  // Which it is, the same from frame to frame: its billows' pattern (launchExhaustRenderer.ts).
+  seed?: number
 }
 
 export const MAX_PUFFS = 384
@@ -95,7 +97,7 @@ export function exhaustAt(get: number): Puff[] {
   const puffs: Puff[] = []
   for (let i = 0; i < MAX_PUFFS; i++) {
     const puff = puffOf(i, get)
-    if (puff) puffs.push(puff)
+    if (puff) puffs.push({ ...puff, seed: i })
   }
   return puffs
 }
