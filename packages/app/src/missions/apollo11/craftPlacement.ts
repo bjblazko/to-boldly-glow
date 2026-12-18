@@ -7,6 +7,7 @@ import { craftAt, type CraftCast } from './craftChoreography'
 import { eagleAttitude } from './craftAttitude'
 import { craftPlaceKm, craftTurns, type CraftTurns } from './craftTurns'
 import { towerJettisonPlumes } from './launchPlumes'
+import { stagingPlumes } from './launchPyro'
 import { burnsAt, NOZZLES } from './engineBurns'
 import type { Plume } from './enginePlume'
 import { siteWest } from './siteGround'
@@ -58,10 +59,10 @@ export function plumesAt(scene: Apollo11Scene, cameraKm: Vec3): Plume[] {
   return [...enginePlumes(scene, cast, turns, cameraKm), ...castOffPlumes(scene, cast, turns, cameraKm)]
 }
 
-// The escape tower's jettison motor, on the tower as it goes (launchPlumes.ts).
+// The staging's fireworks and the escape tower's jettison motor (launchPyro.ts, launchPlumes.ts).
 function castOffPlumes(scene: Apollo11Scene, cast: CraftCast, turns: CraftTurns, cameraKm: Vec3): Plume[] {
   const columbia = cast.dropped && turns.columbia ? frameAt(craftPlaceKm(scene, cast, turns, 'columbia'), cameraKm, turns.columbia) : null
-  return columbia ? towerJettisonPlumes(scene.get, cast.dropped!, columbia) : []
+  return columbia ? [...towerJettisonPlumes(scene.get, cast.dropped!, columbia), ...stagingPlumes(scene.get, cast.dropped!, columbia)] : []
 }
 
 function enginePlumes(scene: Apollo11Scene, cast: CraftCast, turns: CraftTurns, cameraKm: Vec3): Plume[] {

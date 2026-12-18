@@ -22,8 +22,10 @@ export const APOLLO11_STATIONS: TourStation[] = [
     id: 'ascent',
     from: 90,
     to: T(0, 11, 49.33),
-    seconds: 120,
-    realTime: [{ from: 155, to: 174 }, { from: 188, to: 201 }, { from: 544, to: 558 }, { from: 693, to: 703 }],
+    seconds: 130,
+    // The stagings, the ring and the escape tower in real time, each window starting and ending on a
+    // cut (stationShots.ts), and the last seconds to orbit: no speeding up within a shot.
+    realTime: [{ from: 155, to: 203 }, { from: 543, to: 560 }, { from: 690, to: T(0, 11, 49.33) }],
   },
   { id: 'earthOrbit', from: T(0, 11, 49.33), to: T(2, 44), seconds: 50, maxRate: 90 },
   // To the stack coasting out, some minutes after the burn (the docking station takes it up at 3:15).

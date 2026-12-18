@@ -1,6 +1,7 @@
 import type { Vec3 } from '../../math/tuples'
 import type { Craft } from './apollo11Scene'
 import type { ShotSpec } from './shots'
+import { EAGLE_EYE, EAGLE_OUT, EAGLE_DISPLAYS, ALDRIN_SHOULDER, DSKY_DISPLAY, EAGLE_HORIZON, EAGLE_OUT_RIGHT, EAGLE_DOWN, EAGLE_AT_WINDOW, LYING_UP, COLUMBIA_EYE, COLUMBIA_CONSOLE, COLUMBIA_SIDE_WINDOW, COLUMBIA_UP_WINDOW, COLUMBIA_AT_WINDOW, COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD, COLUMBIA_OUT_BACK, COLUMBIA_ACROSS, COLUMBIA_WINDOW } from './cabinPoints'
 import { ENGINES_M, LAUNCHER_DECK_M } from './launchSite'
 
 // Each station's shots, in order: a list played round, each for its seconds, cut hard from one to
@@ -42,48 +43,11 @@ const SIVB_ENGINE: Vec3 = [0, -22, 0]
 const SIVB_SIDE_EYE: Vec3 = [3.9, -17, 1.3]
 // The forward footpad (the ladder's), legs out: 4.4 m out along +Z, just over its sole.
 const FOOTPAD_EYE: Vec3 = [0, 0.15, 4.4]
-// In the cabins (the vehicle lessons' cockpits, their models' frames): in Eagle the Commander
-// standing at his window on the right (+X), eyes 5.28 m up - out of it, forward and down, at his
-// flight displays; in Columbia the Commander lying on the left couch (-X), as the lesson has him,
-// up at the main display console (NASSP's cockpit has no open view out along the nose: what is
-// ahead is shown from the window's place, outside).
-const EAGLE_EYE: Vec3 = [0.5, 5.28, 0.95]
-const EAGLE_OUT: Vec3 = [0.8, 4.0, 3.4]
-const EAGLE_DISPLAYS: Vec3 = [0.23, 5.21, 1.72]
-// Over Aldrin's shoulder (the LM Pilot stood on the left, -X) at the DSKY's display (its upper half,
-// 4.71 m up), close.
-const ALDRIN_SHOULDER: Vec3 = [-0.3, 5.15, 1.05]
-const DSKY_DISPLAY: Vec3 = [0, 4.707, 1.494]
-// Looking about out of Armstrong's window: ahead to the horizon, to the right, steeply down.
-const EAGLE_HORIZON: Vec3 = [0.6, 5.4, 3.6]
-const EAGLE_OUT_RIGHT: Vec3 = [1.9, 4.6, 3.0]
-const EAGLE_DOWN: Vec3 = [1.0, 3.7, 3.4]
-// Leant in to the window, face near the glass.
-const EAGLE_AT_WINDOW: Vec3 = [0.6, 5.1, 1.4]
-// Lying on the couch, up is toward the head - toward the side hatch (+Z).
-const LYING_UP: Vec3 = [0, 0, 1]
-const COLUMBIA_EYE: Vec3 = [-0.5, 8.5, 0.95]
-const COLUMBIA_CONSOLE: Vec3 = [-0.5, 8.82, 0.62]
 // On the ground (m east, north of Eagle and over the ground): the foot of the ladder, the flag, the
 // laser reflector (evaTimeline.ts).
 const LADDER_FOOT: Vec3 = [-4.8, 0, 1.2]
 const AT_FLAG: Vec3 = [-8.5, 2.6, 1.3]
 const AT_LRRR: Vec3 = [-3.5, -20.8, 0.8]
-// From the couch (found on the storyboard): the left side window, low beside the Commander (Earth's
-// or the Moon's horizon in it), and the window up toward the head, on the stars.
-const COLUMBIA_SIDE_WINDOW: Vec3 = [-2.4, 8.0, 0.4]
-const COLUMBIA_UP_WINDOW: Vec3 = [-1.4, 9.4, 1.8]
-// Leant in to the left side window (as far as the cabin lets one: further is through its wall), and
-// looking about outside it - down at the ground, ahead along the horizon, back; the right side
-// window across the cabin from the couch (found on the storyboard).
-const COLUMBIA_AT_WINDOW: Vec3 = [-1.07, 8.35, 0.79]
-const COLUMBIA_OUT_DOWN: Vec3 = [-2.4, 8.1, 0.1]
-const COLUMBIA_OUT_AHEAD: Vec3 = [-2.4, 8.8, 0.5]
-const COLUMBIA_OUT_BACK: Vec3 = [-2.4, 7.75, 0.45]
-const COLUMBIA_ACROSS: Vec3 = [2.4, 8.0, 0.4]
-// From Columbia's left rendezvous window, ahead along its nose.
-const COLUMBIA_WINDOW: Vec3 = [0.6, 10.2, 0.4]
-
 // orbit(lens, [distance m, azimuth°, elevation°, drift °/s])
 const orbit = (lens: ShotSpec['lens'], [distance, azimuth, elevation, drift = 0]: number[]): Extract<ShotSpec, { kind: 'orbit' }> => ({ kind: 'orbit', lens, distance, azimuth, elevation, drift })
 const body = (lens: ShotSpec['lens'], which: 'earth' | 'moon' | 'sun', share: number, aside = 0.5): ShotSpec => ({ kind: 'body', lens, body: which, share, aside })
@@ -150,24 +114,38 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'columbia',
     shots: [shot(orbit('normal', [200, 140, 15]), 10)],
     pinned: [
-      // Down the first stage's side at the ground falling away.
+      // Down the first stage's side at the ground falling away (fast, to the staging).
       beat(90, 155, hull('normal', [5.7, -62, 0.8], [5.2, -150, -6])),
-      // From the second stage looking back: the first falls away, its engines' fire going out.
-      beat(155, 188, hull('wide', [5.6, -47, 1.0], [2.5, -170, 0])),
-      // Under the second stage looking aft past its J-2s: the ring drops away, Earth below.
-      beat(188, 196, hull('ultraWide', [5.6, -44, 1.0], [2.6, -95, 0])),
-      // The escape tower pulled off ahead.
-      beat(196, 201, framed(detail('normal', [0, 14, 0], [70, 110, 12]), [-0.2, -0.15])),
-      // The long burns: the stack over the Atlantic, Earth's curve under it.
-      beat(201, 330, framed(lit(orbit('tele', [700, 0, 8]), AGAINST_LIGHT), [0.3, 0.15], { distance: 500 })),
-      beat(330, 450, hull('wide', [5.6, -30, 0.8], [5.2, -80, -3])),
-      beat(450, 549, framed(lit(orbit('normal', [160, 0, -15]), -SIDE_LIGHT), [0.3, -0.1], { azimuth: -25 })),
-      // From the third stage looking back as the second falls away.
-      beat(549, 558, hull('wide', [3.55, -23.5, 0.8], [1.8, -110, 0])),
-      beat(558, 640, framed(lit(orbit('normal', [120, 0, 10]), SIDE_LIGHT), [-0.3, 0.15], { azimuth: 30 })),
-      beat(640, 693, body('ultraWide', 'earth', 0.08, 0.6)),
-      // The cutoff: from beside, the plume going out.
-      beat(693, 710, framed(lit(orbit('wide', [70, 0, 12]), -SIDE_LIGHT), [-0.25, 0.1], { azimuth: -20 })),
+      // Real time from here through the escape tower (the clock's windows start and end on cuts).
+      // Beside the stack, the first stage burning out.
+      beat(155, 161, framed(lit(orbit('wide', [90, 0, -6]), SIDE_LIGHT), [-0.3, 0.1], { azimuth: 15 })),
+      // At the joint from outside, a little below: the flash all round, sparks, the first stage's
+      // retros firing as it drops away, the second stage's ullage motors, its J-2s lighting.
+      beat(161, 168, framed(detail('normal', [0, -47, 0], [48, 60, -14]), [-0.2, 0.1])),
+      // The reverse, from the second stage looking back as the onboard film did: the first stage
+      // falling away, Earth below.
+      beat(168, 186, hull('wide', [5.6, -47, 1.0], [2.5, -170, 0])),
+      // The ring between the stages from outside, glowing a little in the J-2s' light.
+      beat(186, 192, framed(detail('wide', [0, -46, 0], [30, -50, -18]), [0.2, 0.1])),
+      // Under the second stage looking aft past its J-2s: the ring cut free in a ring of sparks,
+      // dropping away, Earth below (the owner's wish, from the onboard film).
+      beat(192, 197.5, hull('ultraWide', [5.6, -44, 1.0], [2.6, -95, 0])),
+      // The escape tower pulled off ahead on its jettison motor's fire.
+      beat(197.5, 203, framed(detail('normal', [0, 14, 0], [70, 110, 12]), [-0.2, -0.15])),
+      // The long burns (fast): the stack over the Atlantic, Earth's curve under it.
+      beat(203, 380, framed(lit(orbit('tele', [700, 0, 8]), AGAINST_LIGHT), [0.3, 0.15], { distance: 500 })),
+      beat(380, 543, hull('wide', [5.6, -30, 0.8], [5.2, -80, -3])),
+      // Real time: the joint between the second and third stages from outside - the third stage's
+      // ullage motors, the flash and sparks, the second stage's retros as it falls away.
+      beat(543, 549.5, framed(detail('normal', [0, -21.7, 0], [38, 70, -12]), [-0.2, 0.1])),
+      // The reverse, from the third stage looking back: the second falling away, the J-2 lighting.
+      beat(549.5, 560, hull('wide', [5.7, -22, 1.0], [2.0, -110, 0])),
+      // On to orbit (fast).
+      beat(560, 640, framed(lit(orbit('normal', [120, 0, 10]), SIDE_LIGHT), [-0.3, 0.15], { azimuth: 30 })),
+      // From far above and behind, a long lens: small over the ocean.
+      beat(640, 690, framed(lit(orbit('tele', [1200, 0, 40]), SIDE_LIGHT), [0.2, -0.1], { azimuth: -30 })),
+      // Real time to the end: from beside, the plume going out at the cutoff, then orbit.
+      beat(690, 710, framed(lit(orbit('wide', [70, 0, 12]), -SIDE_LIGHT), [-0.25, 0.1], { azimuth: -20 })),
     ],
   },
   // Parking orbit, played as takes: the whole stack over Earth, from inside, long lens, the engine,

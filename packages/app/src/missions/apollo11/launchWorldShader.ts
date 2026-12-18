@@ -260,15 +260,13 @@ const ALTOCUMULUS = Layer(4570.0, 4900.0, 700.0, 0.22, 2.5);
 const CIRRUS = Layer(8500.0, 8800.0, 9000.0, 0.95, 0.07);
 
 // A layer crossed between two distances: its light (lit by the Sun through the air above it, its
-// underside darker) and what of the view behind gets through. Fades out over the coast's satellite
-// picture, which shows the day's clouds instead.
+// underside darker) and what of the view behind gets through.
 fn layerAt(eye: vec3f, ray: vec3f, l: Layer, t: f32, through: f32) -> vec4f {
   let p = eye + ray * t;
-  // Round the pad, and beyond the coast's picture (the day's clouds are in it; the ocean's beyond is
-  // cloud free).
+  // Round the pad, and beyond the coast's picture (which has the day's clouds in it).
   let nearPad = 1.0 - smoothstep(60000.0, 140000.0, length(p.xy));
   let beyondCoast = 1.0 - fade(degreeUv(lonLat(p), uni.coast), 0.04);
-  let far = max(nearPad, beyondCoast);
+  let far = max(nearPad, beyondCoast) * resolved(l.cell, t);
   let thick = cover(p, l.cell, l.amount, 1.0) * far;
   // Seen nearly edge on a thin layer's cells smear into streaks: it thins out there, the haze has it.
   let edgeOn = smoothstep(0.02, 0.18, abs(ray.z));
@@ -284,6 +282,9 @@ fn layerAt(eye: vec3f, ray: vec3f, l: Layer, t: f32, through: f32) -> vec4f {
   return vec4f(colour * alpha, alpha);
 }
 
+// A layer's cells farther than some 25 of them off are a few pixels wide and would flicker as noise.
+fn resolved(cell: f32, t: f32) -> f32 { return 1.0 - smoothstep(cell * 12.0, cell * 30.0, t); }
+
 fn crossing(eye: vec3f, ray: vec3f, l: Layer, limit: f32) -> vec4f {
   let middle = (l.base + l.top) * 0.5;
   let hit = shell(eye, ray, middle);
@@ -294,12 +295,12 @@ fn crossing(eye: vec3f, ray: vec3f, l: Layer, limit: f32) -> vec4f {
   return layerAt(eye, ray, l, t, min(slant, 3.0));
 }
 
-// The cumulus's shadow on the ground under a point.
-fn cloudShadow(p: vec3f) -> f32 {
+// The cumulus's shadow on the ground under a point seen from t away.
+fn cloudShadow(p: vec3f, t: f32) -> f32 {
   let sun = uni.sun.xyz;
   let up = max(sun.z, 0.1);
   let q = p + sun * ((CUMULUS.base + CUMULUS.top) * 0.5 / up);
-  return 1.0 - 0.6 * cover(q, CUMULUS.cell, CUMULUS.amount, 1.0);
+  return 1.0 - 0.6 * cover(q, CUMULUS.cell, CUMULUS.amount, 1.0) * resolved(CUMULUS.cell, t);
 }
 
 // --- All of it ---
@@ -314,7 +315,7 @@ fn ground(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
   let up = upAt(p);
   let sun = uni.sun.xyz;
   let cosSun = max(dot(up, sun), 0.0);
-  let direct = extinction(toSunDepth(0.0, cosSun)) * cosSun * cloudShadow(p);
+  let direct = extinction(toSunDepth(0.0, cosSun)) * cosSun * cloudShadow(p, t);
   let sky = vec3f(0.09, 0.12, 0.17) * (0.3 + cosSun);
   // The pictures' colours are the ground's albedo near enough; a little darker under the haze.
   return albedo(p) * (direct + sky) * uni.sun.w;

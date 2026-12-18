@@ -7,8 +7,8 @@ import type { Vec3 } from '../../math/tuples'
 // makes it shine, and a faint plume widening and fading behind it - soft spots added onto the
 // picture along the exhaust's way (depth tested against the craft, not written). In the metre pass.
 
-// The engines', and the thrusters' puffs (rcsPuffs.ts).
-export const MAX_PLUMES = 18
+// The engines', the thrusters' puffs (rcsPuffs.ts), the staging's sparks and flashes (launchPyro.ts).
+export const MAX_PLUMES = 128
 const SPOTS = 28
 
 // viewProjection, the camera's right and up, then per plume: its exit and length, its way and the
@@ -46,7 +46,10 @@ fn vs(@builtin(vertex_index) vertexIndex: u32, @builtin(instance_index) instance
   let core = spot == 0.0;
   let size = select(way.w * (1.0 + 3.0 * spot) * 1.2, way.w * 1.6, core) * select(0.0, 1.0, color.w > 0.0);
   let place = exit.xyz + way.xyz * exit.w * spot * spot;
-  let brightness = select(0.22 * pow(1.0 - spot, 1.6), 2.6, core) * color.w;
+  // A spot round the camera itself (one on the hull beside a staging's flash) would fill the picture:
+  // it fades as the camera comes within a few of its sizes.
+  let near = smoothstep(size * 0.6, size * 2.5, length(place));
+  let brightness = select(0.22 * pow(1.0 - spot, 1.6), 2.6, core) * color.w * near;
   var out: VertexOutput;
   out.position = uni.viewProjection * vec4f(place + (uni.right.xyz * corner.x + uni.up.xyz * corner.y) * size, 1.0);
   out.corner = corner;
