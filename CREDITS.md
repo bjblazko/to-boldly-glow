@@ -372,7 +372,8 @@ and the docking latches - is made in the browser from noise and tones (our own).
   NASA content is generally not subject to copyright in the United States; NASA is the source.
 - `radio*`: the radio from the time, from Johnson Space Center's Apollo 11 audio as NASA published
   it on the Internet Archive (https://archive.org/details/Apollo11Audio, public domain mark): the
-  climb's air-to-ground (tape 155-AAA), the landing on the flight director's loop (tape 550-AAG),
+  climb's and the burn out of Earth orbit's air-to-ground (tape 155-AAA), the landing on the flight
+  director's loop (tape 550-AAG), Apollo Control at the service module's separation (tape 313-AAA),
   the liftoff from the Moon from Eagle's own recorder ("Apollo 11 Onboard Audio Highlight Clip 5").
   Cut to the moments, mono, loudness evened. NASA is the source.
 - `marsh`: "Crimson Mallow & Black Needlerush Marsh Wildlife Audio, 15 hours from dusk to late morning,

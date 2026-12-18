@@ -151,7 +151,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         files: ['images/apollo/'],
       },
       {
-        name: 'NASA, Apollo 11 recordings (NASA Historical Sounds; Johnson Space Center’s Apollo 11 audio, Internet Archive “Apollo11Audio”: tapes 155-AAA and 550-AAG, Onboard Audio Highlight Clip 5) and a Saturn V’s launch (JSC, Internet Archive “NasaAudioHighlightReels”: Launch-Sound_Saturn-V)',
+        name: 'NASA, Apollo 11 recordings (NASA Historical Sounds; Johnson Space Center’s Apollo 11 audio, Internet Archive “Apollo11Audio”: tapes 155-AAA, 550-AAG and 313-AAA, Onboard Audio Highlight Clip 5) and a Saturn V’s launch (JSC, Internet Archive “NasaAudioHighlightReels”: Launch-Sound_Saturn-V)',
         use: TEXT.uses.apollo11Audio,
         license: TEXT.licenses.publicDomain,
         home: 'https://archive.org/details/Apollo11Audio',
