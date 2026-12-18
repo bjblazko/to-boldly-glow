@@ -230,6 +230,15 @@ export class Apollo11CraftRenderer {
   }
 
   // An item's bounds as a sphere, camera-relative (metres).
+  // The launch's smoke, after everything else (soft: it reads the scene's depth).
+  drawsSoft(): boolean {
+    return this.pad.drawsExhaust()
+  }
+
+  drawSoft(pass: GPURenderPassEncoder, depth: GPUTextureView): void {
+    this.pad.drawExhaust(pass, depth)
+  }
+
   private sphereOf({ slot, actor, world }: Placed): { centre: Vec3; radius: number } {
     const { min, max } = this.loaded![slot]!.model.bounds
     const middle = vec3.transformMat4(vec3.create(), [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2], mat4.multiply(mat4.create(), world, actorMatrix(actor)))
@@ -307,7 +316,6 @@ export class Apollo11CraftRenderer {
     for (const slot of this.shown) this.loaded[slot]?.renderer.draw(pass)
     this.drawGroundExtras(pass)
     if (this.plumesShown) this.plumes?.draw(pass)
-    this.pad.drawExhaust(pass)
   }
 }
 

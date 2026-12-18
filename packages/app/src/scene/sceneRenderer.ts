@@ -61,15 +61,23 @@ export class SceneRenderer {
     const encoder = this.device.createCommandEncoder({ label: 'frame encoder' })
     if (this.settings.display.asteroids.on) this.parts.asteroids.placeOnOrbits(encoder)
     this.parts.players.encodeBeforeScene?.(encoder)
-    const pass = this.targets.beginScenePass(encoder)
+    const soft = this.parts.players.drawsSoft?.() ?? false
+    const pass = this.targets.beginScenePass(encoder, soft)
     this.draw(pass, frame.layout)
     pass.end()
+    if (soft) this.drawSoft(encoder)
     this.drawCameraEffects(encoder)
     const { viewpoint } = frame
     // The projection's [5] is 1 / tan(half the vertical field of view).
     const camera = { projection: viewpoint.projection, focalPixels: (viewpoint.pixels.height / 2) * viewpoint.projection[5] }
     this.targets.present(encoder, { look: this.parts.players.filmLook?.() ?? NO_FILM_LOOK, seed: frame.nowSeconds, camera })
     this.device.queue.submit([encoder.finish()])
+  }
+
+  private drawSoft(encoder: GPUCommandEncoder): void {
+    const pass = this.targets.beginSoftPass(encoder)
+    this.parts.players.drawSoft?.(pass, this.targets.depthView())
+    pass.end()
   }
 
   private update(frame: SceneFrame): void {

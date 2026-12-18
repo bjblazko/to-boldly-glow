@@ -152,7 +152,11 @@ export class LaunchPadRenderer {
   }
 
   // After everything solid in the metre pass: the clouds are laid over it.
-  drawExhaust(pass: GPURenderPassEncoder): void {
-    if (this.shown) this.exhaust?.draw(pass)
+  drawsExhaust(): boolean {
+    return this.shown && (this.exhaust?.drawing ?? false)
+  }
+
+  drawExhaust(pass: GPURenderPassEncoder, depth: GPUTextureView): void {
+    if (this.shown) this.exhaust?.draw(pass, depth)
   }
 }

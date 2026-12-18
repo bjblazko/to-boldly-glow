@@ -199,6 +199,14 @@ export class Apollo11TourSession implements ScenePlayer {
 
   drawOverlays(): void {}
 
+  drawsSoft(): boolean {
+    return this.running !== null && this.craft.drawsSoft()
+  }
+
+  drawSoft(pass: GPURenderPassEncoder, depth: GPUTextureView): void {
+    this.craft.drawSoft(pass, depth)
+  }
+
   private steer(running: Running, framing: Framing): void {
     running.framing = framing
     const look = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), framing.lookKm, framing.eyeKm))
