@@ -121,8 +121,12 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'columbia',
     shots: [shot(orbit('normal', [200, 140, 15]), 10)],
     pinned: [
-      // Down the first stage's side at the ground falling away (fast, to the staging).
-      beat(90, 155, hull('normal', [5.7, -62, 0.8], [5.2, -150, -6])),
+      // Down the first stage's side at the ground falling away, in real time while the camera looks
+      // down on the aerial picture round the pad (to some 13 km from it, at 1:48; past it the
+      // satellite's 250 m pixels and its day's clouds would blur the view).
+      beat(90, 108, hull('normal', [5.7, -62, 0.8], [5.2, -150, -6])),
+      // From below and beside, looking up: the stack against the darkening sky (fast, to the staging).
+      beat(108, 155, framed(lit(orbit('normal', [300, 0, -38]), SIDE_LIGHT), [0.25, 0.15], { distance: 170 })),
       // Real time from here through the escape tower (the clock's windows start and end on cuts).
       // Beside the stack, the first stage burning out.
       beat(155, 161, framed(lit(orbit('wide', [90, 0, -6]), SIDE_LIGHT), [-0.3, 0.1], { azimuth: 15 })),

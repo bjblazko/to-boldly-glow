@@ -16,17 +16,19 @@ export const APOLLO11_STATIONS: TourStation[] = [
   // aerodynamic pressure (1:23), all in real time.
   // Real time, but the release and the first seconds of the rise in slow motion (a quarter speed).
   { id: 'launch', from: -40, to: 90, seconds: 139, realTime: [{ from: -40, to: 0.2 }, { from: 0.2, to: 3.2, rate: 0.25 }, { from: 3.2, to: 90 }] },
-  // On to orbit: the first staging (2:41.6), the ring between the stages cast off (3:12.3) and the
-  // escape tower (3:17.9), the second staging (9:08.2), the third stage's cutoff (11:39.3) in real
-  // time (the launch vehicle report's times).
+  // On to orbit: the ground falling away while the sharp aerial picture is under the camera, the
+  // first staging (2:41.6), the ring between the stages cast off (3:12.3) and the escape tower
+  // (3:17.9), the second staging (9:08.2), the third stage's cutoff (11:39.3) in real time (the
+  // launch vehicle report's times).
   {
     id: 'ascent',
     from: 90,
     to: T(0, 11, 49.33),
-    seconds: 130,
-    // The stagings, the ring and the escape tower in real time, each window starting and ending on a
-    // cut (stationShots.ts), and the last seconds to orbit: no speeding up within a shot.
-    realTime: [{ from: 155, to: 203 }, { from: 543, to: 560 }, { from: 690, to: T(0, 11, 49.33) }],
+    seconds: 148,
+    // The look down at the ground, the stagings, the ring and the escape tower in real time, each
+    // window starting and ending on a cut (stationShots.ts), and the last seconds to orbit: no
+    // speeding up within a shot.
+    realTime: [{ from: 90, to: 108 }, { from: 155, to: 203 }, { from: 543, to: 560 }, { from: 690, to: T(0, 11, 49.33) }],
   },
   { id: 'earthOrbit', from: T(0, 11, 49.33), to: T(2, 44), seconds: 50, maxRate: 90 },
   // To the stack coasting out, some minutes after the burn (the docking station takes it up at 3:15).
