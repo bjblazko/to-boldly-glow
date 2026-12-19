@@ -85,8 +85,15 @@ export class SceneTargets {
 
   // After the scene and camera-effects passes: bloom's composite is then the only write to the
   // swapchain. Without bloom there is no HDR image, so nothing to tonemap either.
-  present(encoder: GPUCommandEncoder, finish: { look: FilmLook; seed: number; camera: FilmCamera }): void {
+  present(encoder: GPUCommandEncoder, finish: { look: FilmLook; seed: number; camera: FilmCamera; exposed?: boolean }): void {
     this.bloom?.composite(encoder, this.swapchainView(), finish)
+  }
+
+  // The scene's picture into a film frame's exposure (bloom.ts's expose); false without bloom (no
+  // HDR picture: no film frames either).
+  expose(encoder: GPUCommandEncoder, weight: number): boolean {
+    this.bloom?.expose(encoder, weight)
+    return this.bloom !== null
   }
 
   private swapchainView(): GPUTextureView {

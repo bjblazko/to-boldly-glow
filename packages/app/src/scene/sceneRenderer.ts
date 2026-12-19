@@ -1,4 +1,5 @@
 import { NO_FILM_LOOK } from '../bloom/filmLook'
+import { Shutter, type ShutterStep } from '../bloom/shutter'
 import type { Viewpoint } from '../camera/viewpoint'
 import type { BodyRenderer } from '../bodies/bodyRenderer'
 import type { AtmosphereShells } from '../atmosphereShell/atmosphereShell'
@@ -49,6 +50,8 @@ export interface SceneFrame {
 // Renders one frame of the scene: every feature writes its uniforms for this frame's layout and
 // viewpoint, then draws in an order the depth buffer and blending depend on.
 export class SceneRenderer {
+  private readonly shutter = new Shutter()
+
   constructor(
     private readonly device: GPUDevice,
     private readonly targets: SceneTargets,
@@ -56,9 +59,34 @@ export class SceneRenderer {
     private readonly settings: { display: DisplaySettings; linePipeline: GPURenderPipeline },
   ) {}
 
+  // A frame; shot as film where the scene wants it (24 pictures a second, each the mean of the frames
+  // drawn while its shutter was open - none drawn while it is closed).
   render(frame: SceneFrame): void {
-    this.update(frame)
+    const step = this.shutterStep(frame.nowSeconds)
+    if (!step.expose && !step.show) return
     const encoder = this.device.createCommandEncoder({ label: 'frame encoder' })
+    if (step.expose) this.drawScene(encoder, frame)
+    if (step.show) this.present(encoder, frame, step.film)
+    if (step.film && step.expose) this.targets.expose(encoder, step.weight)
+    this.device.queue.submit([encoder.finish()])
+  }
+
+  // Without film every frame drawn and shown at once.
+  private shutterStep(nowSeconds: number): ShutterStep & { film: boolean } {
+    const fps = this.targets.bloomSupported ? this.parts.players.shutter?.() : null
+    if (fps) return { ...this.shutter.step(nowSeconds, fps), film: true }
+    this.shutter.reset()
+    return { expose: true, weight: 1, show: true, film: false }
+  }
+
+  private present(encoder: GPUCommandEncoder, { viewpoint, nowSeconds }: SceneFrame, exposed: boolean): void {
+    // The projection's [5] is 1 / tan(half the vertical field of view).
+    const camera = { projection: viewpoint.projection, focalPixels: (viewpoint.pixels.height / 2) * viewpoint.projection[5] }
+    this.targets.present(encoder, { look: this.parts.players.filmLook?.() ?? NO_FILM_LOOK, seed: nowSeconds, camera, exposed })
+  }
+
+  private drawScene(encoder: GPUCommandEncoder, frame: SceneFrame): void {
+    this.update(frame)
     if (this.settings.display.asteroids.on) this.parts.asteroids.placeOnOrbits(encoder)
     this.parts.players.encodeBeforeScene?.(encoder)
     const soft = this.parts.players.drawsSoft?.() ?? false
@@ -67,11 +95,6 @@ export class SceneRenderer {
     pass.end()
     if (soft) this.drawSoft(encoder)
     this.drawCameraEffects(encoder)
-    const { viewpoint } = frame
-    // The projection's [5] is 1 / tan(half the vertical field of view).
-    const camera = { projection: viewpoint.projection, focalPixels: (viewpoint.pixels.height / 2) * viewpoint.projection[5] }
-    this.targets.present(encoder, { look: this.parts.players.filmLook?.() ?? NO_FILM_LOOK, seed: frame.nowSeconds, camera })
-    this.device.queue.submit([encoder.finish()])
   }
 
   private drawSoft(encoder: GPUCommandEncoder): void {

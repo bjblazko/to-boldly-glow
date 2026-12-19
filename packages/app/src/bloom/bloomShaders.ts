@@ -21,6 +21,20 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
 }
 `
 
+// The scene's picture as it is: added into a film frame's exposure (bloom.ts's expose) with a
+// constant blend - the exposure kept the mean of the pictures added.
+export const exposeShaderCode = /* wgsl */ `
+${FULLSCREEN_TRIANGLE_VERTEX_WGSL}
+
+@group(0) @binding(0) var inputSampler: sampler;
+@group(0) @binding(1) var inputTexture: texture_2d<f32>;
+
+@fragment
+fn fs(in: VertexOutput) -> @location(0) vec4f {
+  return vec4f(textureSampleLevel(inputTexture, inputSampler, in.uv, 0.0).rgb, 1.0);
+}
+`
+
 // Dual-Kawase-style upsample: a 9-tap tent filter (weights 4/2/2/2/2/1/1/1/1, sum 16) sampling the
 // smaller/blurrier mip level. The render pass this draws into uses additive blending and loadOp
 // 'load', so this adds a widened, blurred copy of the level below onto whatever the downsample

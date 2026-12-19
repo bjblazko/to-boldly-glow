@@ -20,6 +20,8 @@ export interface ScenePlayer {
   encodeBeforeScene?(encoder: GPUCommandEncoder): void
   // The film look it wants over the finished picture, if any.
   filmLook?(): FilmLook | null
+  // Shown as film is, if it wants: so many pictures a second, movement blurred (bloom/shutter.ts).
+  shutter?(): number | null
   // Right after the sky's backdrop, before the Sun, planets and moons.
   drawBehindBodies(pass: GPURenderPassEncoder): void
   // After every body and what surrounds them, before the overlay lines.
@@ -60,6 +62,14 @@ export class ScenePlayers implements ScenePlayer {
     for (const player of this.players) {
       const look = player.filmLook?.()
       if (look) return look
+    }
+    return null
+  }
+
+  shutter(): number | null {
+    for (const player of this.players) {
+      const fps = player.shutter?.()
+      if (fps) return fps
     }
     return null
   }
