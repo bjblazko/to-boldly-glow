@@ -1,3 +1,5 @@
+import { launchCumulusWgsl } from './launchCumulusWgsl'
+
 // Uniform layout (must match launchWorld.ts's packing):
 //   [0..16)   inverseRotationViewProjection : mat4x4f (clip space back to a view ray, no translation)
 //   [16..28)  toLocal  : three vec4f rows - the scene's axes to the pad's east, north, up
@@ -8,13 +10,15 @@
 //   [40..44)  coast    : west, south, east, north (degrees)
 //   [44..48)  ocean    : the same
 //   [48..60)  padAxes  : the pad's east, north and up in Earth's own frame (three vec4f)
-//   [60..64)  misc     : x the mission time (s; the clouds drift), y how much of the sky is drawn
+//   [60..64)  misc     : x the mission time (s; the clouds drift), y how much of the sky is drawn,
+//                        zw the picture's size (pixels)
 export const LAUNCH_WORLD_FLOATS = 64
 
 // The world round pad 39A while the Saturn V climbs from it: for every pixel's view ray, the ground
 // it meets on the curved Earth (four nested pictures, the finest on top), the air between - single
 // scattering of sunlight by molecules and the summer's haze, marched along the ray - and the day's
-// clouds: a few fair-weather cumulus at 2,400 ft, altocumulus at 15,000 ft, a thin veil of cirrus.
+// clouds: a few fair-weather cumulus at 2,400 ft and altocumulus at 15,000 ft (volumes,
+// launchCumulusWgsl.ts), a thin veil of cirrus.
 // Drawn over everything behind it, the rocket and the pad in front (the craft pass); its sky thins
 // with height, so the stars come out on the way up. Everything is a function of where the camera is
 // and of the mission time.
@@ -57,6 +61,8 @@ const SUN_COS: f32 = 0.999989;
 @group(0) @binding(3) var coastMap: texture_2d<f32>;
 @group(0) @binding(4) var oceanMap: texture_2d<f32>;
 @group(0) @binding(5) var mapSampler: sampler;
+// The heaped clouds, drawn first at half the picture's size (fsHeaps), premultiplied.
+@group(0) @binding(6) var heapsMap: texture_2d<f32>;
 
 @vertex
 fn vs(@builtin(vertex_index) vertexIndex: u32) -> VertexOutput {
@@ -202,35 +208,6 @@ fn air(eye: vec3f, ray: vec3f, start: f32, end: f32) -> Air {
 
 // --- Clouds ---
 
-fn hash(p: vec2f) -> f32 {
-  let q = fract(p * vec2f(0.1031, 0.1030));
-  let r = q + dot(q, q.yx + 33.33);
-  return fract((r.x + r.y) * r.x);
-}
-
-fn noise(p: vec2f) -> f32 {
-  let i = floor(p);
-  let f = fract(p);
-  let u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2f(1.0, 0.0)), u.x), mix(hash(i + vec2f(0.0, 1.0)), hash(i + vec2f(1.0, 1.0)), u.x), u.y);
-}
-
-fn fbm(p: vec2f) -> f32 {
-  return fbmOf(p, 5);
-}
-
-fn fbmOf(p: vec2f, octaves: i32) -> f32 {
-  var sum = 0.0;
-  var amplitude = 0.5;
-  var q = p;
-  for (var i = 0; i < octaves; i++) {
-    sum += amplitude * noise(q);
-    q = q * 2.03 + vec2f(17.1, 9.2);
-    amplitude *= 0.5;
-  }
-  return sum;
-}
-
 // The wind (from 175 degrees at 6.4 knots) carries the clouds north.
 fn drifted(p: vec3f, speed: f32) -> vec2f {
   return p.xy - vec2f(-0.29, 3.28) * speed * uni.misc.x;
@@ -255,8 +232,6 @@ struct Layer {
   opacity: f32,
 };
 
-const CUMULUS = Layer(730.0, 1500.0, 1300.0, 0.13, 6.0);
-const ALTOCUMULUS = Layer(4570.0, 4900.0, 700.0, 0.22, 2.5);
 const CIRRUS = Layer(8500.0, 8800.0, 9000.0, 0.95, 0.07);
 
 // A layer crossed between two distances: its light (lit by the Sun through the air above it, its
@@ -295,13 +270,7 @@ fn crossing(eye: vec3f, ray: vec3f, l: Layer, limit: f32) -> vec4f {
   return layerAt(eye, ray, l, t, min(slant, 3.0));
 }
 
-// The cumulus's shadow on the ground under a point seen from t away.
-fn cloudShadow(p: vec3f, t: f32) -> f32 {
-  let sun = uni.sun.xyz;
-  let up = max(sun.z, 0.1);
-  let q = p + sun * ((CUMULUS.base + CUMULUS.top) * 0.5 / up);
-  return 1.0 - 0.6 * cover(q, CUMULUS.cell, CUMULUS.amount, 1.0) * resolved(CUMULUS.cell, t);
-}
+${launchCumulusWgsl}
 
 // --- All of it ---
 
@@ -321,14 +290,37 @@ fn ground(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
   return albedo(p) * (direct + sky) * uni.sun.w;
 }
 
+fn overAll(front: vec4f, back: vec4f) -> vec4f {
+  return front + back * (1.0 - front.a);
+}
+
 fn over(front: vec4f, back: vec3f) -> vec3f {
   return front.rgb + back * (1.0 - front.a);
 }
 
+fn viewRay(in: VertexOutput) -> vec3f {
+  let toLocal = mat3x3f(uni.toEast.xyz, uni.toNorth.xyz, uni.toUp.xyz);
+  return normalize(normalize(in.ray) * toLocal);
+}
+
+// The heaped clouds alone, at half the picture's size (they cost the most): the cumulus and the
+// altocumulus, the nearer over the farther.
+@fragment
+fn fsHeaps(in: VertexOutput) -> @location(0) vec4f {
+  let ray = viewRay(in);
+  let eye = uni.eye.xyz;
+  let earth = shell(eye, ray, 0.0);
+  let limit = select(1.0e9, earth.x, earth.x > 0.0);
+  let jitter = hash(in.position.xy);
+  let alto = heaps(eye, ray, ALTOCUMULUS, limit, jitter);
+  let cu = heaps(eye, ray, CUMULUS, limit, jitter);
+  return select(overAll(alto, cu), overAll(cu, alto), heightAt(eye) < CUMULUS.base);
+}
+
 @fragment
 fn fs(in: VertexOutput) -> @location(0) vec4f {
-  let toLocal = mat3x3f(uni.toEast.xyz, uni.toNorth.xyz, uni.toUp.xyz);
-  let ray = normalize(normalize(in.ray) * toLocal);
+  let heaped = textureSampleLevel(heapsMap, mapSampler, in.position.xy / uni.misc.zw, 0.0);
+  let ray = viewRay(in);
   let eye = uni.eye.xyz;
   let earth = shell(eye, ray, 0.0);
   let top = shell(eye, ray, ATMOSPHERE);
@@ -340,14 +332,11 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
   let limit = select(1.0e9, earth.x, hitsGround);
   // The layers from the farthest to the nearest as the eye sees them (it is under them to begin with).
   let cirrus = crossing(eye, ray, CIRRUS, limit);
-  let alto = crossing(eye, ray, ALTOCUMULUS, limit);
-  let cumulus = crossing(eye, ray, CUMULUS, limit);
   var colour = behind;
-  let below = heightAt(eye) < CUMULUS.base;
-  if (below) {
-    colour = over(cumulus, over(alto, over(cirrus, colour)));
+  if (heightAt(eye) < CUMULUS.base) {
+    colour = over(heaped, over(cirrus, colour));
   } else {
-    colour = over(cirrus, over(alto, over(cumulus, colour)));
+    colour = over(cirrus, over(heaped, colour));
   }
   colour += sky.light;
   // The sky hides what is behind it as far as it is bright or thick; the ground hides it all.

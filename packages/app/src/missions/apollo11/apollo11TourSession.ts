@@ -206,7 +206,9 @@ export class Apollo11TourSession implements ScenePlayer {
   }
 
   encodeBeforeScene(encoder: GPUCommandEncoder): void {
-    if (this.running) this.craft.encodeShadows(encoder)
+    if (!this.running) return
+    this.craft.encodeShadows(encoder)
+    this.launchWorld.encodeHeaps(encoder)
   }
 
   drawBehindBodies(): void {}
