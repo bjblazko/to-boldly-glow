@@ -34,11 +34,11 @@ export interface TourCamera {
 // And its middle (m, model frame: the stack hangs the third stage below Columbia, Eagle docked
 // sits above its nose).
 function sizeOf(scene: Apollo11Scene, subject: Craft): { size: number; centre: Vec3 } {
-  if (subject === 'eagle') return { size: 8, centre: [0, 3.5, 0] }
+  if (subject === 'eagle') return { size: 9.7, centre: [0, 2.7, 0] }
   if (scene.get < ORBIT_INSERTION) return climbingSize(scene.get)
   const cast = craftAt(scene.get)
   const models = cast.columbia.map((actor) => actor.model)
-  if (models.includes('saturnV')) return { size: 35, centre: [0, -12, 0] }
+  if (models.includes('saturnV')) return { size: 37, centre: [0, -12, 0] }
   // Docked, or Eagle close by in Columbia's frame (the undocking, the last approach): the pair.
   const pair = models.includes('lm') || cast.eagle?.frame === 'columbia'
   return pair ? { size: 20, centre: [0, 9, 0] } : { size: 11, centre: [0, 5, 0] }
@@ -70,6 +70,8 @@ export interface ShotMemory {
   inShadow: boolean
   // Degrees turned round the craft at the cut, apart from the last shot (cutAngle.ts).
   turnedBy?: number
+  // Eagle docked when it started: the pair filmed until the next cut (also as they part).
+  pair?: boolean
 }
 
 // The director's shot; a jump in mission time between takes is a cut, as a new shot is.
@@ -83,7 +85,9 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   const running = directed(at)
   const subject: Craft = running.shot.subject ?? STATION_SHOTS[at.stationId].focus
   scene.setMoment(at.get, subject)
-  const found = shotContext(scene, subject, running.seconds)
+  const cut = memory.shot?.key !== running.key
+  const pair = cut ? dockedEagle(subject, at.get) : memory.shot!.pair === true
+  const found = shotContext(scene, { subject, pair }, running.seconds)
   if (!found) return null
   // Round the pad there is no Moon's ground to stand on.
   const groundAt = at.get < ORBIT_INSERTION ? undefined : memory.groundAt
@@ -91,8 +95,7 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   // In orbit the camera goes round with it, as the craft does (the ground stays put below); on the
   // way between Earth and the Moon, and nearly at rest (on the ground, touching down), it keeps the
   // directions the shot started with. Decided at the cut, with the side it stands on.
-  const cut = memory.shot?.key !== running.key
-  if (cut) memory.shot = rememberShot(running, context, at.inOrbit === true)
+  if (cut) memory.shot = { ...rememberShot(running, context, at.inOrbit === true), pair }
   const chosen = watchable(running.shot.spec, context)
   const spec = memory.shot!.inShadow ? inTheDark(chosen, context.size) : chosen
   const framing = aboveGround(shotFraming(spec, context, memory, cut), scene, groundAt)
@@ -195,21 +198,28 @@ function inOrbitAt(context: ShotContext): boolean {
   return Math.min(earth, moon) < ORBIT_KM
 }
 
-function shotContext(scene: Apollo11Scene, subject: Craft, seconds: number): ShotContext | null {
+// Eagle docked is drawn on Columbia's nose, in Columbia's frame: filmed as the pair they make.
+function dockedEagle(subject: Craft, get: number): boolean {
+  return subject === 'eagle' && !craftAt(get).eagle
+}
+
+function shotContext(scene: Apollo11Scene, { subject, pair }: { subject: Craft; pair: boolean }, seconds: number): ShotContext | null {
   const cast = craftAt(scene.get)
   const turns = craftTurns(scene, cast)
-  const [subjectKm, motion] = [craftPlaceKm(scene, cast, turns, subject), scene.motion(subject)]
-  if (!subjectKm || !motion) return null
+  const shown: Craft = pair ? 'columbia' : subject
+  const [subjectKm, motion] = [craftPlaceKm(scene, cast, turns, shown), scene.motion(subject)]
+  return subjectKm && motion ? { seconds, ...placed(scene, { cast, turns, shown, subject }, subjectKm), velocity: motion.velocity, up: motion.up } : null
+}
+
+// The rest of a shot's context: the craft's turn, model and size, the bodies and the other craft.
+function placed(scene: Apollo11Scene, { cast, turns, shown, subject }: { cast: CraftCast; turns: ReturnType<typeof craftTurns>; shown: Craft; subject: Craft }, subjectKm: Vec3): Omit<ShotContext, 'seconds' | 'velocity' | 'up'> {
   const other: Craft = subject === 'eagle' ? 'columbia' : 'eagle'
   const siteKm = scene.siteKm()
   return {
-    seconds,
     subjectKm,
-    turn: turns[subject] ?? turns.columbia!,
-    model: ownModel(cast, subject),
-    velocity: motion.velocity,
-    up: motion.up,
-    ...sizeOf(scene, subject),
+    turn: turns[shown] ?? turns.columbia!,
+    model: ownModel(cast, shown),
+    ...sizeOf(scene, shown),
     earthKm: scene.earthKm(),
     moonKm: scene.moonKm(),
     toSun: scene.toSun,
