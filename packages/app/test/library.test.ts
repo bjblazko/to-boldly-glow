@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LESSONS_BY_ID } from '../src/learn/lessons/lessonCatalog'
 import { entryOf, type EntryKey } from '../src/library/catalog'
+import { hasPictogram } from '../src/library/pictograms'
 import { RELATED } from '../src/library/related'
 import { journeyStages, subjectShelves } from '../src/library/startShelves'
 
@@ -31,5 +32,9 @@ describe('the library', () => {
       expect(new Set(keys).size).toBe(keys.length)
       expect([...keys].sort()).toEqual([...LESSONS, 'tour:grand', 'tour:voyager1', 'tour:voyager2', 'tour:apollo11'].sort())
     }
+  })
+
+  it('draws every lesson and tour', () => {
+    for (const key of [...LESSONS, 'tour:grand', ...MISSION_TOURS] as EntryKey[]) expect(hasPictogram(key), key).toBe(true)
   })
 })

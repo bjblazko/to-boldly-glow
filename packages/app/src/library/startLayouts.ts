@@ -2,6 +2,7 @@ import { msg } from '../i18n/i18n'
 import type { Lesson } from '../learn/lessonTypes'
 import { apolloCard, type TourId } from '../tours/tourLibrary'
 import { entriesOf, type Entry } from './catalog'
+import { pictogram } from './pictograms'
 import { journeyStages, subjectShelves } from './startShelves'
 import type { StartLayout } from './startLayout'
 
@@ -58,6 +59,7 @@ function entryCard(entry: Entry, context: LayoutContext): HTMLButtonElement {
   const status = 'lesson' in entry ? context.status(entry.lesson) : ''
   const meta = [msg.library.kinds[entry.kind], entry.meta, status].filter(Boolean).join(' · ')
   button.append(
+    pictogram(entry.key) ?? '',
     Object.assign(document.createElement('span'), { className: 'hud-lesson-card-title', textContent: entry.title }),
     Object.assign(document.createElement('span'), { className: 'hud-lesson-card-meta', textContent: meta }),
   )

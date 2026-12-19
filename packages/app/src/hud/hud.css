@@ -2431,3 +2431,67 @@ body:has(.hud-start:not([hidden])) :is(.hud-camera-hint, .hud-controls) {
   line-height: 1.35;
   letter-spacing: 0;
 }
+
+/* Each lesson's and tour's drawing (library/pictograms.ts): line work in the interface's stroke, a
+   part picked out in gold - on its card, and small in the links at the end of a lesson or tour. */
+.hud-pict {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: rgba(255, 255, 255, 0.82);
+  overflow: visible;
+}
+.hud-pict .a {
+  stroke: var(--hud-gold);
+}
+.hud-pict .f {
+  fill: rgba(255, 255, 255, 0.22);
+}
+.hud-pict .a.f {
+  fill: rgba(255, 207, 74, 0.35);
+}
+.hud-lesson-card:hover .hud-pict {
+  color: #fff;
+  filter: drop-shadow(0 0 6px rgba(255, 207, 74, 0.35));
+}
+.hud-pict-small {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+  align-self: center;
+}
+.hud-further-link {
+  align-items: center;
+}
+
+/* Room to breathe: wider cards, wider gaps, more space between the shelves. */
+.hud-start .hud-library-cards {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+.hud-start .hud-lesson-card {
+  gap: 10px;
+  min-height: 150px;
+  margin: 0 4px 4px 0;
+  padding: 18px 18px 16px;
+}
+.hud-start .hud-library-shelf {
+  margin-bottom: 18px;
+}
+.hud-start .hud-library-shelf .hud-group-title {
+  margin: 18px 0 14px;
+}
+.hud-start-heading {
+  margin-top: 22px;
+}
+/* The journey's step number sits in the card's corner, the drawing leads. */
+.hud-start .hud-step {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+}

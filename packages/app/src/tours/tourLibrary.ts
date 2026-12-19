@@ -1,4 +1,5 @@
 import { msg } from '../i18n/i18n'
+import { pictogram } from '../library/pictograms'
 
 // 'apollo11Film': the Apollo 11 tour's cinema cut.
 export type TourId = 'grand' | 'voyager1' | 'voyager2' | 'apollo11' | 'apollo11Film'
@@ -19,6 +20,8 @@ function tourCard(tour: (typeof MISSION_TOURS)[number], onPick: (tour: TourId) =
   card.type = 'button'
   card.className = 'hud-lesson-card'
   card.dataset.tourId = tour
+  const drawing = pictogram(`tour:${tour}`)
+  if (drawing) card.append(drawing)
   card.append(
     Object.assign(document.createElement('span'), { className: 'hud-lesson-card-title', textContent: title }),
     Object.assign(document.createElement('span'), { className: 'hud-lesson-card-meta', textContent: meta }),
@@ -35,7 +38,7 @@ export function apolloCard(onPick: (tour: TourId) => void): HTMLElement {
   card.dataset.tourId = 'apollo11'
   const choices = Object.assign(document.createElement('div'), { className: 'hud-tour-choices' })
   choices.append(choice(film.tour, film.tourHint, () => onPick('apollo11')), choice(film.film, film.filmHint, () => onPick('apollo11Film')))
-  card.append(Object.assign(document.createElement('span'), { className: 'hud-lesson-card-title', textContent: title }), choices)
+  card.append(pictogram('tour:apollo11') ?? '', Object.assign(document.createElement('span'), { className: 'hud-lesson-card-title', textContent: title }), choices)
   return card
 }
 

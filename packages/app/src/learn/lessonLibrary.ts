@@ -2,6 +2,7 @@ import type { LessonProgress } from './lessonProgress'
 import type { Lesson } from './lessonTypes'
 import type { LessonTopic } from './lessons/lessonCatalog'
 import { msg } from '../i18n/i18n'
+import { pictogram } from '../library/pictograms'
 import { startLayout } from '../library/startLayout'
 import { renderLayout } from '../library/startLayouts'
 import type { TourId } from '../tours/tourLibrary'
@@ -64,6 +65,8 @@ export class LessonLibrary {
     card.dataset.lessonId = lesson.id
     const status = this.progress.status(lesson)
     const meta = [msg.ui.lesson.chapterCount(lesson.chapters.length), status].filter(Boolean).join(' · ')
+    const drawing = pictogram(`lesson:${lesson.id}`)
+    if (drawing) card.append(drawing)
     card.append(
       Object.assign(document.createElement('span'), { className: 'hud-lesson-card-title', textContent: lesson.title }),
       Object.assign(document.createElement('span'), { className: 'hud-lesson-card-meta', textContent: meta }),

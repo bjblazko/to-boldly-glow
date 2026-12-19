@@ -1,5 +1,6 @@
 import { msg } from '../i18n/i18n'
 import { entriesOf, type Entry, type EntryKey } from './catalog'
+import { pictogram } from './pictograms'
 import { RELATED } from './related'
 
 // "Explore further" at the end of a lesson or a tour: what is related to it, each a link into it
@@ -20,6 +21,7 @@ function furtherItem(entry: Entry): HTMLLIElement {
   const link = Object.assign(document.createElement('a'), { className: 'hud-further-link', href: entry.href })
   link.dataset.entry = entry.key
   link.append(
+    pictogram(entry.key, 'hud-pict hud-pict-small') ?? '',
     Object.assign(document.createElement('span'), { className: 'hud-further-kind', textContent: msg.library.kinds[entry.kind] }),
     Object.assign(document.createElement('span'), { className: 'hud-further-name', textContent: entry.title }),
   )
