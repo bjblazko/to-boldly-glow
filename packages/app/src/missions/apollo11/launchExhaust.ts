@@ -1,3 +1,4 @@
+import { FLAME_PUFFS, flamesAt } from './launchFlames'
 import { HARDSTAND_M, LAUNCHER_BOTTOM_M, LAUNCHER_DECK_M } from './launchSite'
 
 // What the Saturn V's first stage threw out round the pad: from ignition the F-1s' fire down into
@@ -5,7 +6,7 @@ import { HARDSTAND_M, LAUNCHER_BOTTOM_M, LAUNCHER_DECK_M } from './launchSite'
 // trench's water) and smoke; after liftoff the exhaust striking the launcher and the hardstand under
 // it, spreading out on all sides, until the rocket is high enough (some 15 s). The clouds rise, grow
 // and drift north on the morning's wind (from 175 degrees at 6.4 knots, the mission report) and thin
-// out over a minute. Each a soft puff with its own random numbers; speeds and sizes APPROX, from the
+// out over a minute. The fire itself is launchFlames.ts's streams. Each a soft puff with its own random numbers; speeds and sizes APPROX, from the
 // launch films. In the launcher's frame (m: x west, y up from its underside, z north).
 
 export interface Puff {
@@ -19,7 +20,8 @@ export interface Puff {
   seed?: number
 }
 
-export const MAX_PUFFS = 720
+const SMOKE_PUFFS = 720
+export const MAX_PUFFS = SMOKE_PUFFS + FLAME_PUFFS
 const IGNITION = -8.9
 const LIFTOFF = 0.63
 const WIND_NORTH = 3.3
@@ -94,23 +96,22 @@ function puffOf(i: number, get: number): Puff | null {
   const r = b.numbers
   const [east, north, up] = place(b, age)
   const life = 40 + r() * 35
-  const fade = Math.min(1, age / 0.6) * Math.max(0, 1 - age / life)
+  // Out of the trench, the smoke gathers behind the fire's jet (launchFlames.ts), not in its mouth.
+  const fade = Math.min(1, age / (b.source === 0 ? 1.4 : 0.6)) * Math.max(0, 1 - age / life)
   if (fade <= 0) return null
   const smoky = r()
   const colour = STEAM.map((v, k) => v + (SMOKE[k] - v) * smoky * 0.6) as [number, number, number]
-  // Fire only in the trench's mouths, for a moment; the steam none.
-  const fire = b.source === 2 ? 0 : Math.max(0, 1 - age / (0.3 + r() * 0.6)) * burning(b.time) * 0.7
   const size = (b.source === 2 ? 6 : 8) + 9 * Math.pow(age, 0.75) * (0.7 + r() * 0.6)
-  return { at: [-east, up - LAUNCHER_BOTTOM_M, north], size, colour, cover: 0.75 * fade, fire }
+  return { at: [-east, up - LAUNCHER_BOTTOM_M, north], size, colour, cover: 0.75 * fade, fire: 0 }
 }
 
 // The puffs there are at a mission time.
 export function exhaustAt(get: number): Puff[] {
   if (get < IGNITION || get > 200) return []
   const puffs: Puff[] = []
-  for (let i = 0; i < MAX_PUFFS; i++) {
+  for (let i = 0; i < SMOKE_PUFFS; i++) {
     const puff = puffOf(i, get)
     if (puff) puffs.push({ ...puff, seed: i })
   }
-  return puffs
+  return [...puffs, ...flamesAt(get)]
 }

@@ -111,7 +111,8 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
   let alpha = colour.a * edge * in.near * soft(in);
   // The fire glows in its billows, hottest in their thick, yellower there.
   let hot = clamp(density - 0.15, 0.0, 1.0) * (0.3 + 1.4 * n * n);
-  let flame = mix(vec3f(1.0, 0.42, 0.12), vec3f(1.0, 0.75, 0.4), hot) * fire * 6.0 * hot;
+  // Saturated: far brighter and the picture's tone curve burns it out to white.
+  let flame = mix(vec3f(1.0, 0.3, 0.05), vec3f(1.0, 0.62, 0.2), hot) * fire * 3.2 * (0.35 + hot);
   return vec4f((colour.rgb * light * (1.0 - fire) + flame) * alpha, alpha);
 }
 `
