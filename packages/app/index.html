@@ -318,6 +318,8 @@
       <section id="settings-general" class="hud-tab-panel" role="tabpanel" aria-labelledby="settings-tab-general">
         <h3 class="hud-group-title" id="language-title" data-i18n="ui.settings.language">Language</h3>
         <div id="language-switch" class="hud-segmented" role="group" aria-labelledby="language-title"></div>
+        <h3 class="hud-group-title" id="start-layout-title"><span data-i18n="library.layout">Start page</span> <span class="hud-group-hint" data-i18n="library.layoutHint">how the tours and lessons are laid out</span></h3>
+        <div id="start-layout-switch" class="hud-segmented" role="group" aria-labelledby="start-layout-title"></div>
       </section>
       <section id="settings-video" class="hud-tab-panel" role="tabpanel" aria-labelledby="settings-tab-video" hidden>
         <h3 class="hud-group-title"><span data-i18n="ui.settings.graphics">Graphics</span> <span class="hud-group-hint" data-i18n="ui.settings.graphicsHint">how the picture is rendered</span></h3>
@@ -708,9 +710,9 @@
             <p class="hud-start-hint" data-i18n="ui.start.grandHint">With sound · about 8 minutes</p>
           </div>
         </section>
-        <h3 class="hud-group-title hud-start-heading" data-i18n="ui.start.tours">More tours</h3>
-        <div id="tour-library-list" class="hud-library-cards"></div>
-        <h3 class="hud-group-title hud-start-heading" data-i18n="ui.start.lessons">Lessons</h3>
+        <h3 class="hud-group-title hud-start-heading hud-start-classic" data-i18n="ui.start.tours">More tours</h3>
+        <div id="tour-library-list" class="hud-library-cards hud-start-classic"></div>
+        <h3 class="hud-group-title hud-start-heading hud-start-classic" data-i18n="ui.start.lessons">Lessons</h3>
         <div class="hud-search">
           <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
           <input id="library-search" type="text" placeholder="Search lessons…" data-i18n-attr="placeholder:ui.lesson.searchPlaceholder" autocomplete="off" spellcheck="false" />
@@ -739,6 +741,7 @@
         </button>
         <div id="lesson-chapter-media" class="hud-lesson-media" hidden></div>
         <p id="lesson-note" class="hud-lesson-note" hidden></p>
+        <nav id="lesson-further" class="hud-further" aria-label="Explore further" data-i18n-attr="aria-label:library.further" hidden></nav>
       </div>
     </div>
 
@@ -755,6 +758,7 @@
           <p id="mission-card-text" class="hud-lesson-text"></p>
           <ul id="mission-card-facts" class="hud-lesson-facts" hidden></ul>
           <div id="mission-card-media" class="hud-lesson-media" hidden></div>
+          <nav id="mission-further" class="hud-further" aria-label="Explore further" data-i18n-attr="aria-label:library.further" hidden></nav>
         </div>
       </article>
       <div id="mission-shuttle" class="hud-shuttle" hidden>

@@ -29,7 +29,7 @@ function tourCard(tour: (typeof MISSION_TOURS)[number], onPick: (tour: TourId) =
 
 // Apollo 11's card offers it two ways, side by side: the tour (narrated, its text and pictures) and
 // the film (its cinema cut: the picture and the sound of the time, nothing else).
-function apolloCard(onPick: (tour: TourId) => void): HTMLElement {
+export function apolloCard(onPick: (tour: TourId) => void): HTMLElement {
   const { title, film } = msg.missions.apollo11
   const card = Object.assign(document.createElement('div'), { className: 'hud-lesson-card hud-tour-choice' })
   card.dataset.tourId = 'apollo11'

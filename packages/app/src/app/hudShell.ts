@@ -9,6 +9,7 @@ import { StartPage } from '../hud/startPage'
 import { msg } from '../i18n/i18n'
 import type { LearnUi } from '../learn/learnUi'
 import { LessonLibrary } from '../learn/lessonLibrary'
+import { bindStartLayoutSwitch } from '../library/startLayout'
 import type { LessonProgress } from '../learn/lessonProgress'
 import { LESSON_TOPICS } from '../learn/lessons/lessonCatalog'
 import { bindVoiceSwitch } from '../narration/narratorVoice'
@@ -67,11 +68,12 @@ export function createHud(explorer: Explorer, parts: HudParts): { firstFrame: ()
 }
 
 function createStartPage(explorer: Explorer, { learnUi, progress, dock, tours }: HudParts, closeMore: () => void): StartPage {
-  const lessons = new LessonLibrary({ topics: requireElement('#library-topics'), search: requireElement<HTMLInputElement>('#library-search') }, LESSON_TOPICS, progress, {
+  const lessons = new LessonLibrary({ topics: requireElement('#library-topics'), search: requireElement<HTMLInputElement>('#library-search'), page: requireElement('#start-page') }, LESSON_TOPICS, progress, {
     onPick: (lesson) => start.pick(() => {
       tours.stopAll()
       learnUi.openLesson(lesson)
     }),
+    onTour: (tour) => start.pick(() => tours.start(tour)),
   })
   const start: StartPage = new StartPage(
     {
@@ -120,6 +122,7 @@ function createMore(): SettingsPanel {
   bindSettingsTabs(requireElement('#settings-tabs'))
   bindLanguageSwitch(requireElement('#language-switch'))
   bindVoiceSwitch(requireElement('#settings-voice'))
+  bindStartLayoutSwitch(requireElement('#start-layout-switch'))
   return panel
 }
 
