@@ -1,5 +1,6 @@
 import { GRAND_TOUR } from '../camera/tour/grandTour'
 import { APOLLO11_STATIONS } from '../missions/apollo11/apollo11Stations'
+import { APOLLO11_FILM_STATIONS } from '../missions/apollo11/apollo11FilmStations'
 import { LESSONS_BY_ID } from '../learn/lessons/lessonCatalog'
 import type { Lesson } from '../learn/lessonTypes'
 import { VOYAGER_MISSIONS } from '../missions/voyagerMissions'
@@ -50,6 +51,7 @@ function lessonTarget(link: DeepLink): DeepLinkTarget | null {
 function tourParts(id: string): string[] | null {
   if (id === 'grand') return GRAND_TOUR.map(({ stop }) => stop)
   if (id === 'apollo11') return APOLLO11_STATIONS.map((station) => station.id)
+  if (id === 'apollo11Film') return APOLLO11_FILM_STATIONS.map((station) => station.id)
   return id in VOYAGER_MISSIONS ? VOYAGER_MISSIONS[id as VoyagerProbeId].stations.map((station) => station.id) : null
 }
 

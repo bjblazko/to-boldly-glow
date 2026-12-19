@@ -4,7 +4,15 @@ import type { apollo11Tour as English } from '../en/apollo11Tour'
 
 export const apollo11Tour: typeof English = {
   title: 'Apollo 11: zum Mond und zurück, im echten Maßstab',
-  meta: 'Vom Start bis zur Wasserung auf der echten Bahn · 16 Stationen · etwa 30 Minuten',
+  meta: 'Vom Start bis zur Wasserung auf der echten Bahn · 16 Stationen · etwa 35 Minuten',
+  film: {
+    tour: 'Tour',
+    tourHint: 'erzählt, mit Text und Bildern · etwa 35 Minuten',
+    film: 'Film',
+    filmHint: 'die Kinofassung: nur Ton und Funk der Zeit · etwa 20 Minuten',
+    keys: 'Leertaste Pause · C Untertitel · Esc Ende',
+    end: 'Film beenden',
+  },
   time: { day: 'Tg.', decimal: ',', afterLaunch: 'nach dem Start', tour: 'Tour' },
   stations: {
     launch: {

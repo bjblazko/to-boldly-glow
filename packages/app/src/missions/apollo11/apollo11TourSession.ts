@@ -5,32 +5,32 @@ import type { CameraDirector, CameraSnapshot } from '../../camera/cameraDirector
 import type { CameraLens } from '../../camera/cameraLens'
 import { NO_LENS_SHIFT, VERTICAL_FOV_RADIANS, type Viewpoint } from '../../camera/viewpoint'
 import type { DisplaySettings, LessonDisplaySnapshot } from '../../hud/displaySettings'
-import { msg } from '../../i18n/i18n'
-import { tourRoom } from '../../learn/lessonFrame'
+import { locale, msg } from '../../i18n/i18n'
+import { radioWords } from './radioSubtitles'
 import type { Vec3 } from '../../math/tuples'
 import type { ScenePlayer } from '../../scene/scenePlayers'
 import type { SceneLayout } from '../../scene/sceneLayout'
 import type { ModelContext } from '../../spacecraft/modelRenderer'
 import { encounterGoal, steerCamera } from '../missionCamera'
-import type { MissionTourUi, StationCard, TourOutline } from '../missionTourUi'
-import type { Scrubbable, TourShuttle } from '../tourShuttle'
+import type { MissionTourUi } from '../missionTourUi'
+import type { TourShuttle } from '../tourShuttle'
 import { Apollo11Clock, type ClockMoment } from './apollo11Clock'
 import { Apollo11CraftRenderer } from './apollo11CraftRenderer'
 import { MoonRegionRenderer } from './moonRegionRenderer'
 import { LaunchWorld } from './launchWorld'
 import { Apollo11Scene, KM_PER_UNIT, type Craft } from './apollo11Scene'
-import { APOLLO11_STATIONS } from './apollo11Stations'
-import { stationMedia } from './apollo11StationMedia'
+import { FILM_CUT, TOUR_CUT, type Apollo11Cut } from './apollo11Cut'
+import { FilmScreen } from './filmScreen'
+import type { FilmLook } from '../../bloom/filmLook'
 import { loadApollo11Trajectory } from './apollo11Trajectory'
 import { worldFloorUnits, type Framing } from './chaseShot'
 import { tourCamera, type ShotMemory, type TourCamera } from './apollo11Camera'
 import type { ShotView } from './cutAngle'
 import type { Site } from './lunarGround'
-import { exposeStoryboard } from './storyboardHook'
-import { missionClock, missionMark, missionWhen } from './missionTime'
-import { timecode } from '../scrubControls'
+import { missionClock } from './missionTime'
 import type { MissionNarration } from '../missionNarration'
 import { TourNarrator } from './tourNarrator'
+import { card, outline, screenRoom, scrubbable } from './apollo11TourPanel'
 
 // Earth's and the Moon's maps fine enough for the tour's low orbits (some 5 and 1.3 km a pixel; the
 // app starts with lighter ones).
@@ -55,6 +55,7 @@ export interface Apollo11TourParts {
 }
 
 interface Running {
+  cut: Apollo11Cut
   clock: Apollo11Clock
   scene: Apollo11Scene
   borrowed: { camera: CameraSnapshot; display: LessonDisplaySnapshot; maxRadius: number; fov: number }
@@ -77,7 +78,7 @@ const MAX_TOUR_RADIUS = 6000
 // On the pad and on the way up (the launch's stations): the launch's world is drawn round it.
 const CLIMB_STATIONS = new Set(['launch', 'ascent'])
 function onTheClimb(running: Running): boolean {
-  return CLIMB_STATIONS.has(APOLLO11_STATIONS[running.clock.moment.stationIndex]?.id)
+  return CLIMB_STATIONS.has(running.cut.stations[running.clock.moment.stationIndex]?.id)
 }
 
 // Its height in the status line: metres near the ground, kilometres from 10 km.
@@ -93,9 +94,6 @@ function advance(running: Running, deltaSeconds: number): ClockMoment {
   return running.clock.moment
 }
 
-// Where each station starts in the whole tour (s).
-const STATION_STARTS = APOLLO11_STATIONS.map((_, i) => APOLLO11_STATIONS.slice(0, i).reduce((sum, station) => sum + station.seconds, 0))
-
 function prefersReducedMotion(): boolean {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
@@ -110,6 +108,7 @@ export class Apollo11TourSession implements ScenePlayer {
   private readonly launchWorld: LaunchWorld
   private readonly sound: TourSoundDriver
   private readonly narrator: TourNarrator
+  private readonly film = new FilmScreen(document.body)
   private place: (stationId: string | null) => void = () => {}
 
   constructor(private readonly parts: Apollo11TourParts) {
@@ -135,7 +134,8 @@ export class Apollo11TourSession implements ScenePlayer {
     await this.craft.load(site, this.region.maps)
   }
 
-  async start(stationIndex: number | null = null): Promise<void> {
+  // `film`: its cinema cut (apollo11FilmStations.ts, filmScreen.ts) rather than the tour.
+  async start(stationIndex: number | null = null, film = false): Promise<void> {
     this.stop()
     const attempt = ++this.starting
     const trajectory = await loadApollo11Trajectory()
@@ -143,10 +143,24 @@ export class Apollo11TourSession implements ScenePlayer {
     const site = siteOf(scene)
     await this.loadGround(site)
     if (attempt !== this.starting) return
-    const clock = new Apollo11Clock(APOLLO11_STATIONS, { arrived: (index) => this.arrived(index), ended: () => this.parts.ui.ended() }, !prefersReducedMotion())
-    const running: Running = { clock, scene, borrowed: this.borrow(), framing: null, rate: 0, shot: null }
+    const cut = film ? FILM_CUT : TOUR_CUT
+    const clock = new Apollo11Clock(cut.stations, { arrived: (index) => this.arrived(index), ended: () => this.ended() }, !prefersReducedMotion())
+    const running: Running = { cut, clock, scene, borrowed: this.borrow(), framing: null, rate: 0, shot: null }
     this.running = running
-    this.parts.ui.open(outline(), {
+    if (film) this.openFilm(running)
+    else this.openTour(running)
+    this.parts.activeChanged(true)
+    this.begin(clock)
+    if (stationIndex !== null && stationIndex > 0) clock.jumpTo(stationIndex)
+  }
+
+  private openFilm({ clock }: Running): void {
+    this.film.open({ togglePause: () => clock.setPaused(!clock.isPaused), close: () => this.stop() })
+  }
+
+  private openTour(running: Running): void {
+    const { clock } = running
+    this.parts.ui.open(outline(running.cut), {
       // While shuttled, Pause stops it where it is.
       togglePause: () => {
         if (running.rate !== 0) running.rate = 0
@@ -159,9 +173,20 @@ export class Apollo11TourSession implements ScenePlayer {
       close: () => this.stop(),
     })
     this.parts.shuttle.attach(scrubbable(running, () => this.narrator.stop()))
-    this.parts.activeChanged(true)
-    this.begin(clock)
-    if (stationIndex !== null && stationIndex > 0) clock.jumpTo(stationIndex)
+  }
+
+  // The film ends on its last picture, held a moment, and gives the explore view back.
+  private ended(): void {
+    if (this.running?.cut.film) window.setTimeout(() => this.stop(), 3000)
+    else this.parts.ui.ended()
+  }
+
+  filmLook(): FilmLook | null {
+    return this.running?.cut.film ? this.film.look() : null
+  }
+
+  shutter(): number | null {
+    return this.running?.cut.film ? this.film.fps : null
   }
 
   stop(): void {
@@ -171,6 +196,7 @@ export class Apollo11TourSession implements ScenePlayer {
     this.running = null
     this.sound.stop()
     this.narrator.stop()
+    this.film.close()
     this.parts.ui.close()
     this.parts.shuttle.detach()
     this.place(null)
@@ -183,16 +209,27 @@ export class Apollo11TourSession implements ScenePlayer {
     if (!running) return
     const moment = advance(running, deltaSeconds)
     running.groundAt = this.craft.groundHeight ?? undefined
-    const station = APOLLO11_STATIONS[moment.stationIndex]
-    const room = screenRoom()
-    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - STATION_STARTS[moment.stationIndex], get: moment.get, take: moment.take, piece: moment.piece, inOrbit: station.maxRate !== undefined, aspect: globalThis.innerWidth / Math.max(1, globalThis.innerHeight), visible: room.visible }, running)
+    const station = running.cut.stations[moment.stationIndex]
+    const room = this.room()
+    const camera = tourCamera(running.scene, { stationId: station.id, stationSeconds: running.clock.position - running.cut.starts[moment.stationIndex], get: moment.get, take: moment.take, piece: moment.piece, inOrbit: station.maxRate !== undefined, aspect: globalThis.innerWidth / Math.max(1, globalThis.innerHeight), visible: room.visible }, running)
     const focus: Craft = camera?.subject ?? 'columbia'
     running.subject = focus
     running.camera = camera
     if (camera) this.steer(running, camera.framing)
     this.hear(running, moment, station.id, deltaSeconds)
+    this.show(running, moment, focus)
+  }
+
+  // The film's subtitles; the tour's panel and bar.
+  private show(running: Running, moment: ClockMoment, focus: Craft): void {
+    if (running.cut.film) return this.film.say(radioWords(moment.get, locale))
     this.parts.ui.update({ stationIndex: moment.stationIndex, fade: moment.fade, paused: running.rate === 0 && (moment.paused || moment.ended), travelling: false }, this.status(running, moment, focus))
     this.parts.shuttle.update()
+  }
+
+  // The film between its bars; the tour beside its panel and above its bar.
+  private room(): ReturnType<typeof screenRoom> {
+    return this.running?.cut.film ? this.film.room() : screenRoom()
   }
 
   // The sound starts with the clock.
@@ -253,7 +290,7 @@ export class Apollo11TourSession implements ScenePlayer {
     const look = vec3.normalize(vec3.create(), vec3.sub(vec3.create(), framing.lookKm, framing.eyeKm))
     const { lens, camera } = this.parts
     lens.fov = framing.fov
-    lens.lensShift = screenRoom().lensShift
+    lens.lensShift = this.room().lensShift
     // The orbit camera turns about a point ahead along the look, as far as its zoom floor: what it
     // looks at is drawn in the metre pass, so the floor can follow the ground alone.
     const floor = worldFloorUnits(groundKm(running.scene, framing.eyeKm))
@@ -271,8 +308,8 @@ export class Apollo11TourSession implements ScenePlayer {
   }
 
   private arrived(index: number): void {
-    if (!this.running) return
-    const station = APOLLO11_STATIONS[index]
+    if (!this.running || this.running.cut.film) return
+    const station = this.running.cut.stations[index]
     this.parts.ui.showStation(index, card(index))
     this.place(station.id)
     this.narrator.read(index, { shuttled: this.running.rate !== 0, paused: this.running.clock.isPaused })
@@ -316,54 +353,4 @@ function siteOf(scene: Apollo11Scene): Site {
   if (!site) return { latitude: 0.67416, longitude: 23.47314, radiusKm: 1735.47 }
   const radiusKm = Math.hypot(site[0], site[1], site[2])
   return { latitude: (Math.asin(site[2] / radiusKm) * 180) / Math.PI, longitude: (Math.atan2(site[1], site[0]) * 180) / Math.PI, radiusKm }
-}
-
-// The tour as the jog and shuttle drive it: shuttling holds the tour's own play, letting go leaves
-// it standing where it got to. (On the dev server the storyboard drives it too.)
-function scrubbable(running: Running, silence: () => void): Scrubbable {
-  exposeStoryboard(running.clock, STATION_STARTS, () => running.camera ?? null, running.scene)
-  const texts = msg.missions.apollo11.stations
-  let start = 0
-  const stations = APOLLO11_STATIONS.map((station) => {
-    const entry = { start, seconds: station.seconds, title: texts[station.id as keyof typeof texts].title }
-    start += station.seconds
-    return entry
-  })
-  return {
-    get length() {
-      return running.clock.length
-    },
-    get position() {
-      return running.clock.position
-    },
-    get rate() {
-      return running.rate
-    },
-    stations,
-    seek: (position) => running.clock.seek(position),
-    setRate: (rate) => {
-      running.rate = rate
-      running.clock.setPaused(true)
-      silence()
-    },
-    headline: () => missionClock(running.clock.moment.get, msg.missions.apollo11.time.day),
-    readout: () => `${msg.missions.apollo11.time.afterLaunch} · ${msg.missions.apollo11.time.tour} ${timecode(running.clock.position)}`,
-  }
-}
-
-function outline(): TourOutline {
-  const texts = msg.missions.apollo11.stations
-  return { id: 'apollo11', stations: APOLLO11_STATIONS.map((station) => ({ title: texts[station.id as keyof typeof texts].title, mark: missionMark(station.from, msg.missions.apollo11.time) })) }
-}
-
-function card(index: number): StationCard {
-  const station = APOLLO11_STATIONS[index]
-  const text = msg.missions.apollo11.stations[station.id as keyof typeof msg.missions.apollo11.stations]
-  return { title: text.title, text: text.text, when: `${missionWhen(station.from, msg.missions.apollo11.time.day)} ${msg.missions.apollo11.time.afterLaunch}`, ...stationMedia(station.id, text) }
-}
-
-// The tour's room on the screen: beside its panel and above its bar, or all of it with the
-// interface hidden (More, or H).
-function screenRoom(): ReturnType<typeof tourRoom> {
-  return tourRoom(globalThis.innerWidth, globalThis.innerHeight, globalThis.document?.body?.hasAttribute('data-ui-hidden') ?? false)
 }

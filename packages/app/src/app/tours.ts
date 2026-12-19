@@ -66,7 +66,7 @@ export function createTours(explorer: Explorer, { learnUi, missions }: { learnUi
     learnUi.explore()
     stopAll()
     if (tour === 'grand') explorer.startNarratedTour(partIndex)
-    else if (tour === 'apollo11') void missions.apollo11.start(partIndex)
+    else if (tour === 'apollo11' || tour === 'apollo11Film') void missions.apollo11.start(partIndex, tour === 'apollo11Film')
     else void missions.session.start(tour, partIndex)
   }
   return { start, stopAll }

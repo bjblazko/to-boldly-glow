@@ -2275,3 +2275,39 @@ body:has(.hud-start:not([hidden])) :is(.hud-camera-hint, .hud-controls) {
     min-width: 140px;
   }
 }
+
+/* A tour offered two ways on its card (Apollo 11: the tour and the film), each its own button. */
+.hud-tour-choice {
+  cursor: default;
+}
+.hud-tour-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: auto;
+}
+.hud-tour-choice-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--hud-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hud-tour-choice-btn:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+}
+.hud-tour-choice-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.hud-tour-choice-label {
+  font-weight: 600;
+}

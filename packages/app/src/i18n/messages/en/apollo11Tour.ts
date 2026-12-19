@@ -1,11 +1,20 @@
 // The Apollo 11 tour's words (missions/apollo11/apollo11Stations.ts): each station's title, its text
-// to read (not recorded yet), its photo's caption (apollo11StationMedia.ts) and its facts. Times and
+// the narrator reads, its photo's caption (apollo11StationMedia.ts) and its facts. Times and
 // figures from Apollo by the Numbers (NASA SP-4029; heights over Earth's ellipsoid on the climb, the
 // orbits' over its 6,378 km sphere) and the Apollo 11 Mission Report; the photos' from NASA's captions.
 
 export const apollo11Tour = {
   title: 'Apollo 11: to the Moon and back, at true scale',
-  meta: 'Liftoff to splashdown on the real path · 16 stations · about 30 minutes',
+  meta: 'Liftoff to splashdown on the real path · 16 stations · about 35 minutes',
+  // The film (the tour's cinema cut, filmScreen.ts): how the start page offers the two, the keys.
+  film: {
+    tour: 'Tour',
+    tourHint: 'narrated, with text and pictures · about 35 minutes',
+    film: 'Film',
+    filmHint: 'the cinema cut: only the sound and the radio of the time · about 20 minutes',
+    keys: 'Space pause · C subtitles · Esc end',
+    end: 'End the film',
+  },
   // Mission time in days, hours, minutes (missionTime.ts), and where the tour itself is.
   time: { day: 'd', decimal: '.', afterLaunch: 'after launch', tour: 'Tour' },
   stations: {
