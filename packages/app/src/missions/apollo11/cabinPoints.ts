@@ -27,12 +27,15 @@ export const COLUMBIA_CONSOLE: Vec3 = [-0.5, 8.82, 0.62]
 export const COLUMBIA_SIDE_WINDOW: Vec3 = [-2.4, 8.0, 0.4]
 export const COLUMBIA_UP_WINDOW: Vec3 = [-1.4, 9.4, 1.8]
 // Leant in to the left side window (as far as the cabin lets one: further is through its wall), and
-// looking about outside it - down at the ground, ahead along the horizon, back; the right side
+// looking about outside it - down at the ground, ahead along the horizon; the right side
 // window across the cabin from the couch (found on the storyboard).
 export const COLUMBIA_AT_WINDOW: Vec3 = [-1.07, 8.35, 0.79]
 export const COLUMBIA_OUT_DOWN: Vec3 = [-2.4, 8.1, 0.1]
 export const COLUMBIA_OUT_AHEAD: Vec3 = [-2.4, 8.8, 0.5]
-export const COLUMBIA_OUT_BACK: Vec3 = [-2.4, 7.75, 0.45]
+// Pressed closer to the left window, and craning down and ahead past its frame at the ground (the owner's
+// review: curious as a child, trying to see all of the Moon below).
+export const COLUMBIA_PRESSED: Vec3 = [-1.12, 8.45, 0.74]
+export const COLUMBIA_OUT_STEEP: Vec3 = [-2.4, 8.9, 0.02]
 export const COLUMBIA_ACROSS: Vec3 = [2.4, 8.0, 0.4]
 // From Columbia's left rendezvous window, ahead along its nose.
 export const COLUMBIA_WINDOW: Vec3 = [0.6, 10.2, 0.4]

@@ -1,7 +1,7 @@
 import type { Vec3 } from '../../math/tuples'
 import type { Craft } from './apollo11Scene'
 import type { ShotSpec } from './shots'
-import { EAGLE_EYE, EAGLE_OUT, EAGLE_DISPLAYS, ALDRIN_SHOULDER, DSKY_DISPLAY, EAGLE_HORIZON, EAGLE_OUT_RIGHT, EAGLE_DOWN, EAGLE_AT_WINDOW, LYING_UP, COLUMBIA_EYE, COLUMBIA_CONSOLE, COLUMBIA_SIDE_WINDOW, COLUMBIA_UP_WINDOW, COLUMBIA_AT_WINDOW, COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD, COLUMBIA_OUT_BACK, COLUMBIA_ACROSS, COLUMBIA_WINDOW } from './cabinPoints'
+import { EAGLE_EYE, EAGLE_OUT, EAGLE_DISPLAYS, ALDRIN_SHOULDER, DSKY_DISPLAY, EAGLE_HORIZON, EAGLE_OUT_RIGHT, EAGLE_DOWN, EAGLE_AT_WINDOW, LYING_UP, COLUMBIA_EYE, COLUMBIA_CONSOLE, COLUMBIA_SIDE_WINDOW, COLUMBIA_UP_WINDOW, COLUMBIA_AT_WINDOW, COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD, COLUMBIA_ACROSS, COLUMBIA_WINDOW, COLUMBIA_PRESSED, COLUMBIA_OUT_STEEP } from './cabinPoints'
 import { ENGINES_M, LAUNCHER_DECK_M } from './launchSite'
 
 // Each station's shots, in order: a list played round, each for its seconds, cut hard from one to
@@ -193,8 +193,8 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // The burn from behind and above, Earth below, closing in.
       { from: T(2, 44, 36.2), to: T(2, 46), spec: { ...orbit('tele', [320, 160, 20]), to: { distance: 190 }, compose: [0.3, 0.2] }, seconds: 6 },
       // In Columbia, pressed into the couches: no leaning anywhere - the eye goes from the console
-      // across the cabin to the right window, and back.
-      { from: T(2, 46), to: T(2, 47, 40), spec: inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_ACROSS, COLUMBIA_CONSOLE]), seconds: 7 },
+      // across the cabin to the right window, and back by the window up over the head.
+      { from: T(2, 46), to: T(2, 47, 40), spec: inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_ACROSS, COLUMBIA_UP_WINDOW]), seconds: 7 },
       // From beside to the end of the burn, arcing toward its front.
       { from: T(2, 47, 40), to: T(2, 50, 10), spec: { ...lit(orbit('wide', [55, 0, 10]), -SIDE_LIGHT), to: { azimuth: 25 }, compose: [-0.3, 0.1] }, seconds: 10 },
       // On the way: Earth behind it, smaller as it climbs.
@@ -247,9 +247,10 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     focus: 'columbia',
     shots: takes(
       framed(orbit('longTele', [1500, 100, -4]), [0.3, 0.2]),
-      // At the window already, close, the Moon's ground under it: looking back along it, down, ahead
-      // (the first take falls to the burn's beats).
-      inColumbia('wide', COLUMBIA_AT_WINDOW, COLUMBIA_OUT_BACK, [COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD, COLUMBIA_SIDE_WINDOW]),
+      // At the window already, the Moon's ground under it: down at it, then pressing closer to the
+      // glass and craning steeply down for more of it, slowly, and on along it ahead (the first
+      // take falls to the burn's beats).
+      { ...inColumbia('wide', COLUMBIA_AT_WINDOW, COLUMBIA_OUT_DOWN, [COLUMBIA_OUT_STEEP, COLUMBIA_OUT_AHEAD]), lean: COLUMBIA_PRESSED },
       framed(orbit('tele', [300, 60, 12]), [-0.3, 0.15], { distance: 200 }),
       hull('ultraWide', SM_SIDE_EYE, CM_NOSE),
       framed(orbit('wide', [45, 200, 25]), [0.25, -0.2], { azimuth: 230 }),
@@ -288,7 +289,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // Powered descent, engine first: from beside and above, the Moon's face below, arcing round.
       { from: T(102, 33), to: T(102, 35), spec: { ...orbit('normal', [90, 60, 14]), to: { distance: 60, azimuth: 100 }, compose: [-0.3, 0.3] }, seconds: 15 },
       // The two at their displays.
-      { from: T(102, 35), to: T(102, 37, 30), spec: inEagle('normal', EAGLE_EYE, EAGLE_DISPLAYS, [EAGLE_OUT, EAGLE_HORIZON, EAGLE_DISPLAYS]), seconds: 19 },
+      { from: T(102, 35), to: T(102, 37, 30), spec: inEagle('normal', EAGLE_EYE, EAGLE_DISPLAYS, [EAGLE_OUT, EAGLE_HORIZON, DSKY_DISPLAY]), seconds: 19 },
       // From behind and above, the ground going by under it, pushing in.
       { from: T(102, 37, 30), to: T(102, 38, 20), spec: { ...orbit('tele', [320, 165, 18]), to: { distance: 200 }, compose: [0, -0.3] }, seconds: 6 },
       // The first program alarm: 1202 on the DSKY, the PROG lamp lit.
@@ -300,7 +301,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // Low over the ground now, from above and behind: the ground it is looking at going by.
       { from: T(102, 42, 40), to: T(102, 43, 50), spec: { ...orbit('wide', [32, 150, 30]), to: { distance: 24 }, compose: [0.25, -0.2] }, seconds: 9 },
       // Armstrong at his window, looking for a place past the boulders (in real time).
-      { from: T(102, 43, 50), to: T(102, 44, 40), spec: inEagle('wide', EAGLE_EYE, EAGLE_OUT, [EAGLE_OUT_RIGHT, EAGLE_DOWN, EAGLE_OUT]), seconds: 50 },
+      { from: T(102, 43, 50), to: T(102, 44, 40), spec: inEagle('wide', EAGLE_EYE, EAGLE_OUT, [EAGLE_OUT_RIGHT, EAGLE_DOWN, EAGLE_HORIZON]), seconds: 50 },
       // The last hundred feet, from the ground near by, the camera following it down.
       { from: T(102, 44, 40), to: T(102, 45, 25), spec: { ...ground('normal', [70, -50, 1.7]), share: 0.22, compose: [0, 0.15] }, seconds: 45 },
       // Contact light, engine stop: low beside a footpad, the dust settling.
@@ -415,7 +416,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       beat(T(135, 24, 2.28), T(142, 0), framed(orbit('normal', [90, 20, 30]), [0.3, -0.2], { distance: 140 })),
       beat(T(142, 0), T(160, 0), framed(orbit('tele', [300, 160, 8]), [0.3, 0.2], { distance: 200 })),
       beat(T(160, 0), T(175, 0), hull('ultraWide', SM_SIDE_EYE, CM_NOSE)),
-      beat(T(175, 0), T(188, 0), inColumbia('wide', COLUMBIA_EYE, COLUMBIA_UP_WINDOW, [COLUMBIA_ACROSS, COLUMBIA_CONSOLE])),
+      beat(T(175, 0), T(188, 0), inColumbia('wide', COLUMBIA_EYE, COLUMBIA_UP_WINDOW, [COLUMBIA_ACROSS, COLUMBIA_SIDE_WINDOW])),
       beat(T(188, 0), T(194, 40), body('ultraWide', 'earth', 0.06, 0.6)),
     ],
   },

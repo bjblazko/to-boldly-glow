@@ -15,4 +15,5 @@ function cut(film: boolean, stations: TourStation[]): Apollo11Cut {
 }
 
 export const TOUR_CUT = cut(false, APOLLO11_STATIONS)
-export const FILM_CUT = cut(true, APOLLO11_FILM_STATIONS)
+// The film never speeds time up: its waits are cut, in takes at real time.
+export const FILM_CUT = cut(true, APOLLO11_FILM_STATIONS.map((station) => ({ ...station, realOnly: true })))

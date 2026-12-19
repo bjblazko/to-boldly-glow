@@ -16,6 +16,20 @@ describe('the Apollo 11 film', () => {
     for (const [i, station] of stations.entries()) if (i > 0) expect(station.from).toBeGreaterThanOrEqual(stations[i - 1].to)
   })
 
+  it('never speeds time up: mission time runs at most at real time, jumping only at a cut', () => {
+    const clock = new Apollo11Clock(stations, { arrived: () => {}, ended: () => {} }, true)
+    clock.start()
+    let last: { get: number; take: number; station: number } | null = null
+    const fast: string[] = []
+    for (let t = 0; t < clock.length - 1; t += 0.25) {
+      clock.seek(t)
+      const { get, take, stationIndex } = clock.moment
+      if (last && last.station === stationIndex && last.take === take && (get - last.get) / 0.25 > 1.01) fast.push(`${stations[stationIndex].id} at ${t} s: ${((get - last.get) / 0.25).toFixed(1)}x`)
+      last = { get, take, station: stationIndex }
+    }
+    expect(fast.slice(0, 5)).toEqual([])
+  })
+
   it('cuts no shot shorter than a second (a flicker)', () => {
     const scene = new Apollo11Scene(realApollo11Trajectory())
     const clock = new Apollo11Clock(stations, { arrived: () => {}, ended: () => {} }, true)

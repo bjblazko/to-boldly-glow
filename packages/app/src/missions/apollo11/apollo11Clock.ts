@@ -18,6 +18,9 @@ export interface TourStation {
   // round the picture. What does not fit is jumped over: the stretch is played as takes, each at
   // this speed, a hard cut between them.
   maxRate?: number
+  // Never sped up (the film): what does not fit is jumped over, the rest played as takes in real
+  // time, a hard cut between them - as `maxRate` 1, without the station being in orbit.
+  realOnly?: boolean
 }
 
 export interface ClockMoment {
@@ -85,7 +88,8 @@ function pieces(station: TourStation): Piece[] {
   }
   if (station.to > at) spans.push({ from: at, to: station.to, real: false })
   const real = windows.reduce((sum, w) => sum + (w.to - w.from) / w.rate, 0)
-  const allotted = fastShares(spans, station.seconds - real, station.maxRate)
+  const cap = station.realOnly ? 1 : station.maxRate
+  const allotted = fastShares(spans, station.seconds - real, cap)
   let start = 0
   return spans.map((span, i) => {
     const length = span.to - span.from
@@ -94,7 +98,10 @@ function pieces(station: TourStation): Piece[] {
     const piece = { start, seconds, from: span.from, to: span.to, slope: (span.real && span.rate === 1) || length === 0 ? 1 : seconds / length, linear: span.real }
     start += seconds
     return piece
-  }).flatMap((piece) => (station.maxRate ? capped(piece, station.maxRate) : [piece]))
+  })
+    .flatMap((piece) => (cap ? capped(piece, cap) : [piece]))
+    // A stretch jumped over is no piece: the jump past it is a cut.
+    .filter((piece, i, all) => piece.seconds > 0 || all.length === 1)
 }
 
 // The tour seconds each fast span gets, by its share of the mission time; with time capped, a span
