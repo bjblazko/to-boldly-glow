@@ -4,6 +4,7 @@ import { MissionTourSession } from '../missions/missionTourSession'
 import { MissionTourUi } from '../missions/missionTourUi'
 import { TourShuttle } from '../missions/tourShuttle'
 import { Apollo11TourSession } from '../missions/apollo11/apollo11TourSession'
+import type { BodySharpener } from '../bodies/bodyRenderer'
 import type { ModelContext } from '../spacecraft/modelRenderer'
 import type { TourId } from '../tours/tourLibrary'
 import { VoyagerLabels } from '../learn/voyager/voyagerLabels'
@@ -20,7 +21,7 @@ export interface MissionTours {
 }
 
 // The mission tours (Voyager 1 and 2): their session, with the camera and display it borrows.
-export function createMissionTours(explorer: Explorer, gpu: { device: GPUDevice; linePipeline: GPURenderPipeline; models: ModelContext }, narration: MissionNarration): MissionTours {
+export function createMissionTours(explorer: Explorer, gpu: { device: GPUDevice; linePipeline: GPURenderPipeline; models: ModelContext; bodies: BodySharpener }, narration: MissionNarration): MissionTours {
   const activeChanged: ((active: boolean) => void)[] = []
   const ui = new MissionTourUi(requireElement)
   const apollo11 = new Apollo11TourSession({

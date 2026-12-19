@@ -1,4 +1,4 @@
-import { BodyRenderer } from '../bodies/bodyRenderer'
+import { BodyRenderer, type BodySharpener } from '../bodies/bodyRenderer'
 import { createViewpoint } from '../camera/viewpoint'
 import { AtmosphereShells } from '../atmosphereShell/atmosphereShell'
 import { Aurora } from '../earthAurora/aurora'
@@ -81,7 +81,7 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
   const music = new MusicEngine()
   const voice = voiceSignals((audible) => music.duck(audible), new VoiceStatus(requireElement('#voice-status')))
   const explorer = createExplorer(canvas, display, features.orbitPaths, { narrationManifest, voice })
-  const { lessons, players, firstFrame } = createPlayers(explorer, { device: gpu.device, linePipeline, models }, groundSky, { narrationManifest, voice })
+  const { lessons, players, firstFrame } = createPlayers(explorer, { device: gpu.device, linePipeline, models, bodies: features.bodies }, groundSky, { narrationManifest, voice })
   bindMusicSettings(requireElement('#music-switch'), requireElement<HTMLInputElement>('#music-volume'), music)
   const renderer = new SceneRenderer(gpu.device, targets, { ...features, players }, { display, linePipeline })
   watchLayout(canvas, targets, lessons)
@@ -102,7 +102,7 @@ function watchLayout(canvas: HTMLCanvasElement, targets: SceneTargets, lessons: 
 
 // Who stages a scene of their own: the lessons and the mission tours - each with its narrator, the
 // music stepping back while one speaks - and the spacecraft drawn into the explore view.
-function createPlayers(explorer: ReturnType<typeof createExplorer>, gpu: LessonGpu & { models: ModelContext }, groundSky: GroundSky, sound: { narrationManifest: NarrationManifest | null; voice: VoiceSignals }) {
+function createPlayers(explorer: ReturnType<typeof createExplorer>, gpu: LessonGpu & { models: ModelContext; bodies: BodySharpener }, groundSky: GroundSky, sound: { narrationManifest: NarrationManifest | null; voice: VoiceSignals }) {
   const soundToggle = requireElement<HTMLInputElement>('#narration-sound-toggle')
   const missions = createMissionTours(explorer, gpu, new MissionNarration(sound.narrationManifest, soundToggle, sound.voice))
   const { session: lessons, firstFrame } = createLessons(explorer, gpu, groundSky, { voice: new LessonNarration(sound.narrationManifest, soundToggle, { player: new AudioClipPlayer(sound.voice), view: new OriginalAudioCaption(requireElement) }), missions })

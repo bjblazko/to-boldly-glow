@@ -46,7 +46,7 @@ export const credits = {
     as506Trajectory: 'Transcribed from the report’s table at chosen times; smoothed between them, the rocket’s attitude derived from the accelerations it felt, turned with Earth and joined to our parking orbit.',
     launchImagery: 'Taken out of the 2019–2023 photographs: what was built after 1969 (SpaceX’s tower and the Starship site at the pad, the hangar on the crawlerway, the Shuttle Landing Facility, a solar farm), covered with ground copied from beside it; the ocean beyond the survey filled from MODIS.',
     solarSystemScope: 'Resized and renamed; the gas giants’ relief maps are derived from their color maps.',
-    blueMarble: 'Earth’s map put together from eight tiles at 8192 x 4096, a little brighter.',
+    blueMarble: 'Earth’s maps put together from eight tiles at 8192 x 4096 (and made smaller, 2048 x 1024), a little brighter.',
     voyagerModel: 'Converted to the app’s format, split into its main parts; a sticker with NASA’s logotype painted over.',
     cropped: 'Cropped to the record and resized.',
     apollo11Audio: 'Cut to the moment, loudness evened, encoded as Opus and MP3; the launch’s roar cut to two minutes, looped.',

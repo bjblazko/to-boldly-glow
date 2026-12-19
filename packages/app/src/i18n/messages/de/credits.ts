@@ -47,7 +47,7 @@ export const credits: Messages['credits'] = {
     as506Trajectory: 'Aus der Tabelle des Berichts zu ausgewählten Zeiten abgeschrieben, dazwischen geglättet, die Lage der Rakete aus den gefühlten Beschleunigungen abgeleitet, mit der Erde gedreht und an unsere Parkbahn angeschlossen.',
     launchImagery: 'Aus den Aufnahmen von 2019–2023 entfernt, was nach 1969 gebaut wurde (der SpaceX-Turm und die Starship-Anlage an der Rampe, die Halle am Crawlerweg, die Shuttle-Landebahn, ein Solarpark), mit daneben kopiertem Gelände überdeckt; das Meer jenseits der Befliegung aus MODIS ergänzt.',
     solarSystemScope: 'Verkleinert und umbenannt; die Reliefkarten der Gasriesen sind aus ihren Farbkarten abgeleitet.',
-    blueMarble: 'Die Karte der Erde aus acht Kacheln zu 8192 x 4096 zusammengesetzt, etwas aufgehellt.',
+    blueMarble: 'Die Karten der Erde aus acht Kacheln zu 8192 x 4096 zusammengesetzt (und verkleinert auf 2048 x 1024), etwas aufgehellt.',
     voyagerModel: 'Ins Format der App umgewandelt, in seine Hauptteile zerlegt; ein Aufkleber mit dem NASA-Schriftzug übermalt.',
     cropped: 'Auf die Platte zugeschnitten und verkleinert.',
     apollo11Audio: 'Auf den Moment geschnitten, Lautstärke angeglichen, als Opus und MP3 kodiert; das Dröhnen beim Start auf zwei Minuten geschnitten, als Schleife.',

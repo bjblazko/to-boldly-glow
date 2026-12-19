@@ -37,19 +37,39 @@ interface BindingContext {
   sampler: GPUSampler
 }
 
+// Finer maps for a body, loaded only when something needs them (the Apollo 11 tour's low orbits):
+// at the start every body gets maps light enough for software rendering to mipmap in time.
+export interface FinerMaps {
+  textureUrl?: string
+  bumpMapUrl?: string
+}
+
+export interface BodySharpener {
+  sharpen(bodyId: string, maps: FinerMaps): Promise<void>
+}
+
+interface LitBindings {
+  sun: UniformBinding
+  litBodies: Map<string, UniformBinding>
+  // What a body's binding is made anew from (sharpen).
+  context: BindingContext
+  maps: Map<string, SurfaceMaps>
+}
+
 // Draws the Sun (self-lit) and every planet and moon (sunlit, shadowed by their moons or parent)
 // that the frame's scene layout contains.
-export class BodyRenderer {
+export class BodyRenderer implements BodySharpener {
   private readonly sunSurface = new SunSurface()
   // The bodies the camera is close to this frame (drawn with the fine sphere).
   private readonly closeBodies = new Set<string>()
   private fine: SphereMeshBuffers | null = null
+  private readonly sharpened = new Set<string>()
 
   private constructor(
     private readonly device: GPUDevice,
     private readonly pipelines: { sun: GPURenderPipeline; lit: GPURenderPipeline },
     readonly sphereMesh: SphereMeshBuffers,
-    private readonly bindings: { sun: UniformBinding; litBodies: Map<string, UniformBinding> },
+    private readonly bindings: LitBindings,
   ) {}
 
   static async create(device: GPUDevice, format: GPUTextureFormat, textures: TextureLoader): Promise<BodyRenderer> {
@@ -65,10 +85,24 @@ export class BodyRenderer {
           height: body.bumpMapUrl ? await textures.loadHeight(body.bumpMapUrl) : flatHeight,
           nightLights: 'nightLightsUrl' in body && body.nightLightsUrl ? await textures.loadEmission(body.nightLightsUrl) : unlit,
         }
-        return [body.id, await createTexturedBinding(context, litPipeline, body, maps)] as const
+        return [body.id, { maps, binding: await createTexturedBinding(context, litPipeline, body, maps) }] as const
       }),
     )
-    return new BodyRenderer(device, { sun: sunPipeline, lit: litPipeline }, createSphereMeshBuffers(device), { sun, litBodies: new Map(litBodies) })
+    const bindings = { sun, litBodies: new Map(litBodies.map(([id, lit]) => [id, lit.binding])), context, maps: new Map(litBodies.map(([id, lit]) => [id, lit.maps])) }
+    return new BodyRenderer(device, { sun: sunPipeline, lit: litPipeline }, createSphereMeshBuffers(device), bindings)
+  }
+
+  // A body's finer maps, once: its binding made anew with them when they have loaded (until then it
+  // keeps its own).
+  async sharpen(bodyId: string, finer: FinerMaps): Promise<void> {
+    const body = [...PLANETS, ...MOONS].find((each) => each.id === bodyId)
+    const maps = this.bindings.maps.get(bodyId)
+    if (!body || !maps || this.sharpened.has(bodyId)) return
+    this.sharpened.add(bodyId)
+    const { context } = this.bindings
+    const height = finer.bumpMapUrl ? await context.textures.loadHeight(finer.bumpMapUrl) : maps.height
+    const binding = await createTexturedBinding(context, this.pipelines.lit, { ...body, textureUrl: finer.textureUrl ?? body.textureUrl }, { ...maps, height })
+    this.bindings.litBodies.set(bodyId, binding)
   }
 
   // sunBrightness > 1 pushes the Sun past the bloom pass's threshold (see bloom/bloom.ts).

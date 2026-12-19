@@ -94,7 +94,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         use: TEXT.uses.cgiMoonKit,
         license: TEXT.licenses.publicDomain,
         home: 'https://svs.gsfc.nasa.gov/4720',
-        files: ['textures/moon.jpg', 'textures/moon_bump.jpg', 'data/apollo11/moon-region.jpg', 'data/apollo11/moon-region-heights.bin', 'data/apollo11/moon-region-relief.jpg', 'data/apollo11/moon-region.json'],
+        files: ['textures/moon.jpg', 'textures/moon_bump.jpg', 'textures/moon-8k.jpg', 'textures/moon_bump-4k.jpg', 'data/apollo11/moon-region.jpg', 'data/apollo11/moon-region-heights.bin', 'data/apollo11/moon-region-relief.jpg', 'data/apollo11/moon-region.json'],
       },
       {
         name: 'NASA / JPL / USGS',
@@ -240,7 +240,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         license: TEXT.licenses.publicDomain,
         home: 'https://earthobservatory.nasa.gov/features/BlueMarble',
         changes: TEXT.changes.blueMarble,
-        files: ['textures/earth.jpg', 'data/apollo11/launch-ocean.jpg'],
+        files: ['textures/earth.jpg', 'textures/earth-8k.jpg', 'data/apollo11/launch-ocean.jpg'],
       },
       {
         name: 'NASA/GSFC, GRAIL lunar gravity field GRGM660PRIM (Lemoine et al. 2013, NASA Planetary Data System)',

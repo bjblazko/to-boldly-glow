@@ -76,7 +76,7 @@ a radial gradient/alpha strip) is `2k_saturn_ring_alpha.png` from the same sourc
 ## Moon textures
 
 The Moon's map and relief (`packages/app/public/textures/moon.jpg`, 4096 x 2048, and
-`moon_bump.jpg`) and the region round Tranquility Base the Apollo 11 tour flies over
+`moon_bump.jpg`; for the Apollo 11 tour `moon-8k.jpg`, 8192 x 4096, and `moon_bump-4k.jpg`) and the region round Tranquility Base the Apollo 11 tour flies over
 (`packages/app/public/data/apollo11/moon-region.jpg`, `moon-region-heights.bin`, `moon-region-relief.jpg`, `moon-region.json`)
 are from NASA's Scientific Visualization Studio, CGI Moon Kit (https://svs.gsfc.nasa.gov/4720;
 LRO's LROC WAC colour mosaic and LOLA heights; visualizer Ernie Wright, scientist Noah Petro).
@@ -169,8 +169,8 @@ placed by a seeded random generator, with sizes typical of published observation
 
 ## Earth's map
 
-Earth's surface map (`packages/app/public/textures/earth.jpg`, 8192 x 4096; until 2026-12-19
-Solar System Scope's `2k_earth_daymap.jpg`) is NASA's Blue Marble: Next Generation, July, cloud
+Earth's surface maps (`packages/app/public/textures/earth.jpg`, 2048 x 1024, and `earth-8k.jpg`,
+8192 x 4096, which the Apollo 11 tour loads; until 2026-12-19 Solar System Scope's `2k_earth_daymap.jpg`) is NASA's Blue Marble: Next Generation, July, cloud
 free, public domain - NASA Earth Observatory, Reto Stöckli
 (https://earthobservatory.nasa.gov/features/BlueMarble), fetched from NASA GIBS (layer
 `BlueMarble_NextGeneration`) as eight tiles and put together, a little brighter, by

@@ -1,3 +1,4 @@
+import type { BodySharpener, FinerMaps } from '../../bodies/bodyRenderer'
 import { TourSoundDriver } from './tourSoundDriver'
 import { vec3 } from 'gl-matrix'
 import type { CameraDirector, CameraSnapshot } from '../../camera/cameraDirector'
@@ -29,11 +30,19 @@ import { exposeStoryboard } from './storyboardHook'
 import { missionClock, missionMark, missionWhen } from './missionTime'
 import { timecode } from '../scrubControls'
 
+// Earth's and the Moon's maps fine enough for the tour's low orbits (some 5 and 1.3 km a pixel; the
+// app starts with lighter ones).
+const FINER_MAPS: Record<string, FinerMaps> = {
+  earth: { textureUrl: 'textures/earth-8k.jpg' },
+  moon: { textureUrl: 'textures/moon-8k.jpg', bumpMapUrl: 'textures/moon_bump-4k.jpg' },
+}
+
 export interface Apollo11TourParts {
   camera: CameraDirector
   lens: CameraLens
   display: DisplaySettings
-  gpu: { models: ModelContext }
+  // The bodies' finer maps: Earth's and the Moon's for the low orbits, loaded when the tour starts.
+  gpu: { models: ModelContext; bodies?: BodySharpener }
   ui: MissionTourUi
   shuttle: TourShuttle
   // The settings' switch for the tour's sounds.
@@ -115,6 +124,7 @@ export class Apollo11TourSession implements ScenePlayer {
 
   // The region first: the ground cap round the site is laid with its maps.
   private async loadGround(site: Site): Promise<void> {
+    for (const [id, maps] of Object.entries(FINER_MAPS)) void this.parts.gpu.bodies?.sharpen(id, maps)
     await Promise.all([this.region.load({ ...site, radius: 42_000 }), this.launchWorld.load()])
     await this.craft.load(site, this.region.maps)
   }

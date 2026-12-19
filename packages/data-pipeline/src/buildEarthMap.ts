@@ -3,16 +3,19 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp, { type OverlayOptions } from 'sharp'
 
-// Earth's map (textures/earth.jpg) from NASA's Blue Marble Next Generation (July, cloud free; NASA
-// Earth Observatory, public domain), fetched from NASA GIBS as eight tiles of 90 x 90 degrees and
-// put together at 8192 x 4096 - some 5 km a pixel, sharp enough for the low orbits of the Apollo
-// tour (the former map, 2048 x 1024, was some 20 km a pixel and a blur from 190 km up). The map
+// Earth's maps from NASA's Blue Marble Next Generation (July, cloud free; NASA Earth Observatory,
+// public domain), fetched from NASA GIBS as eight tiles of 90 x 90 degrees and put together:
+// - textures/earth-8k.jpg at 8192 x 4096 - some 5 km a pixel, sharp enough for the Apollo tour's
+//   low orbits (it loads it when it starts; Solar System Scope's former 2k map was a blur from
+//   190 km up);
+// - textures/earth.jpg at 2048 x 1024, what the app starts with: light enough for software
+//   rendering (CI's) to mipmap in time, as the Moon's 4k map is. The maps
 // runs from 180 degrees west at its left edge and the north pole at its top, as before. Tiles are
 // kept in cache/earth-map (not committed).
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const CACHE = join(HERE, '../cache/earth-map')
-const OUT = join(HERE, '../../app/public/textures/earth.jpg')
+const TEXTURES = join(HERE, '../../app/public/textures')
 const TILE = 2048
 // Blue Marble's oceans are near black and its land dark, as the satellites saw them: lifted a
 // little so Earth is not a dark ball beside the rest of the app's bodies - brighter, and the deep
@@ -42,8 +45,11 @@ async function main(): Promise<void> {
   for (let row = 0; row < 2; row++) {
     for (let column = 0; column < 4; column++) tiles.push({ input: await tile(column, row), left: column * TILE, top: row * TILE })
   }
-  await sharp({ create: { width: 4 * TILE, height: 2 * TILE, channels: 3, background: '#000' } }).composite(tiles).png().toBuffer().then((map) => sharp(map).linear([BRIGHTER, BRIGHTER, BRIGHTER], DEEP_SEA).jpeg({ quality: 86, mozjpeg: true }).toFile(OUT))
-  console.log(`earth: ${4 * TILE} x ${2 * TILE} -> ${OUT}`)
+  const map = await sharp({ create: { width: 4 * TILE, height: 2 * TILE, channels: 3, background: '#000' } }).composite(tiles).png().toBuffer()
+  const lifted = await sharp(map).linear([BRIGHTER, BRIGHTER, BRIGHTER], DEEP_SEA).png().toBuffer()
+  await sharp(lifted).jpeg({ quality: 86, mozjpeg: true }).toFile(join(TEXTURES, 'earth-8k.jpg'))
+  await sharp(lifted).resize(2048, 1024).jpeg({ quality: 88, mozjpeg: true }).toFile(join(TEXTURES, 'earth.jpg'))
+  console.log(`earth: 8192 x 4096 and 2048 x 1024 -> ${TEXTURES}`)
 }
 
 await main()

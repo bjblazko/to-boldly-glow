@@ -9,6 +9,8 @@ import { moonRelief, regionPixels, REGION, type HeightGrid } from './apollo/moon
 // Scientific Visualization Studio"), downloaded once into cache/moon-kit (not committed):
 // - textures/moon.jpg: the whole Moon at 4096 x 2048 (some 2.7 km a pixel);
 // - textures/moon_bump.jpg: its heights (LOLA, 16 pixels a degree) for the body shader's relief;
+// - textures/moon-8k.jpg and moon_bump-4k.jpg: the same at 8192 x 4096 (some 1.3 km a pixel) and
+//   4096 x 2048, which the Apollo 11 tour loads for its views from lunar orbit;
 // - data/apollo11/moon-region.jpg and moon-region-heights.bin (+ .json): the region round
 //   Tranquility Base the tour flies over, its colour at some 400 m a pixel and its heights every
 //   ~3.8 km, for the near view of the Moon from lunar orbit;
@@ -28,6 +30,8 @@ async function globalMaps(): Promise<void> {
   await sharp(join(CACHE, 'lroc_color_poles_8k.tif'), { limitInputPixels: false }).resize(4096, 2048).greyscale().jpeg({ quality: 84, mozjpeg: true }).toFile(join(APP, 'textures/moon.jpg'))
   // The heights stretched over 8 bits (the shader wants relief, not metres).
   await sharp(join(CACHE, 'ldem_16_uint.tif'), { limitInputPixels: false }).resize(2048, 1024).normalise().toColourspace('b-w').jpeg({ quality: 90 }).toFile(join(APP, 'textures/moon_bump.jpg'))
+  await sharp(join(CACHE, 'lroc_color_poles_8k.tif'), { limitInputPixels: false }).greyscale().jpeg({ quality: 84, mozjpeg: true }).toFile(join(APP, 'textures/moon-8k.jpg'))
+  await sharp(join(CACHE, 'ldem_16_uint.tif'), { limitInputPixels: false }).resize(4096, 2048).normalise().toColourspace('b-w').jpeg({ quality: 90 }).toFile(join(APP, 'textures/moon_bump-4k.jpg'))
 }
 
 async function regionMaps(): Promise<void> {
