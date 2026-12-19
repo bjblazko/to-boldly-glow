@@ -8,6 +8,7 @@ import { narratorVoice } from '../narration/narratorVoice'
 // tour then lingers as long as reading the text would take.
 export class MissionNarration {
   private readonly player: AudioClipPlayer
+  private readonly listeners: ((audible: boolean) => void)[] = []
 
   constructor(
     private readonly manifest: NarrationManifest | null,
@@ -15,7 +16,10 @@ export class MissionNarration {
     // When the narrator is audible (the music steps back) and when a clip is still loading.
     voice: VoiceSignals,
   ) {
-    this.player = new AudioClipPlayer(voice)
+    this.player = new AudioClipPlayer({ loading: (source, waiting) => voice.loading(source, waiting), speaking: (audible) => {
+      voice.speaking(audible)
+      this.listeners.forEach((listener) => listener(audible))
+    } })
     soundToggle.addEventListener('change', () => {
       if (!soundToggle.checked) this.stop()
     })
@@ -45,6 +49,20 @@ export class MissionNarration {
 
   stop(): void {
     this.player.stop()
+  }
+
+  // Held with the tour, and on again where it was.
+  pause(): void {
+    this.player.pause()
+  }
+
+  resume(): void {
+    this.player.resume()
+  }
+
+  // Told when the narrator starts and stops being heard (a tour's own sound steps back meanwhile).
+  whileSpeaking(listener: (audible: boolean) => void): void {
+    this.listeners.push(listener)
   }
 
   private recorded(clipId: string): { seconds: number } | undefined {

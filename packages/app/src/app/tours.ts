@@ -32,6 +32,7 @@ export function createMissionTours(explorer: Explorer, gpu: { device: GPUDevice;
     ui,
     shuttle: new TourShuttle(requireElement),
     soundToggle: requireElement<HTMLInputElement>('#mission-sound-toggle'),
+    narration,
     activeChanged: (active) => activeChanged.forEach((listener) => listener(active)),
   })
   const session = new MissionTourSession({

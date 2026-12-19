@@ -29,6 +29,8 @@ import type { Site } from './lunarGround'
 import { exposeStoryboard } from './storyboardHook'
 import { missionClock, missionMark, missionWhen } from './missionTime'
 import { timecode } from '../scrubControls'
+import type { MissionNarration } from '../missionNarration'
+import { TourNarrator } from './tourNarrator'
 
 // Earth's and the Moon's maps fine enough for the tour's low orbits (some 5 and 1.3 km a pixel; the
 // app starts with lighter ones).
@@ -47,6 +49,8 @@ export interface Apollo11TourParts {
   shuttle: TourShuttle
   // The settings' switch for the tour's sounds.
   soundToggle: HTMLInputElement
+  // The narrator, reading each station as it arrives.
+  narration?: MissionNarration
   activeChanged(active: boolean): void
 }
 
@@ -105,6 +109,7 @@ export class Apollo11TourSession implements ScenePlayer {
   private readonly region: MoonRegionRenderer
   private readonly launchWorld: LaunchWorld
   private readonly sound: TourSoundDriver
+  private readonly narrator: TourNarrator
   private place: (stationId: string | null) => void = () => {}
 
   constructor(private readonly parts: Apollo11TourParts) {
@@ -112,6 +117,7 @@ export class Apollo11TourSession implements ScenePlayer {
     this.region = new MoonRegionRenderer(parts.gpu.models)
     this.launchWorld = new LaunchWorld(parts.gpu.models)
     this.sound = new TourSoundDriver(parts.soundToggle)
+    this.narrator = new TourNarrator(parts.narration, this.sound.sound)
   }
 
   get active(): boolean {
@@ -145,13 +151,14 @@ export class Apollo11TourSession implements ScenePlayer {
       togglePause: () => {
         if (running.rate !== 0) running.rate = 0
         clock.setPaused(running.rate === 0 && !clock.isPaused)
+        this.narrator.hold(clock.isPaused)
       },
       previous: () => clock.jumpTo(clock.moment.stationIndex - 1),
       next: () => clock.jumpTo(clock.moment.stationIndex + 1),
       jumpTo: (index) => clock.jumpTo(index),
       close: () => this.stop(),
     })
-    this.parts.shuttle.attach(scrubbable(running))
+    this.parts.shuttle.attach(scrubbable(running, () => this.narrator.stop()))
     this.parts.activeChanged(true)
     this.begin(clock)
     if (stationIndex !== null && stationIndex > 0) clock.jumpTo(stationIndex)
@@ -163,6 +170,7 @@ export class Apollo11TourSession implements ScenePlayer {
     if (!running) return
     this.running = null
     this.sound.stop()
+    this.narrator.stop()
     this.parts.ui.close()
     this.parts.shuttle.detach()
     this.place(null)
@@ -267,6 +275,7 @@ export class Apollo11TourSession implements ScenePlayer {
     const station = APOLLO11_STATIONS[index]
     this.parts.ui.showStation(index, card(index))
     this.place(station.id)
+    this.narrator.read(index, { shuttled: this.running.rate !== 0, paused: this.running.clock.isPaused })
   }
 
   private borrow(): Running['borrowed'] {
@@ -311,7 +320,7 @@ function siteOf(scene: Apollo11Scene): Site {
 
 // The tour as the jog and shuttle drive it: shuttling holds the tour's own play, letting go leaves
 // it standing where it got to. (On the dev server the storyboard drives it too.)
-function scrubbable(running: Running): Scrubbable {
+function scrubbable(running: Running, silence: () => void): Scrubbable {
   exposeStoryboard(running.clock, STATION_STARTS, () => running.camera ?? null, running.scene)
   const texts = msg.missions.apollo11.stations
   let start = 0
@@ -335,6 +344,7 @@ function scrubbable(running: Running): Scrubbable {
     setRate: (rate) => {
       running.rate = rate
       running.clock.setPaused(true)
+      silence()
     },
     headline: () => missionClock(running.clock.moment.get, msg.missions.apollo11.time.day),
     readout: () => `${msg.missions.apollo11.time.afterLaunch} · ${msg.missions.apollo11.time.tour} ${timecode(running.clock.position)}`,

@@ -18,6 +18,8 @@ const UNDER_RADIO = 0.55
 // The rumble through the structure: only the lowest of the roar.
 const HULL_CUTOFF = 160
 const MASTER = 0.8
+// Under the narrator's voice: the radio and the engines heard on, well below it.
+const UNDER_VOICE = 0.4
 
 interface Loop {
   source: AudioBufferSourceNode
@@ -45,6 +47,7 @@ export class TourSound {
   private playing: Playing | null = null
   private readonly buffers = new Map<Recording, AudioBuffer>()
   private enabled = true
+  private speaking = false
 
   // Begun on the tour's start; the recordings load meanwhile, each layer sounding once it has.
   start(): void {
@@ -68,8 +71,18 @@ export class TourSound {
 
   setEnabled(on: boolean): void {
     this.enabled = on
+    this.level()
+  }
+
+  // While the narrator speaks the tour's sound steps back under the voice.
+  underVoice(speaking: boolean): void {
+    this.speaking = speaking
+    this.level()
+  }
+
+  private level(): void {
     const p = this.playing
-    if (p) p.master.gain.setTargetAtTime(on ? MASTER : 0, p.ctx.currentTime, 0.2)
+    if (p) p.master.gain.setTargetAtTime(this.enabled ? MASTER * (this.speaking ? UNDER_VOICE : 1) : 0, p.ctx.currentTime, 0.3)
   }
 
   // Paused, the tour is silent.

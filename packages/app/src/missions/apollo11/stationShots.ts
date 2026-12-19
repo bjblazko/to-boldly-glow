@@ -92,7 +92,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     shots: [shot(ground('tele', [-2600, -1800, 3]), 10)],
     pinned: [
       // From the marsh south-west of the pad, the whole stack on its launcher in the morning light.
-      beat(-40, -24, framed(ground('normal', [-900, -1350, 4]), [-0.2, 0])),
+      beat(-62, -24, framed(ground('normal', [-900, -1350, 4]), [-0.2, 0])),
       // From the air west of the pad, a little above it, looking down: the whole rocket on its
       // launcher, the tower, the pad round them (the S-IC intertank arm swinging back at -16.2 s).
       beat(-24, -9, ground('wide', [-210, -110, 125], [0, 0, 62])),
@@ -186,7 +186,7 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     shots: [shot(orbit('normal', [90, 120, 10]), 10)],
     pinned: [
       // The whole stack over Earth's limb, before the burn: arcing slowly round it.
-      { from: T(2, 44), to: T(2, 44, 16), spec: { ...lit(orbit('normal', [110, 0, 8]), SIDE_LIGHT), to: { azimuth: 20 }, compose: [-0.3, 0.15] }, seconds: 16 },
+      { from: T(2, 43, 15), to: T(2, 44, 16), spec: { ...lit(orbit('normal', [110, 0, 8]), SIDE_LIGHT), to: { azimuth: 20 }, compose: [-0.3, 0.15] }, seconds: 16 },
       // The J-2 lighting - to the real-time window's end exactly: the tour jumps on in mission time
   // there (a new take, a cut), and a beat across it would be cut in two.
       { from: T(2, 44, 16), to: T(2, 44, 36.2), spec: { ...detail('normal', SIVB_ENGINE, [40, 25, -10]), compose: [0.25, 0] }, seconds: 20 },

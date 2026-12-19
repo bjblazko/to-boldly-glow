@@ -79,7 +79,7 @@ function lessonTexts(locale: Locale): [string, string][] {
 // Each mission station's title, then its text, as its card shows them.
 function missionTexts(locale: Locale): [string, string][] {
   const { missions } = messagesFor(locale)
-  return (['voyager1', 'voyager2'] as const).flatMap((probe) =>
+  return (['voyager1', 'voyager2', 'apollo11'] as const).flatMap((probe) =>
     Object.entries(missions[probe].stations).map(([stationId, { title, text }]): [string, string] => [missionClipId(probe, stationId), spokenText(`${title}. ${text}`, locale)]),
   )
 }
