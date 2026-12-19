@@ -68,7 +68,7 @@ License: Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
 ```
 
-Files used: `2k_sun.jpg`, `2k_mercury.jpg`, `2k_venus_surface.jpg`, `2k_earth_daymap.jpg`,
+Files used: `2k_sun.jpg`, `2k_mercury.jpg`, `2k_venus_surface.jpg`,
 `2k_mars.jpg`, `2k_jupiter.jpg`, `2k_saturn.jpg`, `2k_uranus.jpg`, `2k_neptune.jpg`, renamed to
 `<body-id>.jpg` in this repo. Saturn's ring texture (`packages/app/public/textures/saturn_ring.png`,
 a radial gradient/alpha strip) is `2k_saturn_ring_alpha.png` from the same source and license.
@@ -166,6 +166,15 @@ brightness follows C. Baumbach's fit of the K corona, I(r) ∝ 0.0532 r^−2.5 +
 compressed the way eclipse photographs are processed. The helmet streamers, rays and prominences are
 placed by a seeded random generator, with sizes typical of published observations (prominences
 20,000-100,000 km high, a chromosphere about 2,000 km deep); none is a particular observed feature.
+
+## Earth's map
+
+Earth's surface map (`packages/app/public/textures/earth.jpg`, 8192 x 4096; until 2026-12-19
+Solar System Scope's `2k_earth_daymap.jpg`) is NASA's Blue Marble: Next Generation, July, cloud
+free, public domain - NASA Earth Observatory, Reto Stöckli
+(https://earthobservatory.nasa.gov/features/BlueMarble), fetched from NASA GIBS (layer
+`BlueMarble_NextGeneration`) as eight tiles and put together, a little brighter, by
+`packages/data-pipeline/src/buildEarthMap.ts`.
 
 ## Earth at night
 

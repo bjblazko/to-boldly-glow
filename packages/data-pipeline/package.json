@@ -37,7 +37,8 @@
     "build-eva": "tsx src/buildEva.ts",
     "build-dsky": "tsx src/buildDsky.ts",
     "fetch-launch-imagery": "tsx src/fetchLaunchImagery.ts",
-    "build-launch-imagery": "tsx src/buildLaunchImagery.ts"
+    "build-launch-imagery": "tsx src/buildLaunchImagery.ts",
+    "build-earth-map": "tsx src/buildEarthMap.ts"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

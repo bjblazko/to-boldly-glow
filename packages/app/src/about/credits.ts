@@ -29,7 +29,7 @@ export interface CreditGroup {
 const TEXT = msg.credits
 const CC_BY_4 = 'https://creativecommons.org/licenses/by/4.0/'
 
-const SOLAR_SYSTEM_SCOPE_FILES = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].map((id) => `textures/${id}.jpg`)
+const SOLAR_SYSTEM_SCOPE_FILES = ['sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].map((id) => `textures/${id}.jpg`)
 
 export const CREDIT_GROUPS: CreditGroup[] = [
   {
@@ -239,7 +239,8 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         use: TEXT.uses.blueMarble,
         license: TEXT.licenses.publicDomain,
         home: 'https://earthobservatory.nasa.gov/features/BlueMarble',
-        files: ['data/apollo11/launch-ocean.jpg'],
+        changes: TEXT.changes.blueMarble,
+        files: ['textures/earth.jpg', 'data/apollo11/launch-ocean.jpg'],
       },
       {
         name: 'NASA/GSFC, GRAIL lunar gravity field GRGM660PRIM (Lemoine et al. 2013, NASA Planetary Data System)',
