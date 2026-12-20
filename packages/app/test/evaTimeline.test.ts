@@ -5,6 +5,13 @@ import { CREW, CREW_KEYS, crewAt, footprints, itemShown, ITEM_PLACES, PAD } from
 const T = (h: number, m: number, s = 0) => h * 3600 + m * 60 + s
 
 describe("Apollo 11's moonwalk", () => {
+  it('keeps them apart: never walking through each other', () => {
+    for (let get = CREW_KEYS.armstrong[0].get; get < CREW_KEYS.armstrong[CREW_KEYS.armstrong.length - 1].get; get += 0.5) {
+      const [a, b] = [crewAt('armstrong', get), crewAt('aldrin', get)]
+      if (a && b && 'east' in a && 'east' in b) expect(Math.hypot(a.east - b.east, a.north - b.north)).toBeGreaterThan(0.75)
+    }
+  })
+
   it('turns them round step by step, never swinging round at once', () => {
     for (const crew of CREW) {
       const keys = CREW_KEYS[crew]

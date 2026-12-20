@@ -97,7 +97,7 @@ export const ALDRIN: Key[] = [
   { get: T(109, 43, 47), at: 'pad' },
   { get: T(109, 43, 52), at: [-5.4, -0.9], facing: 270, act: 'look' },
   // Trying how to move: leaning the way he wants to go, a foot crossed over to keep under himself.
-  { get: T(109, 46, 30), at: [-7.2, -2.6], facing: 30, act: 'look' },
+  { get: T(109, 46, 30), at: [-8.8, -2.8], facing: 30, act: 'look' },
   { get: T(109, 48, 10), at: [-9, 1], facing: 120, act: 'inspect' },
   { get: T(109, 50, 50), at: PLAQUE.aldrin, facing: 80, act: 'inspect' },
   { get: T(109, 53, 30), at: [-6.6, -1.2], facing: 300, act: 'look' },
@@ -125,13 +125,13 @@ export const ALDRIN: Key[] = [
   { get: T(110, 21), at: [-2.2, -4.2], facing: 200, act: 'kick' },
   { get: T(110, 22), at: [-2.2, -4.2], facing: 200, act: 'photo' },
   { get: T(110, 30), at: [3, 4], facing: 230, act: 'photo' },
-  { get: T(110, 38), at: [5, -2], facing: 250, act: 'photo' },
+  { get: T(110, 38), at: [3, -0.2], facing: 250, act: 'photo' },
   { get: T(110, 52, 30), at: [3.2, -2], facing: 120, act: 'reach' },
-  { get: T(110, 54), at: [3.2, -2], facing: 220, pose: 'carry' },
+  { get: T(110, 54), at: [3.4, -3.9], facing: 220, pose: 'carry' },
   // The seismometer set down and levelled by eye ("press on if you think it looks level").
   { get: T(110, 55, 30), at: PSEP_DOWN, facing: 180, act: 'level' },
   // The core tubes driven in (the hammer not modelled: bent over them instead).
-  { get: T(111, 8, 30), at: [-4, -12], facing: 0, act: 'level' },
+  { get: T(111, 8, 30), at: [-2.5, -12], facing: 0, act: 'level' },
   { get: T(111, 20, 11), at: [-3.6, 4.4], facing: 90, act: 'reach' },
   { get: T(111, 26, 24), at: [-5.3, 0.4], facing: 90 },
   { get: T(111, 27, 23), at: { ladder: LOW_RUNG }, pose: 'climb' },
