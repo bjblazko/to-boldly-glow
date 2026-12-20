@@ -10,6 +10,7 @@ import type { Vec3 } from '../../math/tuples'
 import { hingeMatrix } from '../../spacecraft/modelHinge'
 import { materialFor } from '../../spacecraft/modelScene'
 import { ModelRenderer, type Blend, type Lamp, type Material, type ModelContext, type Relief } from '../../spacecraft/modelRenderer'
+import type { ShadowCaster } from '../../spacecraft/modelShadow'
 import type { RegionMaps } from './moonRegionRenderer'
 import type { Apollo11Scene } from './apollo11Scene'
 import { CRAFT_DEPTH, craftViewpoint, squeezedProjection, sunlit } from './craftPass'
@@ -60,8 +61,13 @@ const FILM_MATERIALS: Partial<Record<ActorModel, Readonly<Record<string, Materia
   sla: { '*': { shininess: 40, shine: 0.45 } },
 }
 const GROUND_MATERIAL = { shininess: 4, shine: 0.02 }
-// The terrain's shadow map covers this much round the site (m): some 30 cm a texel.
+// The terrain's shadow map (texels a side) covers this much round the site (m): some 17 cm a texel
+// seen from afar, and with the camera on the ground near the site (within SHADOW_NEAR_M), a few
+// centimetres - sharp enough for the moonwalkers' shadows (the boulders further out then cast none).
+const TERRAIN_SHADOW_SIZE = 4096
 const SHADOW_FOCUS_M = 350
+const SHADOW_NEAR_FOCUS_M = 110
+const SHADOW_NEAR_M = 160
 const CABIN_PLANES = { near: 0.03, far: 6 }
 const CABIN_DEPTH = 0.0005
 
@@ -102,6 +108,7 @@ export class Apollo11CraftRenderer {
   // shadows (the terrain's own shadow map holds only its own).
   private shadows: [ModelRenderer, ModelRenderer] | null = null
   private shadowsShown: number[] = []
+  private craftCasters: ShadowCaster[] = []
   private plumesShown = false
   private shown: Slot[] = []
   // The moonwalk on the terrain (evaRenderer.ts), and whether it is drawn this frame.
@@ -153,9 +160,9 @@ export class Apollo11CraftRenderer {
     this.groundHeight = terrainHeight(tile.tile, tile.raw, site)
     const terrainData = withBoulders(tranquilityTerrain(tile.tile, tile.raw, site), boulderField(craterField()), { ...site, heightAt: this.groundHeight, bounds: tile.tile.bounds })
     const region = maps ? { relief: maps.detail, heights: maps.heights, colour: maps.colour } : undefined
-    this.terrain = { model: terrainData.description, data: terrainData, renderer: await ModelRenderer.create(this.models, terrainData, TERRAIN_FILES, { shadows: true, detail, region }) }
+    this.terrain = { model: terrainData.description, data: terrainData, renderer: await ModelRenderer.create(this.models, terrainData, TERRAIN_FILES, { shadows: true, shadowSize: TERRAIN_SHADOW_SIZE, detail, region }) }
     this.terrainBlend = maps ? terrainBlendZone(tile.tile, site) : null
-    this.eva = await EvaRenderer.create(this.models, site, this.groundHeight)
+    this.eva = await EvaRenderer.create(this.models, site, this.groundHeight, this.terrain.renderer)
   }
 
   // Before the scene's pass: the Sun's shadow maps of the craft shown.
@@ -191,9 +198,16 @@ export class Apollo11CraftRenderer {
     for (const item of outside) this.prepareOne(viewpoint, item, light, camera.km)
     this.prepareCabin(cabinView, items.find((item) => isCabinOf(item, camera.inside)), light, { ...camera, get: scene.get })
     if (ground) this.prepareGround(viewpoint, ground.world, scene.toSun)
+    this.prepareOnGround(viewpoint, { items, ground, scene })
+    this.pad.prepare(viewpoint, scene, camera.km, light)
+  }
+
+  // What is on the ground round the site and its shadows: Eagle's, the moonwalk's.
+  private prepareOnGround(viewpoint: Viewpoint, { items, ground, scene }: { items: Placed[]; ground: Ground | null; scene: Apollo11Scene }): void {
+    this.craftCasters = []
     this.prepareShadows(viewpoint, items, ground, scene.toSun)
     this.prepareEva(viewpoint, items, ground, scene)
-    this.pad.prepare(viewpoint, scene, camera.km, light)
+    if (this.terrainShown) this.terrain?.renderer.castShadows([...this.craftCasters, ...(this.evaShown ? this.eva!.casters() : [])])
   }
 
   // The cockpit the camera is in (none: not in one).
@@ -208,7 +222,7 @@ export class Apollo11CraftRenderer {
     this.evaShown = ground !== null && this.eva !== null
     if (!ground || !this.eva) return
     const eagle = items.find((item) => item.slot === 'eagle')
-    this.eva.prepare(viewpoint, { get: scene.get, ground, eagle: eagle ? mat4.multiply(mat4.create(), eagle.world, actorMatrix(eagle.actor)) : null, toSun: scene.toSun })
+    this.eva.prepare(viewpoint, { get: scene.get, ground, eagle: eagle ? mat4.multiply(mat4.create(), eagle.world, actorMatrix(eagle.actor)) : null, toSun: scene.toSun, shadowFocus: this.shadowFocus(ground.world) })
   }
 
   // The burning engines' plumes, and the light on the craft: the Sun (and the bodies in its way),
@@ -272,12 +286,17 @@ export class Apollo11CraftRenderer {
     this.shown.push(slot)
   }
 
-  // Eagle's and the descent stage's shadows on the ground round the site: each drawn black, flattened
-  // along the sunlight onto the site's level (a hair above it) - while near it and the Sun is up.
+  // Eagle's and the descent stage's shadows on the ground round the site - while near it and the Sun
+  // is up: cast into the terrain's own shadow map (so they lie on its slopes and in its craters), or
+  // without the terrain each drawn black, flattened along the sunlight onto the site's level.
   private prepareShadows(viewpoint: Viewpoint, items: Placed[], ground: Ground | null, toSun: Vec3): void {
     this.shadowsShown = []
     if (!ground || !this.shadows) return
     const onGround = items.filter((item) => (item.slot === 'eagle' || item.slot === 'site') && Math.abs(heightOverPlane(item.world, ground)) < 300)
+    if (this.terrainShown) {
+      this.craftCasters = onGround.slice(0, 2).map((item) => this.casterOf(item))
+      return
+    }
     onGround.slice(0, 2).forEach((item, i) => {
       const flatten = flattenOnto(ground, toSun)
       if (!flatten) return
@@ -289,6 +308,21 @@ export class Apollo11CraftRenderer {
     })
   }
 
+  // Where the terrain's shadow map is spent: round the site, closer in with the camera near it.
+  private shadowFocus(world: mat4): { centre: Vec3; radius: number } {
+    const near = Math.hypot(world[12], world[13], world[14]) < SHADOW_NEAR_M
+    return { centre: [world[12], world[13], world[14]], radius: near ? SHADOW_NEAR_FOCUS_M : SHADOW_FOCUS_M }
+  }
+
+  // A craft as a caster of shadows: where it is, its legs folded as they are, what is not there away.
+  private casterOf(item: Placed): ShadowCaster {
+    const { model, renderer } = this.loaded![item.slot]!
+    const world = mat4.multiply(mat4.create(), item.world, actorMatrix(item.actor))
+    const hinges = model.assemblies.map((assembly) => hingeMatrix(assembly.hinge, item.actor.fold))
+    const offsets = model.assemblies.map((assembly): Vec3 => ((item.actor.visibility[assembly.id] ?? 1) > 0.5 ? [0, 0, 0] : [0, -1e5, 0]))
+    return { mesh: renderer.shadowMesh, world, hinges, offsets }
+  }
+
   private prepareGround(viewpoint: Viewpoint, world: mat4, toSun: Vec3): void {
     // In space light, its fine detail made up; the terrain casting the Sun's shadows in its craters.
     const pose = { world, toSun, explode: 0, highlight: NO_HIGHLIGHT, cut: 0, light: { sun: SUN_STRENGTH, fill: SPACE_FILL }, materials: [GROUND_MATERIAL], space: { bounce: null, regolith: true } }
@@ -298,7 +332,7 @@ export class Apollo11CraftRenderer {
     // Its shadow map spent on the ground round the site, sharp enough for the boulders' shadows.
     // Handing over to the cap's look toward its edge, where the cap has the region's maps.
     const terrain = this.capRelief && this.terrainBlend ? { ...pose, space: { bounce: null, regolith: true, relief: this.capRelief, blend: this.terrainBlend } } : pose
-    this.terrain?.renderer.update(viewpoint, { ...terrain, shadowFocus: { centre: [world[12], world[13], world[14]], radius: SHADOW_FOCUS_M } }, [[0, 0, 0]])
+    this.terrain?.renderer.update(viewpoint, { ...terrain, shadowFocus: this.shadowFocus(world) }, [[0, 0, 0]])
     this.terrainShown = this.terrain !== null
   }
 

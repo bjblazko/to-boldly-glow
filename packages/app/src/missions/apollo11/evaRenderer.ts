@@ -3,6 +3,7 @@ import type { Viewpoint } from '../../camera/viewpoint'
 import type { Vec3 } from '../../math/tuples'
 import { loadModel, type ModelData } from '../../spacecraft/modelFile'
 import { ModelRenderer, type ModelContext, type ModelPose } from '../../spacecraft/modelRenderer'
+import type { ShadowCaster } from '../../spacecraft/modelShadow'
 import { footprintModel, groupTimes } from './evaFootprints'
 import { figurePose } from './evaMotion'
 import { boneFolds } from './evaSkeleton'
@@ -10,13 +11,13 @@ import { PART_OF, type ItemPart } from './evaItemMotion'
 import { itemPoses, type ItemPlaces } from './evaItemPose'
 import { CREW, crewAt, ITEM_PLACES, type CrewState, type EvaItem } from './evaTimeline'
 import type { Site } from './lunarGround'
-import { flattenOnto, type Ground } from './siteGround'
+import type { Ground } from './siteGround'
 import { placeOnSite, withAssembliesPlaced } from './sitePlace'
 import { SPACE_FILL } from './spaceLight'
 
 // The moonwalk on the GPU (evaTimeline.ts): the things set up and the boot prints on the ground
 // round the site (drawn in the ground's frame, as the terrain), Armstrong and Aldrin on the ground or
-// on Eagle's ladder - their bones moved as they go (evaMotion.ts, evaSkeleton.ts) - and the shadows of them all laid flat along the sunlight - as Eagle's.
+// on Eagle's ladder - their bones moved as they go (evaMotion.ts, evaSkeleton.ts) - and the shadows of them all cast on the ground (the terrain's shadow map) - as Eagle's.
 
 const EVA_FILES = 'models/eva'
 // The Sun as on the craft (apollo11CraftRenderer.ts); the sunlit ground below throws some of it
@@ -34,7 +35,8 @@ const PAD_TOP: Vec3 = [0, 0.22, 4.45]
 interface Drawn {
   data: ModelData
   renderer: ModelRenderer
-  shadow: ModelRenderer | null
+  // Whether it casts its shadow (into the terrain's map; its own for the shadows on itself).
+  casts: boolean
 }
 
 export interface EvaFrame {
@@ -43,6 +45,8 @@ export interface EvaFrame {
   // Eagle's model frame, camera-relative metres (while it stands at the site).
   eagle: mat4 | null
   toSun: Vec3
+  // Where the terrain's shadow map is spent (the prints are shaded by it).
+  shadowFocus?: { centre: Vec3; radius: number }
 }
 
 // Faster than this (mission seconds a second) the walking is a time-lapse: the legs go at a walk's
@@ -51,7 +55,7 @@ export interface EvaFrame {
 const LAPSE = 5
 
 export class EvaRenderer {
-  private shown: { drawn: Drawn; shadow: boolean }[] = []
+  private shown: { drawn: Drawn; caster: ShadowCaster | null }[] = []
   private clock = { get: NaN, seen: 0, rate: 1 }
 
   private readonly items: Drawn
@@ -67,13 +71,14 @@ export class EvaRenderer {
     ;({ items: this.items, prints: this.prints, crew: this.crew } = drawn)
   }
 
-  static async create(models: ModelContext, site: Site, heightAt: (east: number, north: number) => number | null): Promise<EvaRenderer> {
+  // `terrain`: the ground whose shadow map they cast into and the prints are shaded by.
+  static async create(models: ModelContext, site: Site, heightAt: (east: number, north: number) => number | null, terrain: ModelRenderer): Promise<EvaRenderer> {
     const [figure, items] = await Promise.all([loadModel(`${EVA_FILES}/astronaut`), loadModel(`${EVA_FILES}/items`)])
     const frames = items.description.assemblies.map(({ id }) => itemFrame(site, PART_OF[id as ItemPart], heightAt))
-    const drawn = async (data: ModelData, castsShadow: boolean): Promise<Drawn> => ({
+    const drawn = async (data: ModelData, casts: boolean): Promise<Drawn> => ({
       data,
-      renderer: await ModelRenderer.create(models, data, EVA_FILES, { shadows: castsShadow }),
-      shadow: castsShadow ? await ModelRenderer.create(models, data, EVA_FILES) : null,
+      renderer: await ModelRenderer.create(models, data, EVA_FILES, casts ? { shadows: true } : { shadowFrom: terrain }),
+      casts,
     })
     const crew = await Promise.all(CREW.map(() => drawn(figure, true)))
     return new EvaRenderer(site, heightAt, { items: await drawn(withAssembliesPlaced(items, frames), true), prints: await drawn(footprintModel(site, heightAt), false), crew })
@@ -138,23 +143,27 @@ export class EvaRenderer {
   private show(viewpoint: Viewpoint, frame: EvaFrame, drawn: Drawn, { world, visibility, material, hinges }: { world: mat4; visibility: number[]; material: { shininess: number; shine: number }; hinges?: Float32Array[] }): void {
     const assemblies = drawn.data.description.assemblies
     const offsets = assemblies.map((assembly) => assembly.explode)
-    const bounce = { ...GROUND_BOUNCE, direction: frame.ground.up }
-    const pose: ModelPose = { world, toSun: frame.toSun, explode: 0, highlight: NO_HIGHLIGHT, cut: 0, visibility, light: { sun: SUN, fill: SPACE_FILL }, materials: assemblies.map(() => material), space: { bounce }, hinges }
+    // The light the ground throws back up onto what stands on it (not onto the prints in it).
+    const bounce = drawn.casts ? { ...GROUND_BOUNCE, direction: frame.ground.up } : null
+    const focus = drawn.casts ? {} : { shadowFocus: frame.shadowFocus }
+    const pose: ModelPose = { world, toSun: frame.toSun, explode: 0, highlight: NO_HIGHLIGHT, cut: 0, visibility, light: { sun: SUN, fill: SPACE_FILL }, materials: assemblies.map(() => material), space: { bounce }, hinges, ...focus }
     drawn.renderer.update(viewpoint, pose, offsets)
-    const flatten = drawn.shadow ? flattenOnto(frame.ground, frame.toSun) : null
-    if (flatten) drawn.shadow!.update(viewpoint, { ...pose, world: mat4.multiply(mat4.create(), flatten, world), light: { sun: 0, fill: 0 }, materials: undefined, space: undefined }, offsets)
-    this.shown.push({ drawn, shadow: flatten !== null })
+    // What is not there cast far away.
+    const caster = drawn.casts ? { mesh: drawn.renderer.shadowMesh, world, hinges, offsets: visibility.map((shown): Vec3 => (shown > 0.5 ? [0, 0, 0] : [0, -1e5, 0])) } : null
+    this.shown.push({ drawn, caster })
+  }
+
+  // Their shadows on the ground, for the terrain's shadow map.
+  casters(): ShadowCaster[] {
+    return this.shown.flatMap(({ caster }) => (caster ? [caster] : []))
   }
 
   encodeShadows(encoder: GPUCommandEncoder): void {
-    for (const { drawn } of this.shown) if (drawn.shadow) drawn.renderer.encodeShadow(encoder)
+    for (const { drawn } of this.shown) if (drawn.casts) drawn.renderer.encodeShadow(encoder)
   }
 
   draw(pass: GPURenderPassEncoder): void {
-    for (const { drawn, shadow } of this.shown) {
-      if (shadow) drawn.shadow!.draw(pass)
-      drawn.renderer.draw(pass)
-    }
+    for (const { drawn } of this.shown) drawn.renderer.draw(pass)
   }
 }
 

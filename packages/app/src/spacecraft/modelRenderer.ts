@@ -6,7 +6,7 @@ import type { Vec3 } from '../math/tuples'
 import { MODEL_VERTEX_FLOATS, type ModelData } from './modelFile'
 import { packHinges } from './modelHinge'
 import { ASSEMBLY_KIND_CODE, MAX_ASSEMBLIES, MAX_LAMPS, MODEL_UNIFORM_FLOAT_COUNT, modelShaderCode } from './modelShader'
-import { createShadowPipeline, lampViewProjection, ModelShadowMap, SHADOW_FORMAT, SHADOW_MAP_SIZE } from './modelShadow'
+import { createShadowPipeline, lampViewProjection, ModelShadowMap, SHADOW_FORMAT, type ShadowCaster, type ShadowMesh } from './modelShadow'
 
 const MODEL_VERTEX_BUFFERS: GPUVertexBufferLayout[] = [
   {
@@ -162,17 +162,18 @@ export class ModelRenderer {
     private readonly context: ModelContext,
     private readonly mesh: { pipeline: GPURenderPipeline; vertex: GPUBuffer; edges: GPUBuffer; index: GPUBuffer; format: GPUIndexFormat; indexCount: number; uniforms: GPUBuffer },
     private readonly draws: Draw[],
-    private readonly shape: { cutaway: Cutaway; middle: Vec3; radius: number; shadowMap: ModelShadowMap | null },
+    private readonly shape: { cutaway: Cutaway; middle: Vec3; radius: number; shadowMap: ModelShadowMap | null; borrowed: boolean },
   ) {}
 
   // The model's textures are loaded from next to it (`textureBaseUrl`/<file>); `shadows`: lamps
   // will light it and the first casts shadows (a shadow map of its own); `detail`: lunar ground's
   // detail tile; `region`: the Moon region's maps; `colour`: a texture already loaded, drawn in
-  // place of the model's own (shared with another model).
-  static async create(context: ModelContext, model: ModelData, textureBaseUrl: string, { shadows = false, detail, region, colour }: { shadows?: boolean; detail?: GPUTexture; region?: RegionTextures; colour?: GPUTexture } = {}): Promise<ModelRenderer> {
+  // place of the model's own (shared with another model); `shadowSize`: its shadow map's size;
+  // `shadowFrom`: another model whose (Sun's) shadow map it is shaded by too, drawn by that one.
+  static async create(context: ModelContext, model: ModelData, textureBaseUrl: string, { shadows = false, detail, region, colour, shadowSize, shadowFrom }: { shadows?: boolean; detail?: GPUTexture; region?: RegionTextures; colour?: GPUTexture; shadowSize?: number; shadowFrom?: ModelRenderer } = {}): Promise<ModelRenderer> {
     const { device } = context
     const pipeline = model.description.oneSided ? context.pipelines.frontOnly : context.pipelines.bothSides
-    const shadowMap = shadows ? ModelShadowMap.create(device, context.shadows.pipeline) : null
+    const shadowMap = shadowFrom?.shape.shadowMap ?? (shadows ? ModelShadowMap.create(device, context.shadows.pipeline, shadowSize) : null)
     const uniforms = device.createBuffer({ label: 'model uniforms', size: MODEL_UNIFORM_FLOAT_COUNT * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
     const draws = await Promise.all(
       model.description.draws.map(async ({ texture, firstIndex, indexCount }) => ({
@@ -184,7 +185,7 @@ export class ModelRenderer {
     const { min, max } = model.description.bounds
     const middle: Vec3 = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]
     const radius = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2
-    return new ModelRenderer(context, { pipeline, ...uploadMesh(device, model), indexCount: model.description.indexCount, uniforms }, draws, { cutaway: cutawayOf(model), middle, radius, shadowMap })
+    return new ModelRenderer(context, { pipeline, ...uploadMesh(device, model), indexCount: model.description.indexCount, uniforms }, draws, { cutaway: cutawayOf(model), middle, radius, shadowMap, borrowed: Boolean(shadowFrom?.shape.shadowMap) })
   }
 
   // `offsets`: how far each assembly moves out when fully exploded (metres, model frame).
@@ -206,9 +207,19 @@ export class ModelRenderer {
     this.context.device.queue.writeBuffer(this.mesh.uniforms, 0, values)
   }
 
+  // Other models casting their shadows on this one (after update; with a shadow map of its own).
+  castShadows(casters: readonly ShadowCaster[]): void {
+    this.shape.shadowMap?.cast(casters)
+  }
+
+  // Its mesh, to cast its shadow into another model's map.
+  get shadowMesh(): ShadowMesh {
+    return this.mesh
+  }
+
   // Before the scene's pass: the first lamp's shadow map, for a model that has one and a lamp.
   encodeShadow(encoder: GPUCommandEncoder): void {
-    if (this.shape.shadowMap && this.values[SHADOW_AT + 16] > 0) this.shape.shadowMap.encode(encoder, this.mesh)
+    if (this.shape.shadowMap && !this.shape.borrowed && this.values[SHADOW_AT + 16] > 0) this.shape.shadowMap.encode(encoder, this.mesh)
   }
 
   // The first lamp looks at the model's middle; its projection goes to both shaders.
@@ -219,9 +230,9 @@ export class ModelRenderer {
       this.values.set([0, 0, 0, 0], SHADOW_AT + 16)
       return
     }
-    shadowMap.update(projection, pose.world, { amount: pose.explode, offsets, hinges: pose.hinges })
+    if (!this.shape.borrowed) shadowMap.update(projection, pose.world, { amount: pose.explode, offsets, hinges: pose.hinges })
     this.values.set(projection, SHADOW_AT)
-    this.values.set([1, 1 / SHADOW_MAP_SIZE, 0, 0], SHADOW_AT + 16)
+    this.values.set([1, 1 / shadowMap.size, 0, 0], SHADOW_AT + 16)
   }
 
   // Whose shadows: the Sun's for a craft in space, else the first lamp's (it looks at the model's
