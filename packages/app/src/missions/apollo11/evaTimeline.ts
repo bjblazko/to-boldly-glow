@@ -118,7 +118,22 @@ function walking(from: Key, to: Key, a: Spot, f: number): CrewState {
   const travelled = f * length
   const amount = Math.min(1, travelled / SETTING_OFF, (length - travelled) / SETTING_OFF)
   const facing = wayFacing(from, to, way, { travelled, length })
-  return { pose: from.pose === 'carry' ? 'carry' : 'walk', east: between(a[0], b[0], f), north: between(a[1], b[1], f), facing, gait: { travelled, amount, hop: to.gait === 'hop' } }
+  const stepped = steppedOver(travelled, length)
+  return { pose: from.pose === 'carry' ? 'carry' : 'walk', east: between(a[0], b[0], f), north: between(a[1], b[1], f), facing, gait: { travelled: stepped, amount, hop: to.gait === 'hop' } }
+}
+
+// Setting off and stopping the steps are shorter (in proportion to the stride's `amount`), so
+// quicker, the feet kept where they are: the ground gone over counted in full strides' worth (each
+// metre at amount a as 1/a, a no less than SHORTEST).
+const SHORTEST = 0.35
+function steppedOver(travelled: number, length: number): number {
+  const ramp = (x: number) => {
+    if (x < SHORTEST * SETTING_OFF) return x / SHORTEST
+    if (x < SETTING_OFF) return SETTING_OFF * (1 + Math.log(x / (SHORTEST * SETTING_OFF)))
+    return SETTING_OFF * (1 + Math.log(1 / SHORTEST)) + x - SETTING_OFF
+  }
+  const middle = length / 2
+  return travelled <= middle ? ramp(travelled) : 2 * ramp(middle) - ramp(length - travelled)
 }
 
 // Facing his way, turned from how he stood over the first steps and to how he will stand over the last.
