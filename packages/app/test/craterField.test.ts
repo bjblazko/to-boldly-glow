@@ -12,10 +12,11 @@ describe("Tranquility Base's made-up craters and boulders", () => {
     for (const c of craters) expect(Math.hypot(c.east, c.north)).toBeGreaterThan(30)
   })
 
-  it('make bowls with rims', () => {
+  it('make worn bowls with low rims, their walls no steeper than some 30 degrees', () => {
     const one = [{ east: 0, north: 0, radius: 20 }]
-    expect(craterHeight(one, 0, 0)).toBeCloseTo(-8, 6)
-    expect(craterHeight(one, 20, 0)).toBeGreaterThan(1)
+    expect(craterHeight(one, 0, 0)).toBeCloseTo(-4.4, 6)
+    expect(craterHeight(one, 20, 0)).toBeGreaterThan(0.5)
+    for (let x = 0; x < 44; x += 0.5) expect(Math.abs(craterHeight(one, x + 0.5, 0) - craterHeight(one, x, 0)) / 0.5).toBeLessThan(Math.tan((32 * Math.PI) / 180))
     expect(craterHeight(one, 50, 0)).toBeCloseTo(0, 2)
   })
 

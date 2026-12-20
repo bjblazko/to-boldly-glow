@@ -1,7 +1,7 @@
 // Craters and boulders made up for Tranquility Base's ground, where the terrain model (a point every
 // few metres) is too coarse to hold them: many small craters and few large ones (their number grows
-// as the inverse square of their size, as on the maria), bowls a fifth as deep as they are wide
-// with a low raised rim; and boulders scattered over the ground, more of them on the rims. All from
+// as the inverse square of their size, as on the maria), old bowls worn down by small impacts - some
+// a ninth as deep as they are wide, their walls no steeper than some 30 degrees - with a low rim; and boulders scattered over the ground, more of them on the rims. All from
 // one seed, so the same at every visit; the ground right round Eagle kept clear. Places in metres
 // east and north of the site.
 
@@ -49,15 +49,15 @@ export function craterField(reach = 1700, clear = 30, count = 420): Crater[] {
   return craters
 }
 
-// The ground's height a crater field adds at a place (m): each a bowl to 0.2 of its width deep, a
-// rim 0.04 of it high, its ejecta fading out to two radii.
+// The ground's height a crater field adds at a place (m): each a bowl to 0.11 of its width deep, a
+// rim 0.015 of it high, its ejecta fading out to two radii.
 export function craterHeight(craters: readonly Crater[], east: number, north: number): number {
   let height = 0
   for (const crater of craters) {
     const r = Math.hypot(east - crater.east, north - crater.north) / crater.radius
     if (r > 2.2) continue
-    const [depth, rim] = [0.4 * crater.radius, 0.08 * crater.radius]
-    height += r < 1 ? -depth * (1 - r * r) + rim * r ** 4 : rim * Math.exp(-((r - 1) * (r - 1)) * 6)
+    const [depth, rim] = [0.22 * crater.radius, 0.03 * crater.radius]
+    height += r < 1 ? -depth * (1 - r * r) + rim * r ** 4 : rim * Math.exp(-((r - 1) * (r - 1)) * 4)
   }
   return height
 }
@@ -88,12 +88,12 @@ export function boulderField(craters: readonly Crater[], reach = 420, clear = 12
   // Denser toward the site (the distance squared: as many in each ring of its width).
   for (let i = 0; i < 900; i++) {
     const [angle, r] = [next() * Math.PI * 2, clear + next() ** 1.6 * reach]
-    add(Math.cos(angle) * r, Math.sin(angle) * r, 0.15 + next() ** 3 * 1.4)
+    add(Math.cos(angle) * r, Math.sin(angle) * r, 0.12 + next() ** 4 * 1.1)
   }
   for (const crater of craters.filter((c) => c.radius > 14 && Math.hypot(c.east, c.north) < reach + c.radius)) {
     for (let i = 0; i < Math.round(crater.radius / 2); i++) {
       const [angle, r] = [next() * Math.PI * 2, crater.radius * (0.9 + next() * 0.6)]
-      add(crater.east + Math.cos(angle) * r, crater.north + Math.sin(angle) * r, 0.3 + next() ** 2 * 1.8)
+      add(crater.east + Math.cos(angle) * r, crater.north + Math.sin(angle) * r, 0.2 + next() ** 3 * 1.4)
     }
   }
   return boulders
