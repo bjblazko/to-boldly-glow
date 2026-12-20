@@ -46,8 +46,9 @@ export interface EvaFrame {
 }
 
 // Faster than this (mission seconds a second) the walking is a time-lapse: the legs go at a walk's
-// pace in the seconds seen, not whirring at the mission's.
-const LAPSE = 2
+// pace in the seconds seen, not whirring at the mission's. Up to it (the moonwalk's takes, at most
+// four times real time) they keep to the ground gone over, so the feet do not slide.
+const LAPSE = 5
 
 export class EvaRenderer {
   private shown: { drawn: Drawn; shadow: boolean }[] = []

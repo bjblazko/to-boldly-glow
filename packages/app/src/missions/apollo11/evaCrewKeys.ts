@@ -129,8 +129,8 @@ export const ALDRIN: Key[] = [
   { get: T(110, 54), at: [3.2, -2], facing: 220, pose: 'carry' },
   // The seismometer set down and levelled by eye ("press on if you think it looks level").
   { get: T(110, 55, 30), at: PSEP_DOWN, facing: 180, act: 'level' },
-  // The core tubes, driven in with a hammer.
-  { get: T(111, 8, 30), at: [-4, -12], facing: 0, act: 'hammer' },
+  // The core tubes driven in (the hammer not modelled: bent over them instead).
+  { get: T(111, 8, 30), at: [-4, -12], facing: 0, act: 'level' },
   { get: T(111, 20, 11), at: [-3.6, 4.4], facing: 90, act: 'reach' },
   { get: T(111, 26, 24), at: [-5.3, 0.4], facing: 90 },
   { get: T(111, 27, 23), at: { ladder: LOW_RUNG }, pose: 'climb' },

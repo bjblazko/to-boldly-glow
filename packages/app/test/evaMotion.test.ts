@@ -22,11 +22,12 @@ describe('the moonwalkers moving', () => {
     }
   })
 
-  it('lopes without its feet sliding: a foot on the ground stays where it is', () => {
+  it.each([false, true])('lopes (or hops: %s) without its feet sliding: a foot on the ground stays where it is', (hop) => {
     for (const side of [0, 1] as const) {
       const planted: number[] = []
       for (let travelled = 0; travelled <= 3; travelled += 0.02) {
-        const bones = boneMatrices(figurePose(walking(travelled), 0, 0))
+        const state = walking(travelled)
+        const bones = boneMatrices(figurePose({ ...state, gait: { ...state.gait!, hop } }, 0, 0))
         const p = sole(side === 0 ? bones.footL : bones.footR, side)
         if (p[1] < 0.03) planted.push(p[2] + travelled)
       }

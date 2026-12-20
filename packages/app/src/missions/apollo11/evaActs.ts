@@ -73,9 +73,12 @@ function hammer(t: number, pose: FigurePose): FigurePose {
   return { ...pose, lean: 0.2, legs: both(limb(0.03, 0.12, 0.28)), arms: [limb(0.6, 0.1, 0.5), limb(flex, 0.16, 1.0)] }
 }
 
-// Looking round: the whole body turned, slowly, this way and that.
+// Looking round: the whole body turned to look somewhere, held there a while, then on.
+const LOOKS = [0, 0.38, 0.12, -0.32, -0.08]
 function look(t: number, pose: FigurePose): FigurePose {
-  return { ...pose, turn: 0.45 * wave(t, 10) * smooth(t / 2) }
+  const step = Math.floor(t / 6)
+  const at = (k: number) => LOOKS[((k % LOOKS.length) + LOOKS.length) % LOOKS.length]
+  return { ...pose, turn: at(step - 1) + (at(step) - at(step - 1)) * smooth((t % 6) / 2.2) }
 }
 
 // Kicking the dust up with a toe, now and then.
