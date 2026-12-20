@@ -27,6 +27,10 @@ const SWATCHES = {
   fingertip: [62, 96, 158],
   hoseBlue: [70, 112, 176],
   hoseRed: [176, 64, 54],
+  // The dust on the lower legs; the flag patch's red and blue.
+  dust: [150, 148, 142],
+  flagRed: [178, 34, 52],
+  flagBlue: [60, 59, 110],
 } as const satisfies Record<string, Rgb>
 
 export type Swatch = keyof typeof SWATCHES

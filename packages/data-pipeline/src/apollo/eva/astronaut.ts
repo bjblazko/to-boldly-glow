@@ -10,8 +10,10 @@ import { evaLook } from './evaPalette'
 // shoulder, elbow, knee), the pressure helmet under the visor assembly's white shell with its gold
 // visor down, the backpack (PLSS) with the oxygen purge system on top, the control box on the
 // chest with the blue and red hoses to the suit's connectors, the lunar overshoes with their ribbed
-// soles, the gloves with their blue fingertips. No patch, no insignia (Apollo 11's had no red
-// commander's stripes yet). Sizes APPROX, from photos; at rest, the limbs hanging straight down.
+// soles, the gloves with their blue fingertips, the flag on the left shoulder, the backpack's
+// straps over the shoulders, the lower legs grey with the dust (as in NASA's photos AS11-40-5903 and
+// -5948; Apollo 11's suits had no red commander's stripes yet). Sizes APPROX, from photos; at
+// rest, the limbs hanging straight down.
 
 const SEGMENTS = 16
 const suit = () => evaLook('suit')
@@ -39,10 +41,13 @@ function pocket(side: Side): MeshPrimitive[] {
   return boxMesh([x + (side === 0 ? 0.02 : -0.02), JOINT.hip[1] - 0.24, z + 0.09], [0.12, 0.16, 0.04], evaLook('convolute'))
 }
 
+// The shin, its lower half grey with the dust kicked up.
 function shin(side: Side): MeshPrimitive[] {
   const [ankle, knee] = [JOINT.ankle[1], JOINT.knee[1]]
-  const profile: ProfilePoint[] = [[0.072, ankle + 0.02], [0.08, ankle + 0.1], [0.088, knee - 0.18], ...ribs(knee - 0.1, knee + 0.08, { count: 3, radius: 0.088, depth: 0.012 }), [0.09, knee + 0.1]]
-  return [sleeve(side, 'knee', profile), ballMesh(joint('knee', side), 0.09, suit(), { segments: 12 })]
+  const dusty = ankle + (knee - ankle) * 0.45
+  const profile: ProfilePoint[] = [[0.0855, dusty], [0.088, knee - 0.18], ...ribs(knee - 0.1, knee + 0.08, { count: 3, radius: 0.088, depth: 0.012 }), [0.09, knee + 0.1]]
+  const dust: ProfilePoint[] = [[0.072, ankle + 0.02], [0.08, ankle + 0.1], [0.0855, dusty]]
+  return [sleeve(side, 'knee', profile), sleeve(side, 'knee', dust, evaLook('dust')), ballMesh(joint('knee', side), 0.09, suit(), { segments: 12 })]
 }
 
 // The lunar overshoe: its white upper, the tongue strap, the ribbed blue-grey sole.
@@ -63,7 +68,21 @@ function foot(side: Side): MeshPrimitive[] {
 function upperArm(side: Side): MeshPrimitive[] {
   const [elbow, shoulder] = [JOINT.elbow[1], JOINT.shoulder[1]]
   const profile: ProfilePoint[] = [[0.07, elbow + 0.02], [0.076, elbow + 0.1], ...ribs(shoulder - 0.16, shoulder - 0.02, { count: 3, radius: 0.082, depth: 0.01 }), [0.07, shoulder + 0.06]]
-  return [sleeve(side, 'shoulder', profile), ballMesh(joint('shoulder', side), 0.1, suit(), { segments: 12 })]
+  return [sleeve(side, 'shoulder', profile), ballMesh(joint('shoulder', side), 0.1, suit(), { segments: 12 }), ...(side === 0 ? flagPatch() : [])]
+}
+
+// The flag on the left shoulder (its stars toward the front): white, three red stripes, the blue
+// canton - read as a flag from a few metres.
+function flagPatch(): MeshPrimitive[] {
+  const [x, y, z] = joint('shoulder', 0)
+  const [out, top] = [x + 0.084, y - 0.09]
+  const stripe = (k: number, front: number) => boxMesh([out + 0.003, top - 0.006 - k * 0.0125, z - 0.05 + (0.1 + front) / 2 - front], [0.004, 0.0062, 0.1 - front], evaLook('flagRed'))
+  return [
+    ...boxMesh([out, top - 0.032, z], [0.004, 0.066, 0.104], evaLook('suit')),
+    ...[0, 1, 2].flatMap((k) => stripe(k, 0.045)),
+    ...[3, 4, 5].flatMap((k) => stripe(k, 0)),
+    ...boxMesh([out + 0.004, top - 0.017, z + 0.03], [0.004, 0.034, 0.044], evaLook('flagBlue')),
+  ]
 }
 
 // The forearm with the elbow's ribs, the wrist's disconnect ring, the glove.
@@ -108,8 +127,14 @@ function helmet(): MeshPrimitive[] {
   ]
 }
 
+// The backpack (PLSS) and the purge system on it, its straps over the shoulders to the chest.
 function pack(): MeshPrimitive[] {
+  const look = evaLook('convolute')
+  const piece = (from: Point, to: Point) => strutMesh(from, to, { radius: 0.016, texture: look.texture, uv: look.uv, sides: 6 })
+  const strap = (side: number) => [piece([side * 0.13, 1.47, -0.17], [side * 0.13, 1.56, 0]), piece([side * 0.13, 1.56, 0], [side * 0.12, 1.42, 0.19])]
   return [
+    ...strap(1),
+    ...strap(-1),
     ...boxMesh([0, 1.2, -0.3], [0.47, 0.64, 0.25], evaLook('pack')),
     ...boxMesh([0, 1.6, -0.29], [0.42, 0.19, 0.21], evaLook('pack')),
     ...boxMesh([0, 1.2, -0.43], [0.42, 0.56, 0.02], evaLook('convolute')),

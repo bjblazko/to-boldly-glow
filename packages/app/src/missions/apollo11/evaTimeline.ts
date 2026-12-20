@@ -6,21 +6,30 @@
 // seismometer (PSEP) about 24 m (Pustynski's map, cited by the ALSJ), the TV camera some 12 to
 // 18 m to the northwest. The flag, the solar wind collector and every way walked are APPROX.
 
-const T = (hours: number, minutes: number, seconds = 0) => hours * 3600 + minutes * 60 + seconds
+import { ALDRIN, ARMSTRONG } from './evaCrewKeys'
+import { itemState } from './evaItemMotion'
 
 export type Crew = 'armstrong' | 'aldrin'
 export const CREW: readonly Crew[] = ['armstrong', 'aldrin']
 export type CrewPose = 'stand' | 'walk' | 'climb' | 'carry' | 'salute'
 export type EvaItem = 'flag' | 'tv' | 'swc' | 'psep' | 'lrrr'
 
-type Spot = readonly [east: number, north: number]
+export type Spot = readonly [east: number, north: number]
+// What he is at where he stands (evaMotion.ts moves him so): looking round, kicking the dust,
+// looking down at it, taking pictures, scooping a sample, pushing a staff into the ground, pulling
+// the flag's crossbar out, reaching into the equipment bay, levelling an experiment, hammering a
+// core tube in.
+export type Act = 'look' | 'kick' | 'inspect' | 'photo' | 'scoop' | 'plant' | 'extend' | 'reach' | 'level' | 'hammer'
 // On the ladder (the height of the feet over the footpad's sole, m) or on the footpad.
 type Place = Spot | { ladder: number } | 'pad'
 
-interface Key {
+export interface Key {
   get: number
   at: Place
   pose?: CrewPose
+  act?: Act
+  // How he gets here from the last spot: a lope, or the kangaroo hop.
+  gait?: 'hop'
   // Which way he faces (degrees from north toward east) where he stands still.
   facing?: number
 }
@@ -30,14 +39,13 @@ interface Key {
 export interface Gait {
   travelled: number
   amount: number
+  hop?: boolean
 }
-export type CrewState = { pose: CrewPose; gait?: Gait } & ({ ladder: number } | { pad: true } | { east: number; north: number; facing: number })
+// `act`: what he is at, and for how long already (s).
+export type CrewState = { pose: CrewPose; gait?: Gait; act?: { what: Act; since: number; left: number } } & ({ ladder: number } | { pad: true } | { east: number; north: number; facing: number })
 
-// Eagle's footpad under the ladder, and the ladder's rungs (feet height over the sole): the porch's
-// top rung to the lowest, from which Armstrong let himself down onto the pad.
+// Eagle's footpad under the ladder (the keys: evaCrewKeys.ts).
 export const PAD: Spot = [-4.45, 0]
-const PORCH = 3.15
-const LOW_RUNG = 0.95
 
 // Each thing's place and the bearing its own +Z faces (degrees from north toward east; the data
 // pipeline built them with +Z to the south): the flag's cloth and the solar wind collector's foil
@@ -50,72 +58,6 @@ export const ITEM_PLACES: Record<EvaItem, { east: number; north: number; facing:
   lrrr: { east: -3, north: -21, facing: 180 },
   psep: { east: -7, north: -26, facing: 180 },
 }
-
-// From when (to when) each thing stands on the ground.
-export const ITEM_TIMES: Record<EvaItem, { from: number; to: number }> = {
-  tv: { from: T(109, 59, 40), to: Infinity },
-  swc: { from: T(110, 3, 50), to: T(111, 26, 24) },
-  flag: { from: T(110, 10, 40), to: Infinity },
-  psep: { from: T(110, 55, 42), to: Infinity },
-  lrrr: { from: T(110, 59, 15), to: Infinity },
-}
-
-const FLAG_SIDE = { armstrong: [-9.4, 2.4] as Spot, aldrin: [-7.6, 2.0] as Spot }
-// Toward the TV camera from the flag (the President's call, both in its picture).
-const TO_CAMERA = 345
-
-const ARMSTRONG: Key[] = [
-  { get: T(109, 19, 16), at: { ladder: PORCH }, pose: 'climb' },
-  { get: T(109, 21, 0), at: { ladder: LOW_RUNG }, pose: 'climb' },
-  { get: T(109, 21, 30), at: 'pad' },
-  { get: T(109, 24, 15), at: 'pad' },
-  { get: T(109, 24, 20), at: [-5.3, 0.2], facing: 270 },
-  { get: T(109, 33, 0), at: [-6.5, -0.8], facing: 250 },
-  { get: T(109, 40, 0), at: [-6.2, 2.0], facing: 110 },
-  { get: T(109, 58, 0), at: [-6.2, 2.0], pose: 'carry' },
-  { get: T(109, 59, 40), at: [-11, 11.3], facing: 150 },
-  { get: T(110, 1, 30), at: [-8, 5], facing: 200 },
-  { get: T(110, 9, 0), at: FLAG_SIDE.armstrong, pose: 'carry', facing: 90 },
-  { get: T(110, 11, 0), at: FLAG_SIDE.armstrong, facing: 90 },
-  { get: T(110, 16, 20), at: FLAG_SIDE.armstrong, facing: TO_CAMERA },
-  { get: T(110, 18, 30), at: FLAG_SIDE.armstrong, facing: TO_CAMERA },
-  { get: T(110, 25, 0), at: [-6, -6], facing: 60 },
-  { get: T(110, 32, 0), at: [4, -7], facing: 330 },
-  { get: T(110, 40, 0), at: [7, 2], facing: 270 },
-  { get: T(110, 48, 0), at: [2.5, -3.0], facing: 220 },
-  { get: T(110, 55, 30), at: [2.5, -3.0], pose: 'carry' },
-  { get: T(110, 59, 3), at: [-2.6, -20.2], facing: 270 },
-  { get: T(111, 5, 0), at: [-5, -15], facing: 180 },
-  { get: T(111, 34, 0), at: [-5, -15] },
-  { get: T(111, 37, 0), at: [-5.3, 0], facing: 90 },
-  { get: T(111, 38, 8), at: { ladder: LOW_RUNG }, pose: 'climb' },
-  { get: T(111, 38, 58), at: { ladder: PORCH }, pose: 'climb' },
-]
-
-const ALDRIN: Key[] = [
-  { get: T(109, 39, 57), at: { ladder: PORCH }, pose: 'climb' },
-  { get: T(109, 42, 40), at: { ladder: LOW_RUNG }, pose: 'climb' },
-  { get: T(109, 43, 10), at: 'pad' },
-  { get: T(109, 43, 47), at: 'pad' },
-  { get: T(109, 43, 52), at: [-5.4, -0.9], facing: 270 },
-  { get: T(109, 50, 0), at: [-7, -2.5], facing: 30 },
-  { get: T(110, 2, 30), at: [-3.6, 4.4], facing: 90 },
-  { get: T(110, 4, 0), at: [-4.5, 3.2], facing: 250 },
-  { get: T(110, 9, 30), at: FLAG_SIDE.aldrin, facing: 270 },
-  { get: T(110, 10, 50), at: FLAG_SIDE.aldrin, pose: 'salute', facing: 290 },
-  { get: T(110, 11, 10), at: FLAG_SIDE.aldrin, facing: 290 },
-  { get: T(110, 16, 20), at: FLAG_SIDE.aldrin, facing: TO_CAMERA },
-  { get: T(110, 18, 30), at: FLAG_SIDE.aldrin, facing: TO_CAMERA },
-  { get: T(110, 30, 0), at: [3, 4], facing: 230 },
-  { get: T(110, 52, 30), at: [3.2, -2.0], facing: 120 },
-  { get: T(110, 54, 0), at: [3.2, -2.0], pose: 'carry' },
-  { get: T(110, 55, 30), at: [-6.3, -25], facing: 180 },
-  { get: T(111, 6, 0), at: [-4, -12], facing: 0 },
-  { get: T(111, 20, 11), at: [-3.6, 4.4], facing: 90 },
-  { get: T(111, 26, 24), at: [-5.3, 0.4], facing: 90 },
-  { get: T(111, 27, 23), at: { ladder: LOW_RUNG }, pose: 'climb' },
-  { get: T(111, 28, 30), at: { ladder: PORCH }, pose: 'climb' },
-]
 
 export const CREW_KEYS: Record<Crew, readonly Key[]> = { armstrong: ARMSTRONG, aldrin: ALDRIN }
 
@@ -138,8 +80,15 @@ export function crewAt(crew: Crew, get: number): CrewState | null {
   // Off the footpad onto the ground: the first step.
   const start = from.at === 'pad' && isSpot(to.at) ? PAD : from.at
   if (!isSpot(start) || !isSpot(to.at)) return still(from, to, (get - from.get) / Math.max(1e-6, to.get - from.get))
-  const leaves = departure(from.get, to.get, Math.hypot(to.at[0] - start[0], to.at[1] - start[1]))
-  return walking(from, to, start, Math.max(0, (get - leaves) / Math.max(1e-6, to.get - leaves)))
+  return onTheGround(from, to, start, get)
+}
+
+// Between two spots: under way, or at work at the first until he sets off.
+function onTheGround(from: Key, to: Key, start: Spot, get: number): CrewState {
+  const end = to.at as Spot
+  const leaves = departure(from.get, to.get, Math.hypot(end[0] - start[0], end[1] - start[1]))
+  const state = walking(from, to, start, Math.max(0, (get - leaves) / Math.max(1e-6, to.get - leaves)))
+  return state.gait || !from.act ? state : { ...state, act: { what: from.act, since: get - from.get, left: leaves - get } }
 }
 
 // The last key at or before `get` (-1: none yet).
@@ -169,7 +118,7 @@ function walking(from: Key, to: Key, a: Spot, f: number): CrewState {
   const travelled = f * length
   const amount = Math.min(1, travelled / SETTING_OFF, (length - travelled) / SETTING_OFF)
   const facing = wayFacing(from, to, way, { travelled, length })
-  return { pose: from.pose === 'carry' ? 'carry' : 'walk', east: between(a[0], b[0], f), north: between(a[1], b[1], f), facing, gait: { travelled, amount } }
+  return { pose: from.pose === 'carry' ? 'carry' : 'walk', east: between(a[0], b[0], f), north: between(a[1], b[1], f), facing, gait: { travelled, amount, hop: to.gait === 'hop' } }
 }
 
 // Facing his way, turned from how he stood over the first steps and to how he will stand over the last.
@@ -185,9 +134,9 @@ function turnedTo(from: number, to: number, f: number): number {
   return from + turn * s * s * (3 - 2 * s)
 }
 
+// Whether a thing is out (carried or standing).
 export function itemShown(item: EvaItem, get: number): boolean {
-  const { from, to } = ITEM_TIMES[item]
-  return get >= from && get < to
+  return itemState(item, get) !== null
 }
 
 export interface Footprint {

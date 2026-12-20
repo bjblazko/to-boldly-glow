@@ -1,12 +1,12 @@
 {
- "vertexCount": 4169,
- "indexCount": 18900,
+ "vertexCount": 4485,
+ "indexCount": 19524,
  "indexFormat": "uint16",
  "draws": [
   {
    "texture": "palette.png",
    "firstIndex": 0,
-   "indexCount": 18900
+   "indexCount": 19524
   }
  ],
  "bounds": {

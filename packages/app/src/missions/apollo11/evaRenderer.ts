@@ -6,7 +6,9 @@ import { ModelRenderer, type ModelContext, type ModelPose } from '../../spacecra
 import { footprintModel, groupTimes } from './evaFootprints'
 import { figurePose } from './evaMotion'
 import { boneFolds } from './evaSkeleton'
-import { CREW, crewAt, itemShown, ITEM_PLACES, type CrewState, type EvaItem } from './evaTimeline'
+import { PART_OF, type ItemPart } from './evaItemMotion'
+import { itemPoses, type ItemPlaces } from './evaItemPose'
+import { CREW, crewAt, ITEM_PLACES, type CrewState, type EvaItem } from './evaTimeline'
 import type { Site } from './lunarGround'
 import { flattenOnto, type Ground } from './siteGround'
 import { placeOnSite, withAssembliesPlaced } from './sitePlace'
@@ -66,7 +68,7 @@ export class EvaRenderer {
 
   static async create(models: ModelContext, site: Site, heightAt: (east: number, north: number) => number | null): Promise<EvaRenderer> {
     const [figure, items] = await Promise.all([loadModel(`${EVA_FILES}/astronaut`), loadModel(`${EVA_FILES}/items`)])
-    const frames = items.description.assemblies.map(({ id }) => itemFrame(site, id as EvaItem, heightAt))
+    const frames = items.description.assemblies.map(({ id }) => itemFrame(site, PART_OF[id as ItemPart], heightAt))
     const drawn = async (data: ModelData, castsShadow: boolean): Promise<Drawn> => ({
       data,
       renderer: await ModelRenderer.create(models, data, EVA_FILES, { shadows: castsShadow }),
@@ -79,8 +81,8 @@ export class EvaRenderer {
   prepare(viewpoint: Viewpoint, frame: EvaFrame): void {
     this.shown = []
     this.tick(frame.get)
-    const ids = this.items.data.description.assemblies.map(({ id }) => id as EvaItem)
-    if (ids.some((id) => itemShown(id, frame.get))) this.show(viewpoint, frame, this.items, { world: frame.ground.world, visibility: ids.map((id) => (itemShown(id, frame.get) ? 1 : 0)), material: ITEM })
+    const items = itemPoses(this.items.data.description.assemblies.map(({ id }) => id), frame.get, this.places)
+    if (items.visibility.some((shown) => shown > 0)) this.show(viewpoint, frame, this.items, { world: frame.ground.world, visibility: items.visibility, material: ITEM, hinges: items.folds })
     const groups = this.printTimes.map((time) => (frame.get >= time ? 1 : 0))
     if (groups.some((group) => group > 0)) this.show(viewpoint, frame, this.prints, { world: frame.ground.world, visibility: groups, material: ITEM })
     CREW.forEach((crew, i) => {
@@ -106,13 +108,27 @@ export class EvaRenderer {
     return { ...state, gait: { ...state.gait, travelled: this.clock.seen } }
   }
 
+  // Where the things stand and who carries them (evaItemPose.ts).
+  private readonly places: ItemPlaces = {
+    frame: (part) => itemFrame(this.site, PART_OF[part], this.heightAt),
+    crewPlace: (crew, get) => {
+      const state = crewAt(crew, get)
+      return state ? this.onGround(state) : null
+    },
+  }
+
+  // A crew member's place on the ground (the ground's frame), or null off it.
+  private onGround(state: CrewState): mat4 | null {
+    if (!('east' in state)) return null
+    return placeOnSite(this.site, { east: state.east, north: state.north, height: this.heightAt(state.east, state.north) ?? 0, facing: state.facing })
+  }
+
   private crewWorld(state: CrewState, frame: EvaFrame): mat4 | null {
-    if ('east' in state) {
-      const place = placeOnSite(this.site, { east: state.east, north: state.north, height: this.heightAt(state.east, state.north) ?? 0, facing: state.facing })
-      return mat4.multiply(mat4.create(), frame.ground.world, place)
-    }
+    const place = this.onGround(state)
+    if (place) return mat4.multiply(mat4.create(), frame.ground.world, place)
     if (!frame.eagle) return null
     if ('pad' in state) return mat4.translate(mat4.create(), frame.eagle, PAD_TOP)
+    if (!('ladder' in state)) return null
     // Facing the ladder, the toes on its rungs.
     const onLadder = mat4.translate(mat4.create(), frame.eagle, [0, state.ladder, ladderZ(state.ladder) + 0.18])
     return mat4.rotateY(onLadder, onLadder, Math.PI)
