@@ -15,11 +15,11 @@ export type ItemPart = (typeof ITEM_PARTS)[number]
 export const PART_OF: Record<ItemPart, EvaItem> = { flag: 'flag', flagCloth: 'flag', tv: 'tv', swc: 'swc', swcFoil: 'swc', psep: 'psep', psepPanels: 'psep', lrrr: 'lrrr' }
 
 interface Motion {
-  // Who carries it out (from `carried`) to where it is set down (`placed`, its foot on the ground).
+  // Who carries it out (from `carried`) to where it is set down (from `placed`, as he stands there).
   carrier: Crew
   carried: number
   placed: number
-  // Seconds it takes to set it down; pushed into the ground (seconds, m it goes down).
+  // Seconds it takes to set it down (after `placed`); pushed into the ground (seconds, m it goes down).
   settle: number
   sink?: { seconds: number; depth: number }
   // Its unfolding part opening out (from, seconds); taken in again (gone at, seconds rolled up
@@ -63,7 +63,8 @@ const smooth = (x: number) => {
 export function itemState(item: EvaItem, get: number): ItemState | null {
   const m = ITEM_MOTION[item]
   if (get < m.carried || (m.removed && get >= m.removed.at)) return null
-  const held = 1 - smooth((get - (m.placed - m.settle)) / m.settle)
+  // Set down once the carrier stands at his spot, turned to it (evaTimeline.ts): over `settle` after.
+  const held = 1 - smooth((get - m.placed) / m.settle)
   const raised = m.sink ? m.sink.depth * (1 - smooth((get - m.placed) / m.sink.seconds)) : 0
   const opened = m.unfold ? smooth((get - m.unfold.from) / m.unfold.seconds) : 1
   const closed = m.removed ? smooth((get - (m.removed.at - m.removed.seconds)) / m.removed.seconds) : 0
