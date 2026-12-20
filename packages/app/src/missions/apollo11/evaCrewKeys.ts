@@ -25,7 +25,9 @@ function settingDown(place: Spot, reach: number, bearing: number): Spot {
 }
 const TV_DOWN = settingDown([-11, 12], 0.55, 315)
 const FLAG_AT: Spot = [-8.5, 3]
-const AT_STAFF = { armstrong: settingDown(FLAG_AT, 0.42, 90), aldrin: settingDown(FLAG_AT, 0.56, 270) }
+// At the staff: Armstrong facing it, Aldrin a step back watching it pushed in and the crossbar pulled
+// out (two pairs of arms round one staff read as an embrace).
+const AT_STAFF = { armstrong: settingDown(FLAG_AT, 0.42, 90), aldrin: settingDown(FLAG_AT, 1.4, 330) }
 const SWC_DOWN = settingDown([-3.5, 5], 0.42, 90)
 const PSEP_DOWN = settingDown([-7, -26], 0.55, 180)
 const LRRR_DOWN = settingDown([-3, -21], 0.5, 270)
@@ -106,8 +108,7 @@ export const ALDRIN: Key[] = [
   { get: T(110, 3, 30), at: SWC_DOWN, facing: 90, act: 'plant' },
   { get: T(110, 4), at: SWC_DOWN, facing: 90, act: 'extend' },
   { get: T(110, 4, 30), at: [-4.5, 3.2], facing: 250, act: 'look' },
-  { get: T(110, 9, 25), at: AT_STAFF.aldrin, facing: 270, act: 'plant' },
-  { get: T(110, 10, 5), at: AT_STAFF.aldrin, facing: 270, act: 'extend' },
+  { get: T(110, 9, 25), at: AT_STAFF.aldrin, facing: 330 },
   { get: T(110, 10, 35), at: FLAG_SIDE.aldrin, facing: 290 },
   { get: T(110, 10, 50), at: FLAG_SIDE.aldrin, pose: 'salute', facing: 290 },
   { get: T(110, 11, 10), at: FLAG_SIDE.aldrin, facing: 290, act: 'look' },

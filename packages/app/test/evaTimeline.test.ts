@@ -5,6 +5,19 @@ import { CREW, CREW_KEYS, crewAt, footprints, itemShown, ITEM_PLACES, PAD } from
 const T = (h: number, m: number, s = 0) => h * 3600 + m * 60 + s
 
 describe("Apollo 11's moonwalk", () => {
+  it('turns them round step by step, never swinging round at once', () => {
+    for (const crew of CREW) {
+      const keys = CREW_KEYS[crew]
+      let last: number | null = null
+      for (let get = keys[0].get; get < keys[keys.length - 1].get; get += 0.1) {
+        const state = crewAt(crew, get)
+        const facing = state && 'facing' in state ? state.facing : null
+        if (facing !== null && last !== null) expect(Math.abs(((((facing - last) % 360) + 540) % 360) - 180)).toBeLessThan(12)
+        last = facing
+      }
+    }
+  })
+
   it('runs forward in time for each of the crew', () => {
     for (const crew of CREW) {
       const times = CREW_KEYS[crew].map((key) => key.get)

@@ -63,17 +63,29 @@ export const CREW_KEYS: Record<Crew, readonly Key[]> = { armstrong: ARMSTRONG, a
 
 const isSpot = (place: Place): place is Spot => Array.isArray(place)
 
+// The keys with how each stands where it says not: as he came there (his way from the last spot),
+// or as he stood before.
+function faced(keys: readonly Key[]): Key[] {
+  const out: Key[] = []
+  keys.forEach((key, i) => {
+    if (key.facing !== undefined || i === 0) return void out.push(key)
+    const [before, start] = [out[i - 1], out[i - 1].at === 'pad' ? PAD : out[i - 1].at]
+    const moved = isSpot(start) && isSpot(key.at) ? Math.hypot(key.at[0] - start[0], key.at[1] - start[1]) : 0
+    const way = moved >= 0.3 ? (Math.atan2((key.at as Spot)[0] - (start as Spot)[0], (key.at as Spot)[1] - (start as Spot)[1]) * 180) / Math.PI : before.facing
+    out.push(way === undefined ? key : { ...key, facing: way })
+  })
+  return out
+}
+const FACED: Record<Crew, readonly Key[]> = { armstrong: faced(CREW_KEYS.armstrong), aldrin: faced(CREW_KEYS.aldrin) }
+
 // They walked at about a metre a second (a lope); with longer between two spots, he stays at the
 // first until he has to set off.
 const PACE = 1
-function departure(from: number, to: number, distance: number): number {
-  return Math.max(from, to - distance / PACE)
-}
 const between = (a: number, b: number, f: number) => a + (b - a) * f
 
 // Where he is at `get`, or null while he is inside Eagle.
 export function crewAt(crew: Crew, get: number): CrewState | null {
-  const keys = CREW_KEYS[crew]
+  const keys = FACED[crew]
   const i = keyBefore(keys, get)
   if (i < 0 || i === keys.length - 1) return null
   const [from, to] = [keys[i], keys[i + 1]]
@@ -83,12 +95,51 @@ export function crewAt(crew: Crew, get: number): CrewState | null {
   return onTheGround(from, to, start, get)
 }
 
-// Between two spots: under way, or at work at the first until he sets off.
+// Between two spots: at work at the first until he has to set off, then turning on the spot to his
+// way, under way, and turning on the spot to how he will stand.
 function onTheGround(from: Key, to: Key, start: Spot, get: number): CrewState {
+  const way = wayOf(from, to, start)
+  const here = atWork(from, start, way.bearing)
+  if (get < way.turns) return from.act ? { ...here, act: { what: from.act, since: get - from.get, left: way.turns - get } } : here
+  const carrying = from.pose === 'carry'
+  if (get < way.leaves) return turning(start, { from: from.facing ?? way.bearing, to: way.bearing, f: (get - way.turns) / (way.leaves - way.turns) }, carrying)
+  if (get < way.arrives) return walking(from, to, start, (get - way.leaves) / Math.max(1e-6, way.arrives - way.leaves))
+  return turning(to.at as Spot, { from: way.bearing, to: to.facing ?? way.bearing, f: (get - way.arrives) / Math.max(1e-6, to.get - way.arrives) }, carrying)
+}
+
+function atWork(from: Key, [east, north]: Spot, way: number): CrewState {
+  return { pose: from.pose ?? 'stand', east, north, facing: from.facing ?? way }
+}
+
+// Turning on the spot, a short step every TURN_STEP degrees, at TURN_RATE degrees a second: a
+// pressurized suit turns with its feet, not at the waist.
+const TURN_RATE = 70
+const TURN_STEP = 40
+const signedTurn = (from: number, to: number) => ((((to - from) % 360) + 540) % 360) - 180
+
+// When he starts turning to his way, sets off on it and gets there (his last turn after): the time
+// it all takes taken from before the next key, squeezed if there is not that much.
+function wayOf(from: Key, to: Key, start: Spot): { bearing: number; turns: number; leaves: number; arrives: number } {
   const end = to.at as Spot
-  const leaves = departure(from.get, to.get, Math.hypot(end[0] - start[0], end[1] - start[1]))
-  const state = walking(from, to, start, Math.max(0, (get - leaves) / Math.max(1e-6, to.get - leaves)))
-  return state.gait || !from.act ? state : { ...state, act: { what: from.act, since: get - from.get, left: leaves - get } }
+  const [de, dn] = [end[0] - start[0], end[1] - start[1]]
+  const length = Math.hypot(de, dn)
+  const bearing = length < 0.3 ? (from.facing ?? 0) : (Math.atan2(de, dn) * 180) / Math.PI
+  const [out, back] = [Math.abs(signedTurn(from.facing ?? bearing, bearing)) / TURN_RATE, Math.abs(signedTurn(bearing, to.facing ?? bearing)) / TURN_RATE]
+  const walk = length < 0.3 ? 0 : length / PACE
+  const squeeze = Math.min(1, (to.get - from.get) / Math.max(1e-6, out + walk + back))
+  const arrives = to.get - back * squeeze
+  const leaves = arrives - walk * squeeze
+  return { bearing, turns: leaves - out * squeeze, leaves, arrives }
+}
+
+function turning([east, north]: Spot, { from, to, f }: { from: number; to: number; f: number }, carrying: boolean): CrewState {
+  const turn = signedTurn(from, to)
+  const s = Math.min(1, Math.max(0, f))
+  const eased = s * s * (3 - 2 * s)
+  // A step a TURN_STEP (half a stride of the lope's, STRIDE in evaMotion.ts), short.
+  const stepped = ((Math.abs(turn) * eased) / TURN_STEP) * 0.75
+  const amount = Math.abs(turn) < 2 ? 0 : 0.3 * Math.min(1, s / 0.2, (1 - s) / 0.2)
+  return { pose: carrying ? 'carry' : 'walk', east, north, facing: from + turn * eased, gait: { travelled: stepped, amount } }
 }
 
 // The last key at or before `get` (-1: none yet).
@@ -105,19 +156,16 @@ function still(from: Key, to: Key, f: number): CrewState {
   return { pose, east: from.at[0], north: from.at[1], facing: from.facing ?? 0 }
 }
 
-// Under way between two spots (carrying where he set out carrying), facing his way - turning to it
-// over his first steps and to where he will stand over his last; standing still where the two are
-// the same.
+// Under way between two spots (carrying where he set out carrying), facing his way.
 const SETTING_OFF = 0.7
 function walking(from: Key, to: Key, a: Spot, f: number): CrewState {
   const b = to.at as Spot
   const [de, dn] = [b[0] - a[0], b[1] - a[1]]
   const length = Math.hypot(de, dn)
-  if (length < 0.3 || f <= 0) return { pose: from.pose ?? 'stand', east: a[0], north: a[1], facing: from.facing ?? 0 }
   const way = (Math.atan2(de, dn) * 180) / Math.PI
   const travelled = f * length
   const amount = Math.min(1, travelled / SETTING_OFF, (length - travelled) / SETTING_OFF)
-  const facing = wayFacing(from, to, way, { travelled, length })
+  const facing = way
   const stepped = steppedOver(travelled, length)
   return { pose: from.pose === 'carry' ? 'carry' : 'walk', east: between(a[0], b[0], f), north: between(a[1], b[1], f), facing, gait: { travelled: stepped, amount, hop: to.gait === 'hop' } }
 }
@@ -134,19 +182,6 @@ function steppedOver(travelled: number, length: number): number {
   }
   const middle = length / 2
   return travelled <= middle ? ramp(travelled) : 2 * ramp(middle) - ramp(length - travelled)
-}
-
-// Facing his way, turned from how he stood over the first steps and to how he will stand over the last.
-function wayFacing(from: Key, to: Key, way: number, { travelled, length }: { travelled: number; length: number }): number {
-  if (travelled < length / 2) return turnedTo(from.facing ?? way, way, travelled / SETTING_OFF)
-  return turnedTo(to.facing ?? way, way, (length - travelled) / SETTING_OFF)
-}
-
-// From one bearing to another the short way round, `f` of the way (degrees).
-function turnedTo(from: number, to: number, f: number): number {
-  const turn = ((((to - from) % 360) + 540) % 360) - 180
-  const s = Math.min(1, Math.max(0, f))
-  return from + turn * s * s * (3 - 2 * s)
 }
 
 // Whether a thing is out (carried or standing).
@@ -178,10 +213,10 @@ function printsAlong(from: Key, to: Key): Footprint[] {
   if (length < 0.3) return []
   const facing = (Math.atan2(de, dn) * 180) / Math.PI
   const [se, sn] = [dn / length, -de / length]
-  const leaves = departure(from.get, to.get, length)
+  const { leaves, arrives } = wayOf(from, to, start)
   return Array.from({ length: Math.ceil(length / STRIDE) }, (_, step) => {
     const f = Math.min(1, ((step + 1) * STRIDE) / length)
     const side = step % 2 === 0 ? 1 : -1
-    return { get: between(leaves, to.get, f), east: start[0] + de * f + se * side * FEET_APART, north: start[1] + dn * f + sn * side * FEET_APART, facing }
+    return { get: between(leaves, arrives, f), east: start[0] + de * f + se * side * FEET_APART, north: start[1] + dn * f + sn * side * FEET_APART, facing }
   })
 }
