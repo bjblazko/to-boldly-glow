@@ -67,7 +67,7 @@ export const ARMSTRONG: Key[] = [
   { get: T(110, 10, 35), at: FLAG_SIDE.armstrong, facing: 100 },
   // Aldrin's salute, photographed.
   { get: T(110, 10, 48), at: [-9.6, 4.4], facing: 150, act: 'photo' },
-  { get: T(110, 12, 30), at: [-10.5, 9.5], facing: 160, act: 'look' },
+  { get: T(110, 12, 30), at: [-14, 3.5], facing: 60, act: 'look' },
   // The President's call, both before the camera.
   { get: T(110, 15, 50), at: FLAG_SIDE.armstrong, facing: TO_CAMERA },
   { get: T(110, 18, 40), at: FLAG_SIDE.armstrong, facing: TO_CAMERA, act: 'look' },

@@ -33,7 +33,7 @@ function standing(time: number, who: number): FigurePose {
 function lopingLeg(phase: number): Limb {
   const swing = Math.sin(TAU * phase)
   const forward = Math.max(0, Math.cos(TAU * phase))
-  return { flex: 0.4 * swing + 0.05, spread: 0.08, bend: 0.22 + 0.62 * Math.pow(forward, 1.4), toe: 0.35 * Math.max(0, -swing) * forward }
+  return { flex: 0.4 * swing + 0.05, spread: 0.08, bend: 0.22 + 0.48 * Math.pow(forward, 1.4), toe: 0.25 * Math.max(0, -swing) * forward }
 }
 
 // The lope at a phase of the stride.
