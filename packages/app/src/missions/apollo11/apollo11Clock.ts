@@ -236,7 +236,8 @@ export class Apollo11Clock {
 
   private piece(): Piece {
     const plan = this.plans[this.index]
-    return plan.find((p) => this.elapsed < p.start + p.seconds) ?? plan[plan.length - 1]
+    // (At a piece's end the next one plays: a hair's rounding in the sums is not a moment of it.)
+    return plan.find((p) => this.elapsed < p.start + p.seconds - 1e-6) ?? plan[plan.length - 1]
   }
 
   // The jumps in mission time before the piece playing.

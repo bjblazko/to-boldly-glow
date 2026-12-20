@@ -29,6 +29,8 @@ export const TOUR_SOUNDS: readonly TourSound[] = [
 // NASA's Apollo 11 audio, digitized by the Houston Audio Control Room at Johnson Space Center and
 // published on the Internet Archive (item "Apollo11Audio", public domain mark).
 const JSC_TAPES = 'https://archive.org/download/Apollo11Audio/'
+// Of tape 175-AAA (128 kbit/s), as far as the moonwalk's last stretch.
+const MOONWALK_BYTES = 6100 * 16_000
 
 // The radio from the time, each stretch laid on the mission clock in the tour (apollo11
 // tourSoundEvents.ts: RADIO names each at its mission time). Found with a speech recogniser over the
@@ -42,7 +44,7 @@ export interface RadioStretch {
   gain?: number
   // Of a long tape, only its first bytes fetched (enough for the stretch).
   bytes?: number
-  name: 'radioLaunch' | 'radioTli' | 'radioStaging' | 'radioStaging2' | 'radioOrbit' | 'radioAlarm' | 'radioLanding' | 'radioMoonLiftoff' | 'radioEntry'
+  name: 'radioLaunch' | 'radioTli' | 'radioStaging' | 'radioStaging2' | 'radioOrbit' | 'radioAlarm' | 'radioLanding' | 'radioSurface' | 'radioDesolation' | 'radioPlaque' | 'radioMobility' | 'radioPresident' | 'radioLevel' | 'radioMoonLiftoff' | 'radioEntry'
   source: string
   from: number
   to: number
@@ -65,6 +67,19 @@ export const TOUR_RADIO: readonly RadioStretch[] = [
   { name: 'radioAlarm', source: `${JSC_TAPES}550-AAG.mp3`, from: 1460.3, to: 1520.3 },
   // 102:43:45 to 102:46:17: "60 seconds", "contact light", "the Eagle has landed", "breathing again".
   { name: 'radioLanding', source: `${JSC_TAPES}550-AAG.mp3`, from: 1790.3, to: 1942.3 },
+  // The moonwalk's air-to-ground (tape 175-AAA: tape second = GET - 393867, "beautiful view" at
+  // 109:43:19): the ground "fine and powdery", no difficulty in moving around (109:24:43)...
+  { name: 'radioSurface', source: `${JSC_TAPES}175-AAA.mp3`, from: 16, to: 100, bytes: MOONWALK_BYTES },
+  // ...Aldrin's last rungs, "beautiful view", "magnificent desolation" (109:42:42)...
+  { name: 'radioDesolation', source: `${JSC_TAPES}175-AAA.mp3`, from: 1095, to: 1146, bytes: MOONWALK_BYTES },
+  // ...the plaque read out (109:52:42)...
+  { name: 'radioPlaque', source: `${JSC_TAPES}175-AAA.mp3`, from: 1695, to: 1737, bytes: MOONWALK_BYTES },
+  // ...Aldrin on how to move (110:13:07)...
+  { name: 'radioMobility', source: `${JSC_TAPES}175-AAA.mp3`, from: 2920, to: 2996, bytes: MOONWALK_BYTES },
+  // ...the President's call from the White House (110:16:07)...
+  { name: 'radioPresident', source: `${JSC_TAPES}175-AAA.mp3`, from: 3100, to: 3240, bytes: MOONWALK_BYTES },
+  // ...and the seismometer levelled "by eyeball" (111:04:22).
+  { name: 'radioLevel', source: `${JSC_TAPES}175-AAA.mp3`, from: 5995, to: 6056, bytes: MOONWALK_BYTES },
   // 124:21:50 to 124:22:50 ("Apollo 11 Onboard Audio Highlight Clip 5": clip second = GET - 447634.29).
   { name: 'radioMoonLiftoff', source: `${JSC_TAPES}Apollo11OnboardAudioHighlightClip5.mp3`, from: 75.71, to: 135.71, gain: -5 },
   // 194:49:00 to 194:49:30: the command module off the service module, Apollo Control "we're awaiting

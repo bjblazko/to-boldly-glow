@@ -1,13 +1,14 @@
+import { moonStations } from './apollo11TourMoon'
 import type { apollo11Tour as English } from '../en/apollo11Tour'
 
 // Die Worte der Apollo-11-Tour (siehe en/apollo11Tour.ts).
 
 export const apollo11Tour: typeof English = {
   title: 'Apollo 11: zum Mond und zurück, im echten Maßstab',
-  meta: 'Vom Start bis zur Wasserung auf der echten Bahn · 16 Stationen · etwa 35 Minuten',
+  meta: 'Vom Start bis zur Wasserung auf der echten Bahn · 18 Stationen · etwa 45 Minuten',
   film: {
     tour: 'Tour',
-    tourHint: 'erzählt, mit Text und Bildern · etwa 35 Minuten',
+    tourHint: 'erzählt, mit Text und Bildern · etwa 45 Minuten',
     film: 'Film',
     filmHint: 'die Kinofassung: nur Ton und Funk der Zeit · etwa 20 Minuten',
     keys: 'Leertaste Pause · C Untertitel · Esc Ende',
@@ -180,22 +181,7 @@ export const apollo11Tour: typeof English = {
         { label: 'Stiefel sanken ein', value: 'etwa 3 mm' },
       ],
     },
-    moonwalk: {
-      title: 'Der Mondspaziergang',
-      text:
-        'Zweieinhalb Stunden lang arbeiten Armstrong und Aldrin draußen. Sie stellen die Fernsehkamera auf ihr ' +
-        'Stativ, spannen ein Segel auf, das den Sonnenwind einfängt, und stellen die Flagge auf; Präsident ' +
-        'Nixon ruft sie aus dem Weißen Haus an. Sie probieren aus, wie man sich bei einem Sechstel der ' +
-        'Erdschwere am besten bewegt. Dann stellen sie ein Seismometer auf und einen Spiegel für Laser von der ' +
-        'Erde, der bis heute antwortet, treiben zwei Bohrkerne in den Boden und sammeln Gestein und Staub. ' +
-        'Armstrongs weitester Weg führt ihn 60 Meter von Eagle weg, zu einem Krater von 33 Metern.',
-      caption: 'Buzz Aldrin geht neben Eagles Bein, fotografiert von Neil Armstrong.',
-      facts: [
-        { label: 'Draußen', value: '2 h 31 min' },
-        { label: 'Gestein und Staub', value: '21,55 kg' },
-        { label: 'Am weitesten von Eagle', value: '60 m' },
-      ],
-    },
+    ...moonStations,
     columbiaAlone: {
       title: 'Columbia allein',
       text:

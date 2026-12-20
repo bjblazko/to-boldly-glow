@@ -54,17 +54,50 @@ export const APOLLO11_STATIONS: TourStation[] = [
   // alarm", and from Armstrong's look out for a place to land on to "we're breathing again".
   // The way down to the alarm slowed for the narrator (some five times real time).
   { id: 'landing', from: T(102, 33), to: T(102, 46, 16), seconds: 294, maxRate: 90, realTime: [{ from: T(102, 33), to: T(102, 38, 10), rate: 310 / 60 }, { from: T(102, 38, 10), to: T(102, 39, 0) }, { from: T(102, 43, 50), to: T(102, 46, 16) }] },
-  { id: 'firstStep', from: T(109, 23), to: T(109, 25, 15), seconds: 110, realTime: [around(T(109, 24, 15), 45, 60)] },
-  // The moonwalk, from Aldrin's climb down to the hatch closing: Aldrin stepping off the footpad,
-  // the flag going up and his salute, the President's call, the laser reflector set down - the
-  // walking between in takes at no more than 30 times real time (spec 2026-11-29).
+  // Armstrong down the ladder and his first minutes on the ground, in real time: the step, the dust
+  // kicked, looked at, his first steps.
+  { id: 'firstStep', from: T(109, 23), to: T(109, 26, 15), seconds: 170, realTime: [{ from: T(109, 23, 30), to: T(109, 26, 15) }] },
+  // The moonwalk in three stations (2026-12-20; spec 2026-11-29), their moments in real time with
+  // the air-to-ground from them, the minutes between in takes at no more than four times real time (cut
+  // together, as a film of it would be: the two moving as they did, not hurried). Aldrin down the ladder ("magnificent
+  // desolation"), the plaque read out.
   {
     id: 'moonwalk',
     from: T(109, 40),
+    to: T(110, 2),
+    seconds: 205,
+    maxRate: 4,
+    realTime: [{ from: T(109, 40), to: T(109, 42, 20), rate: 4 }, { from: T(109, 42, 20), to: T(109, 43, 58) }, { from: T(109, 52, 36), to: T(109, 53, 26) }],
+  },
+  // The solar wind collector, the flag pushed in, Aldrin's salute, how to move, the President's call.
+  {
+    id: 'flag',
+    from: T(110, 2),
+    to: T(110, 20),
+    seconds: 288,
+    maxRate: 4,
+    realTime: [
+      { from: T(110, 3, 25), to: T(110, 4, 25), rate: 4 },
+      { from: T(110, 8, 40), to: T(110, 10, 30), rate: 3 },
+      { from: T(110, 10, 30), to: T(110, 11, 5) },
+      { from: T(110, 13, 5), to: T(110, 14, 15) },
+      { from: T(110, 16, 5), to: T(110, 17, 40) },
+    ],
+  },
+  // The experiments carried out and set up, the seismometer levelled, the way back in.
+  {
+    id: 'experiments',
+    from: T(110, 20),
     to: T(111, 40),
-    seconds: 105,
-    maxRate: 30,
-    realTime: [around(T(109, 43, 47), 15, 8), { from: T(110, 10, 30), to: T(110, 11, 5) }, around(T(110, 16, 30), 5, 10), around(T(110, 59, 15), 8, 6)],
+    seconds: 272,
+    maxRate: 4,
+    realTime: [
+      { from: T(110, 54, 50), to: T(110, 58, 50), rate: 4 },
+      { from: T(110, 58, 50), to: T(110, 59, 20) },
+      { from: T(111, 4, 18), to: T(111, 5, 25) },
+      { from: T(111, 27, 15), to: T(111, 28, 40), rate: 4 },
+      { from: T(111, 38), to: T(111, 39, 13), rate: 2 },
+    ],
   },
   { id: 'columbiaAlone', from: T(111, 40), to: T(124, 10), seconds: 35, maxRate: 90 },
   { id: 'liftoff', from: T(124, 20), to: T(124, 40), seconds: 164, maxRate: 90, realTime: [{ from: T(124, 20), to: T(124, 21, 50.79), rate: 110.79 / 50 }, around(T(124, 22, 0.79), 10, 50)] },

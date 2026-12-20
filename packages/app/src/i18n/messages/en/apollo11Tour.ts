@@ -1,3 +1,4 @@
+import { moonStations } from './apollo11TourMoon'
 // The Apollo 11 tour's words (missions/apollo11/apollo11Stations.ts): each station's title, its text
 // the narrator reads, its photo's caption (apollo11StationMedia.ts) and its facts. Times and
 // figures from Apollo by the Numbers (NASA SP-4029; heights over Earth's ellipsoid on the climb, the
@@ -5,11 +6,11 @@
 
 export const apollo11Tour = {
   title: 'Apollo 11: to the Moon and back, at true scale',
-  meta: 'Liftoff to splashdown on the real path · 16 stations · about 35 minutes',
+  meta: 'Liftoff to splashdown on the real path · 18 stations · about 45 minutes',
   // The film (the tour's cinema cut, filmScreen.ts): how the start page offers the two, the keys.
   film: {
     tour: 'Tour',
-    tourHint: 'narrated, with text and pictures · about 35 minutes',
+    tourHint: 'narrated, with text and pictures · about 45 minutes',
     film: 'Film',
     filmHint: 'the cinema cut: only the sound and the radio of the time · about 20 minutes',
     keys: 'Space pause · C subtitles · Esc end',
@@ -177,22 +178,7 @@ export const apollo11Tour = {
         { label: 'Boots sank in', value: 'about 3 mm' },
       ],
     },
-    moonwalk: {
-      title: 'The moonwalk',
-      text:
-        'For two and a half hours Armstrong and Aldrin work outside. They set the television camera on its ' +
-        'tripod, unfurl a sheet to catch the solar wind and plant the flag; President Nixon calls them from ' +
-        'the White House. They try out how best to move in a sixth of Earth’s gravity. Then they set out a ' +
-        'seismometer and a mirror for lasers from Earth, which still answers today, drive two core tubes into ' +
-        'the ground and gather rock and dust. Armstrong’s longest walk takes him 60 metres from Eagle, to a ' +
-        'crater 33 metres across.',
-      caption: 'Buzz Aldrin walks beside Eagle’s leg, photographed by Neil Armstrong.',
-      facts: [
-        { label: 'Outside', value: '2 h 31 min' },
-        { label: 'Rock and dust', value: '21.55 kg' },
-        { label: 'Farthest from Eagle', value: '60 m' },
-      ],
-    },
+    ...moonStations,
     columbiaAlone: {
       title: 'Columbia alone',
       text:

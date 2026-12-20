@@ -64,6 +64,15 @@ export const RADIO: readonly RadioClip[] = [
   { file: 'sound/radioLanding', get: T(102, 43, 45), seconds: 152 },
   // Armstrong at the first step (NASA's Historical Sounds; the pause before it shortened there).
   { file: 'surface', get: T(109, 24, 12), seconds: 13 },
+  // The moonwalk's air-to-ground (tape 175-AAA): the ground fine and powdery, moving around easy...
+  { file: 'sound/radioSurface', get: T(109, 24, 43), seconds: 84 },
+  // ...Aldrin off the ladder, "magnificent desolation"; the plaque read out...
+  { file: 'sound/radioDesolation', get: T(109, 42, 42), seconds: 51 },
+  { file: 'sound/radioPlaque', get: T(109, 52, 42), seconds: 42 },
+  // ...how to move, the President's call, the seismometer levelled by eye.
+  { file: 'sound/radioMobility', get: T(110, 13, 7), seconds: 76 },
+  { file: 'sound/radioPresident', get: T(110, 16, 7), seconds: 140 },
+  { file: 'sound/radioLevel', get: T(111, 4, 22), seconds: 61 },
   // Eagle's own recorder at the liftoff from the Moon: Aldrin's count, "proceed", "beautiful".
   { file: 'sound/radioMoonLiftoff', get: T(124, 21, 50), seconds: 60 },
   // The command module off the service module: Apollo Control awaiting the separation's confirmation.

@@ -73,11 +73,14 @@ function peakDb(source: string, trim: string): number {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(OUT, { recursive: true })
-  for (const sound of TOUR_SOUNDS) {
+  // Only the named ones, if any are named.
+  const only = process.argv.slice(2)
+  const wanted = (name: string) => only.length === 0 || only.includes(name)
+  for (const sound of TOUR_SOUNDS.filter((s) => wanted(s.name))) {
     cut(await cached(sound.source, sound.bytes), sound)
     console.log(`${sound.name}: ${sound.to - sound.from} s`)
   }
-  for (const radio of TOUR_RADIO) {
+  for (const radio of TOUR_RADIO.filter((r) => wanted(r.name))) {
     cutRadio(await cached(radio.source, radio.bytes), radio)
     console.log(`${radio.name}: ${radio.to - radio.from} s`)
   }

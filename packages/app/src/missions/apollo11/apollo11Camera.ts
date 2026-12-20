@@ -91,7 +91,7 @@ export function tourCamera(scene: Apollo11Scene, at: { stationId: string; statio
   if (!found) return null
   // Round the pad there is no Moon's ground to stand on.
   const groundAt = at.get < ORBIT_INSERTION ? undefined : memory.groundAt
-  const context = { ...found, length: running.length, tourSeconds: at.stationSeconds, aspect: at.aspect, visible: at.visible, groundAt }
+  const context = { ...found, length: running.length, tourSeconds: at.stationSeconds, aspect: at.aspect, visible: at.visible, groundAt, get: at.get }
   // In orbit the camera goes round with it, as the craft does (the ground stays put below); on the
   // way between Earth and the Moon, and nearly at rest (on the ground, touching down), it keeps the
   // directions the shot started with. Decided at the cut, with the side it stands on.

@@ -3,6 +3,8 @@ import { glance, handheld, leaning } from './cabinMoves'
 import type { Vec3 } from '../../math/tuples'
 import type { Framing } from './chaseShot'
 import { composeFraming, inVisible, keptWhole, WHOLE_PICTURE, type Visible } from './composition'
+import { crewPoint } from './crewFollow'
+import type { Crew } from './evaTimeline'
 
 // The tour's shots: what a camera does for a few seconds. Lenses as on 35 mm film (vertical field
 // of view 2 atan(12 / f)). Kinds:
@@ -42,7 +44,9 @@ export type ShotSpec =
   // look: the point it looks at (m east, north and over the ground there), the craft where not given;
   // share: the lens zoomed to keep the craft that share of the picture's height as it comes and
   // goes (a tracking camera's), between the widest and the longest lens.
-  | ({ kind: 'ground'; lens: Lens; east: number; north: number; height: number; look?: Vec3; share?: number } & Composed)
+  // follow: looking at one of the moonwalkers instead, `height` over his feet (crewFollow.ts), as he
+  // goes; move: where the camera has gone by the shot's end (east, north, height), eased - a dolly.
+  | ({ kind: 'ground'; lens: Lens; east: number; north: number; height: number; look?: Vec3; share?: number; follow?: { crew: Crew; height: number }; move?: Vec3 } & Composed)
   | ({ kind: 'watch'; lens: Lens; from: Vec3 } & Composed)
   // eye and look: points of the subject's model (m), in its cockpit; up: the crew's up there (its
   // model's +Y where not given: standing in Eagle - lying in Columbia it is toward their heads);
@@ -58,6 +62,8 @@ export interface ShotContext {
   length?: number
   // Tour seconds into the station (a hand-held camera's sway follows them).
   tourSeconds?: number
+  // The mission time (GET, s): where a followed moonwalker is.
+  get?: number
   // The picture's width over its height.
   aspect?: number
   subjectKm: Vec3
@@ -151,11 +157,33 @@ export function flipShot(spec: ShotSpec, c: ShotContext): boolean {
 // for turned round otherwise): from the far side it looks into the light, at a black silhouette.
 function groundFlip(spec: Extract<ShotSpec, { kind: 'ground' }>, c: ShotContext): boolean {
   // A camera set to look at something placed stands where it was put.
-  if (!c.siteUp || spec.look) return false
+  if (!c.siteUp || spec.look || spec.follow) return false
   const east = siteEastOf(c, c.siteUp)
   const north = unit(cross(c.siteUp, east))
   const toward = [0, 1, 2].map((k) => east[k] * spec.east + north[k] * spec.north)
   return toward[0] * c.toSun[0] + toward[1] * c.toSun[1] + toward[2] * c.toSun[2] < 0
+}
+
+// A point on the ground's site (m east, north and up of its middle), in the scene (km).
+function onSite(c: ShotContext, de: number, dn: number, up: number): Vec3 {
+  const east = siteEastOf(c, c.siteUp!)
+  const north = unit(cross(c.siteUp!, east))
+  return add(add(add(c.siteKm!, east, de / 1000), north, dn / 1000), c.siteUp!, up / 1000)
+}
+
+// Where a ground camera stands at this point of its shot (m east, north and over the ground).
+function dolly(spec: Extract<ShotSpec, { kind: 'ground' }>, c: ShotContext): Vec3 {
+  const start: Vec3 = [spec.east, spec.north, spec.height]
+  if (!spec.move) return start
+  const p = progress(c)
+  return [0, 1, 2].map((k) => start[k] + (spec.move![k] - start[k]) * p) as Vec3
+}
+
+// What a ground camera looks at, if not the craft: a moonwalker it follows, or its point.
+function groundLook(spec: Extract<ShotSpec, { kind: 'ground' }>, c: ShotContext): Vec3 | null {
+  const point = spec.follow && c.get !== undefined ? crewPoint(spec.follow.crew, c.get, spec.follow.height) : spec.look
+  if (!point || !c.siteKm || !c.siteUp) return null
+  return onSite(c, point[0], point[1], point[2] + (c.groundAt?.(point[0], point[1]) ?? 0))
 }
 
 // East at the ground camera's site: given (the pad), or across the ecliptic's pole (the Moon's).
@@ -323,14 +351,12 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
   },
   ground: (spec, c) => {
     if (!c.siteKm || !c.siteUp) return FRAMINGS.orbit({ kind: 'orbit', lens: spec.lens, distance: 60, azimuth: 30, elevation: 10 }, c)
-    const east = siteEastOf(c, c.siteUp)
-    const north = unit(cross(c.siteUp, east))
     const sign = c.flipped ? -1 : 1
-    const [e, n] = [spec.east * sign, spec.north * sign]
-    const standing = spec.height + 0.6 + groundUnder(c, e, n)
-    const onSite = (de: number, dn: number, up: number) => add(add(add(c.siteKm!, east, de / 1000), north, dn / 1000), c.siteUp!, up / 1000)
-    const eye = onSite(e, n, standing)
-    const look = spec.look ? onSite(spec.look[0], spec.look[1], spec.look[2] + (c.groundAt?.(spec.look[0], spec.look[1]) ?? 0)) : aim(c)
+    const place = dolly(spec, c)
+    const [e, n] = [place[0] * sign, place[1] * sign]
+    const standing = place[2] + 0.6 + groundUnder(c, e, n)
+    const eye = onSite(c, e, n, standing)
+    const look = groundLook(spec, c) ?? aim(c)
     const framing = at(eye, look, c.siteUp, spec.lens)
     return spec.share ? { ...framing, fov: zoomed(c, eye, look, spec.share) } : framing
   },
@@ -346,7 +372,8 @@ export function frame(spec: ShotSpec, context: ShotContext): Framing {
   // looks there) - in the part of the picture left free; a craft seen whole kept whole in it.
   const compose = 'compose' in spec ? spec.compose : undefined
   if (!compose || (spec.kind === 'ground' && spec.look)) return framing
-  const shown = spec.kind === 'detail' ? modelPoint(context, inModel(context, spec.point)) : aim(context)
+  const followed = spec.kind === 'ground' ? groundLook(spec, context) : null
+  const shown = followed ?? (spec.kind === 'detail' ? modelPoint(context, inModel(context, spec.point)) : aim(context))
   return composed(framing, { shown, compose, whole: spec.kind === 'orbit' }, context)
 }
 

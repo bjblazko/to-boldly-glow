@@ -469,9 +469,17 @@
             "hash": "9b1e910786f08d09",
             "seconds": 41.44
           },
+          "tours/apollo11/experiments": {
+            "hash": "60200210cbc25b11",
+            "seconds": 36.08
+          },
           "tours/apollo11/firstStep": {
             "hash": "9017cfeb59796e90",
             "seconds": 38.8
+          },
+          "tours/apollo11/flag": {
+            "hash": "8ba55acfab5c4bf9",
+            "seconds": 37.84
           },
           "tours/apollo11/landing": {
             "hash": "8414be1e495234fb",
@@ -490,8 +498,8 @@
             "seconds": 34.72
           },
           "tours/apollo11/moonwalk": {
-            "hash": "f75ad277e3a3aa72",
-            "seconds": 37.2
+            "hash": "2ec7bd4e1f8c0567",
+            "seconds": 38.64
           },
           "tours/apollo11/rendezvous": {
             "hash": "b124ce5c72e626ab",
@@ -1119,9 +1127,17 @@
             "hash": "e8a6a7bb2328aafd",
             "seconds": 36.08
           },
+          "tours/apollo11/experiments": {
+            "hash": "74a3e3cac6b98644",
+            "seconds": 35.12
+          },
           "tours/apollo11/firstStep": {
             "hash": "4e4f8e041739c299",
             "seconds": 34.08
+          },
+          "tours/apollo11/flag": {
+            "hash": "2f5cdc02feb63ef3",
+            "seconds": 32.4
           },
           "tours/apollo11/landing": {
             "hash": "403566ba014269b9",
@@ -1140,8 +1156,8 @@
             "seconds": 36.72
           },
           "tours/apollo11/moonwalk": {
-            "hash": "9b872ae25f5236fb",
-            "seconds": 32.64
+            "hash": "11e5bad8d1c45168",
+            "seconds": 36.32
           },
           "tours/apollo11/rendezvous": {
             "hash": "278647e724ac372b",
@@ -1777,9 +1793,17 @@
             "hash": "d893f8eaaf7d7bdf",
             "seconds": 42.48
           },
+          "tours/apollo11/experiments": {
+            "hash": "4b5c7cf1f5b48ed3",
+            "seconds": 38.72
+          },
           "tours/apollo11/firstStep": {
             "hash": "9ae4884e057e5934",
             "seconds": 38.72
+          },
+          "tours/apollo11/flag": {
+            "hash": "da156d3f397f5a24",
+            "seconds": 39.44
           },
           "tours/apollo11/landing": {
             "hash": "7bc13e7af44a51c6",
@@ -1798,8 +1822,8 @@
             "seconds": 37.84
           },
           "tours/apollo11/moonwalk": {
-            "hash": "29a7b31fe6e033d4",
-            "seconds": 36.48
+            "hash": "0f90b8f2df1d5a2c",
+            "seconds": 41.12
           },
           "tours/apollo11/rendezvous": {
             "hash": "dcd59bc6f8bb2873",
@@ -2427,9 +2451,17 @@
             "hash": "05226dc8b9bd80df",
             "seconds": 39.04
           },
+          "tours/apollo11/experiments": {
+            "hash": "28dcfbd853cc848d",
+            "seconds": 33.36
+          },
           "tours/apollo11/firstStep": {
             "hash": "0470a5b179995f98",
             "seconds": 35.36
+          },
+          "tours/apollo11/flag": {
+            "hash": "d13fc29c92f54947",
+            "seconds": 34.16
           },
           "tours/apollo11/landing": {
             "hash": "d4a18c9ef5c8f0e9",
@@ -2448,8 +2480,8 @@
             "seconds": 37.28
           },
           "tours/apollo11/moonwalk": {
-            "hash": "21c9bf3616f58555",
-            "seconds": 31.68
+            "hash": "64e22f411b79cba9",
+            "seconds": 36.48
           },
           "tours/apollo11/rendezvous": {
             "hash": "603df190889b63da",

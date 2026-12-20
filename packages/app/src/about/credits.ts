@@ -143,7 +143,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         files: ['models/saturnV/', 'models/launcher/saturnV-paint.jpg', 'models/launcher/saturnV-palette.png'],
       },
       {
-        name: 'NASA (HQ, MSFC, KSC, JSC), Apollo photos (NASA Image and Video Library: 6901000, KSC-69P-372, 9903405, 6758331, 6861994, 0100806, 372772main_GPN-2000-001212_full, S69-40758, S69-38317, as11-40-5927, as11-44-6581, as11-40-5863, as11-44-6642, 6902077, as11-37-5458, 6902073, as11-44-6626, 8903695, S69-21365, s67-19620, KSC-69PC-399, S69-35316, KSC-72PC-0610, KSC-69P-168, KSC-64-3716, S69-39961, S69-39963, S69-39958, 6902078, as11-36-5355, as11-36-5390, as11-44-6552, as11-37-5437, as11-40-5878, as11-40-5903, as11-37-5445, as11-44-6667, 6902072)',
+        name: 'NASA (HQ, MSFC, KSC, JSC), Apollo photos (NASA Image and Video Library: 6901000, KSC-69P-372, 9903405, 6758331, 6861994, 0100806, 372772main_GPN-2000-001212_full, S69-40758, S69-38317, as11-40-5927, as11-44-6581, as11-40-5863, as11-44-6642, 6902077, as11-37-5458, 6902073, as11-44-6626, 8903695, S69-21365, s67-19620, KSC-69PC-399, S69-35316, KSC-72PC-0610, KSC-69P-168, KSC-64-3716, S69-39961, S69-39963, S69-39958, 6902078, as11-36-5355, as11-36-5390, as11-44-6552, as11-37-5437, as11-40-5878, as11-40-5903, as11-40-5875, as11-40-5948, as11-37-5445, as11-44-6667, 6902072)',
         use: TEXT.uses.saturnVPhotos,
         license: TEXT.licenses.publicDomain,
         home: 'https://images.nasa.gov/',
@@ -151,7 +151,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         files: ['images/apollo/'],
       },
       {
-        name: 'NASA, Apollo 11 recordings (NASA Historical Sounds; Johnson Space Center’s Apollo 11 audio, Internet Archive “Apollo11Audio”: tapes 155-AAA, 550-AAG and 313-AAA, Onboard Audio Highlight Clip 5) and a Saturn V’s launch (JSC, Internet Archive “NasaAudioHighlightReels”: Launch-Sound_Saturn-V)',
+        name: 'NASA, Apollo 11 recordings (NASA Historical Sounds; Johnson Space Center’s Apollo 11 audio, Internet Archive “Apollo11Audio”: tapes 155-AAA, 550-AAG, 175-AAA and 313-AAA, Onboard Audio Highlight Clip 5) and a Saturn V’s launch (JSC, Internet Archive “NasaAudioHighlightReels”: Launch-Sound_Saturn-V)',
         use: TEXT.uses.apollo11Audio,
         license: TEXT.licenses.publicDomain,
         home: 'https://archive.org/details/Apollo11Audio',

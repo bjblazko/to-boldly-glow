@@ -3,6 +3,7 @@ import type { Craft } from './apollo11Scene'
 import type { ShotSpec } from './shots'
 import { EAGLE_EYE, EAGLE_OUT, EAGLE_DISPLAYS, ALDRIN_SHOULDER, DSKY_DISPLAY, EAGLE_HORIZON, EAGLE_OUT_RIGHT, EAGLE_DOWN, EAGLE_AT_WINDOW, LYING_UP, COLUMBIA_EYE, COLUMBIA_CONSOLE, COLUMBIA_SIDE_WINDOW, COLUMBIA_UP_WINDOW, COLUMBIA_AT_WINDOW, COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD, COLUMBIA_ACROSS, COLUMBIA_WINDOW, COLUMBIA_PRESSED, COLUMBIA_OUT_STEEP } from './cabinPoints'
 import { ENGINES_M, LAUNCHER_DECK_M } from './launchSite'
+import { EXPERIMENTS, FIRST_STEP, FLAG, MOONWALK } from './moonwalkShots'
 
 // Each station's shots, in order: a list played round, each for its seconds, cut hard from one to
 // the next - and moments pinned to the mission time (the landing's last seconds from the ground).
@@ -45,9 +46,6 @@ const SIVB_SIDE_EYE: Vec3 = [3.9, -17, 1.3]
 const FOOTPAD_EYE: Vec3 = [0, 0.15, 4.4]
 // On the ground (m east, north of Eagle and over the ground): the foot of the ladder, the flag, the
 // laser reflector (evaTimeline.ts).
-const LADDER_FOOT: Vec3 = [-4.8, 0, 1.2]
-const AT_FLAG: Vec3 = [-8.5, 2.6, 1.3]
-const AT_LRRR: Vec3 = [-3.5, -20.8, 0.8]
 // orbit(lens, [distance m, azimuth°, elevation°, drift °/s])
 const orbit = (lens: ShotSpec['lens'], [distance, azimuth, elevation, drift = 0]: number[]): Extract<ShotSpec, { kind: 'orbit' }> => ({ kind: 'orbit', lens, distance, azimuth, elevation, drift })
 const body = (lens: ShotSpec['lens'], which: 'earth' | 'moon' | 'sun', share: number, aside = 0.5): ShotSpec => ({ kind: 'body', lens, body: which, share, aside })
@@ -308,36 +306,11 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       { from: T(102, 45, 25), to: T(102, 46, 16), spec: { ...ground('wide', [16, -11, 0.8]), compose: [0.25, 0.2] }, seconds: 51 },
     ],
   },
-  // Armstrong on the ladder and his step off the footpad (109:24:15), in one take from the
-  // southwest, the ladder in Eagle's shadow.
-  firstStep: {
-    focus: 'eagle',
-    shots: [shot(ground('wide', [40, 25, 1.6]), 10)],
-    pinned: [
-      beat(T(109, 23), T(109, 23, 50), framed(ground('tele', [260, -140, 12]), [-0.3, 0.1])),
-      beat(T(109, 23, 50), T(109, 24, 45), ground('normal', [-12, -7, 1.6], LADDER_FOOT)),
-      beat(T(109, 24, 45), T(109, 25, 15), framed(ground('wide', [18, -10, 1.3]), [0.25, 0.1])),
-    ],
-  },
-  // The moonwalk: its moments in real time, the walking between as takes - mostly from the Sun's
-  // side (east of what it looks at): the suits lit, the shadows long.
-  moonwalk: {
-    focus: 'eagle',
-    shots: takes(
-      framed(ground('wide', [8, 14, 1.7]), [-0.3, 0.1]),
-      framed(ground('tele', [140, 50, 4]), [0.25, -0.05]),
-      framed(ground('ultraWide', [4, -9, 1.2]), [0.3, 0.15]),
-      ground('normal', [-2, 11, 1.6], AT_FLAG),
-      framed(ground('wide', [10, -16, 1.5]), [-0.25, 0.1]),
-      framed(ground('normal', [35, -20, 2.5]), [0.3, 0.1]),
-    ),
-    pinned: [
-      beat(T(109, 43, 32), T(109, 43, 55), ground('normal', [-11, -6, 1.6], LADDER_FOOT)),
-      beat(T(110, 10, 30), T(110, 11, 5), ground('normal', [-4, 10, 1.6], AT_FLAG)),
-      beat(T(110, 16, 25), T(110, 16, 40), ground('wide', [-1, 12, 1.7], AT_FLAG)),
-      beat(T(110, 59, 7), T(110, 59, 21), ground('normal', [3, -18, 1.6], AT_LRRR)),
-    ],
-  },
+  // On the Moon's ground (moonwalkShots.ts).
+  firstStep: FIRST_STEP,
+  moonwalk: MOONWALK,
+  flag: FLAG,
+  experiments: EXPERIMENTS,
   // Collins alone, as takes: over the Moon, far off over its curve, in the cabin, the docking probe,
   // from above.
   columbiaAlone: {
