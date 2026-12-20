@@ -43,8 +43,13 @@ export interface EvaFrame {
   toSun: Vec3
 }
 
+// Faster than this (mission seconds a second) the walking is a time-lapse: the legs go at a walk's
+// pace in the seconds seen, not whirring at the mission's.
+const LAPSE = 2
+
 export class EvaRenderer {
   private shown: { drawn: Drawn; shadow: boolean }[] = []
+  private clock = { get: NaN, seen: 0, rate: 1 }
 
   private readonly items: Drawn
   private readonly prints: Drawn
@@ -73,6 +78,7 @@ export class EvaRenderer {
 
   prepare(viewpoint: Viewpoint, frame: EvaFrame): void {
     this.shown = []
+    this.tick(frame.get)
     const ids = this.items.data.description.assemblies.map(({ id }) => id as EvaItem)
     if (ids.some((id) => itemShown(id, frame.get))) this.show(viewpoint, frame, this.items, { world: frame.ground.world, visibility: ids.map((id) => (itemShown(id, frame.get) ? 1 : 0)), material: ITEM })
     const groups = this.printTimes.map((time) => (frame.get >= time ? 1 : 0))
@@ -82,8 +88,22 @@ export class EvaRenderer {
       const world = state ? this.crewWorld(state, frame) : null
       if (!state || !world) return
       const assemblies = this.crew[i].data.description.assemblies
-      this.show(viewpoint, frame, this.crew[i], { world, visibility: assemblies.map(() => 1), material: SUIT, hinges: boneFolds(figurePose(state, frame.get, i), assemblies) })
+      this.show(viewpoint, frame, this.crew[i], { world, visibility: assemblies.map(() => 1), material: SUIT, hinges: boneFolds(figurePose(this.paced(state), frame.get, i), assemblies) })
     })
+  }
+
+  // How fast the mission's time goes by, from frame to frame (wall-clock seconds seen).
+  private tick(get: number): void {
+    const now = performance.now() / 1000
+    const wall = now - (this.clock.seen || now)
+    if (wall > 0 && wall < 0.5 && Number.isFinite(this.clock.get)) this.clock.rate += (Math.abs(get - this.clock.get) / wall - this.clock.rate) * 0.2
+    this.clock = { get, seen: now, rate: this.clock.rate }
+  }
+
+  // Walking in a time-lapse: the stride by the seconds seen, at a metre a second.
+  private paced(state: CrewState): CrewState {
+    if (!state.gait || this.clock.rate <= LAPSE) return state
+    return { ...state, gait: { ...state.gait, travelled: this.clock.seen } }
   }
 
   private crewWorld(state: CrewState, frame: EvaFrame): mat4 | null {
