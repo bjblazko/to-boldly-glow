@@ -245,6 +245,24 @@ fn sunDisc(ray: vec3f) -> vec3f {
   return vec3f(smoothstep(SUN_COS - 0.000004, SUN_COS + 0.000004, mu)) * 60.0;
 }
 
+// The scrub, grass and sand finer than the pictures show, near by: their brightness and hue varied
+// in patches of some metres down to tufts, each scale fading out where a pixel grows past it (t:
+// how far off, m). Not on water (water: its share).
+fn landDetail(q: vec2f, t: f32, water: f32) -> vec3f {
+  let pixel = t * 0.0012;
+  var shade = 0.0;
+  var scale = 12.0;
+  var amount = 0.34;
+  for (var i = 0; i < 4; i++) {
+    shade += (noise(q / scale + vec2f(f32(i) * 17.3, f32(i) * 5.1)) - 0.5) * amount * (1.0 - smoothstep(scale * 0.25, scale * 0.8, pixel));
+    scale *= 0.3;
+    amount *= 0.85;
+  }
+  let hue = (noise(q / 7.0 + vec2f(41.0, 13.0)) - 0.5) * (1.0 - smoothstep(2.0, 6.0, pixel));
+  let varied = (1.0 + shade) * (vec3f(1.0) + vec3f(0.08, 0.02, -0.08) * hue * 2.0);
+  return mix(varied, vec3f(1.0), water);
+}
+
 fn ground(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
   let p = eye + ray * t;
   let up = upAt(p);
@@ -255,7 +273,7 @@ fn ground(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
   let sky = vec3f(0.09, 0.12, 0.17) * (0.3 + cosSun);
   // The pictures' colours are the ground's albedo near enough; a little darker under the haze.
   let colour = albedo(p);
-  let lit = colour.rgb * (direct + sky) * uni.sun.w;
+  let lit = colour.rgb * landDetail(p.xy, t, colour.a) * (direct + sky) * uni.sun.w;
   return mix(lit, sea(p, ray, lit, shadow), colour.a);
 }
 
