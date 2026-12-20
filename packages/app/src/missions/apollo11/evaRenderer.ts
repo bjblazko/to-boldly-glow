@@ -4,6 +4,8 @@ import type { Vec3 } from '../../math/tuples'
 import { loadModel, type ModelData } from '../../spacecraft/modelFile'
 import { ModelRenderer, type ModelContext, type ModelPose } from '../../spacecraft/modelRenderer'
 import { footprintModel, groupTimes } from './evaFootprints'
+import { figurePose } from './evaMotion'
+import { boneFolds } from './evaSkeleton'
 import { CREW, crewAt, itemShown, ITEM_PLACES, type CrewState, type EvaItem } from './evaTimeline'
 import type { Site } from './lunarGround'
 import { flattenOnto, type Ground } from './siteGround'
@@ -12,7 +14,7 @@ import { SPACE_FILL } from './spaceLight'
 
 // The moonwalk on the GPU (evaTimeline.ts): the things set up and the boot prints on the ground
 // round the site (drawn in the ground's frame, as the terrain), Armstrong and Aldrin on the ground or
-// on Eagle's ladder, and the shadows of them all laid flat along the sunlight - as Eagle's.
+// on Eagle's ladder - their bones moved as they go (evaMotion.ts, evaSkeleton.ts) - and the shadows of them all laid flat along the sunlight - as Eagle's.
 
 const EVA_FILES = 'models/eva'
 // The Sun as on the craft (apollo11CraftRenderer.ts); the sunlit ground below throws some of it
@@ -78,7 +80,9 @@ export class EvaRenderer {
     CREW.forEach((crew, i) => {
       const state = crewAt(crew, frame.get)
       const world = state ? this.crewWorld(state, frame) : null
-      if (state && world) this.show(viewpoint, frame, this.crew[i], { world, visibility: poseVisibility(this.crew[i].data, state), material: SUIT })
+      if (!state || !world) return
+      const assemblies = this.crew[i].data.description.assemblies
+      this.show(viewpoint, frame, this.crew[i], { world, visibility: assemblies.map(() => 1), material: SUIT, hinges: boneFolds(figurePose(state, frame.get, i), assemblies) })
     })
   }
 
@@ -94,11 +98,11 @@ export class EvaRenderer {
     return mat4.rotateY(onLadder, onLadder, Math.PI)
   }
 
-  private show(viewpoint: Viewpoint, frame: EvaFrame, drawn: Drawn, { world, visibility, material }: { world: mat4; visibility: number[]; material: { shininess: number; shine: number } }): void {
+  private show(viewpoint: Viewpoint, frame: EvaFrame, drawn: Drawn, { world, visibility, material, hinges }: { world: mat4; visibility: number[]; material: { shininess: number; shine: number }; hinges?: Float32Array[] }): void {
     const assemblies = drawn.data.description.assemblies
     const offsets = assemblies.map((assembly) => assembly.explode)
     const bounce = { ...GROUND_BOUNCE, direction: frame.ground.up }
-    const pose: ModelPose = { world, toSun: frame.toSun, explode: 0, highlight: NO_HIGHLIGHT, cut: 0, visibility, light: { sun: SUN, fill: SPACE_FILL }, materials: assemblies.map(() => material), space: { bounce } }
+    const pose: ModelPose = { world, toSun: frame.toSun, explode: 0, highlight: NO_HIGHLIGHT, cut: 0, visibility, light: { sun: SUN, fill: SPACE_FILL }, materials: assemblies.map(() => material), space: { bounce }, hinges }
     drawn.renderer.update(viewpoint, pose, offsets)
     const flatten = drawn.shadow ? flattenOnto(frame.ground, frame.toSun) : null
     if (flatten) drawn.shadow!.update(viewpoint, { ...pose, world: mat4.multiply(mat4.create(), flatten, world), light: { sun: 0, fill: 0 }, materials: undefined, space: undefined }, offsets)
@@ -120,8 +124,4 @@ export class EvaRenderer {
 function itemFrame(site: Site, item: EvaItem, heightAt: (east: number, north: number) => number | null): mat4 {
   const { east, north, facing } = ITEM_PLACES[item]
   return placeOnSite(site, { east, north, height: heightAt(east, north) ?? 0, facing })
-}
-
-function poseVisibility(figure: ModelData, state: CrewState): number[] {
-  return figure.description.assemblies.map(({ id }) => (id === state.pose ? 1 : 0))
 }

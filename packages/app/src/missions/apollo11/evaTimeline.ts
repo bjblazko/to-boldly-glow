@@ -25,8 +25,13 @@ interface Key {
   facing?: number
 }
 
-// Where a crew member is at a moment.
-export type CrewState = { pose: CrewPose } & ({ ladder: number } | { pad: true } | { east: number; north: number; facing: number })
+// Where a crew member is at a moment; under way, how far he has gone on this way (m) and how much
+// of his stride he has (0 standing, 1 in full stride: setting off and stopping in between).
+export interface Gait {
+  travelled: number
+  amount: number
+}
+export type CrewState = { pose: CrewPose; gait?: Gait } & ({ ladder: number } | { pad: true } | { east: number; north: number; facing: number })
 
 // Eagle's footpad under the ladder, and the ladder's rungs (feet height over the sole): the porch's
 // top rung to the lowest, from which Armstrong let himself down onto the pad.
@@ -134,7 +139,7 @@ export function crewAt(crew: Crew, get: number): CrewState | null {
   const start = from.at === 'pad' && isSpot(to.at) ? PAD : from.at
   if (!isSpot(start) || !isSpot(to.at)) return still(from, to, (get - from.get) / Math.max(1e-6, to.get - from.get))
   const leaves = departure(from.get, to.get, Math.hypot(to.at[0] - start[0], to.at[1] - start[1]))
-  return walking(from, start, to.at, Math.max(0, (get - leaves) / Math.max(1e-6, to.get - leaves)))
+  return walking(from, to, start, Math.max(0, (get - leaves) / Math.max(1e-6, to.get - leaves)))
 }
 
 // The last key at or before `get` (-1: none yet).
@@ -151,13 +156,33 @@ function still(from: Key, to: Key, f: number): CrewState {
   return { pose, east: from.at[0], north: from.at[1], facing: from.facing ?? 0 }
 }
 
-// Under way between two spots (carrying where he set out carrying), facing his way; standing
-// still where the two are the same.
-function walking(from: Key, a: Spot, b: Spot, f: number): CrewState {
+// Under way between two spots (carrying where he set out carrying), facing his way - turning to it
+// over his first steps and to where he will stand over his last; standing still where the two are
+// the same.
+const SETTING_OFF = 0.7
+function walking(from: Key, to: Key, a: Spot, f: number): CrewState {
+  const b = to.at as Spot
   const [de, dn] = [b[0] - a[0], b[1] - a[1]]
-  if (Math.hypot(de, dn) < 0.3 || f <= 0) return { pose: from.pose ?? 'stand', east: a[0], north: a[1], facing: from.facing ?? 0 }
-  const facing = (Math.atan2(de, dn) * 180) / Math.PI
-  return { pose: from.pose === 'carry' ? 'carry' : 'walk', east: between(a[0], b[0], f), north: between(a[1], b[1], f), facing }
+  const length = Math.hypot(de, dn)
+  if (length < 0.3 || f <= 0) return { pose: from.pose ?? 'stand', east: a[0], north: a[1], facing: from.facing ?? 0 }
+  const way = (Math.atan2(de, dn) * 180) / Math.PI
+  const travelled = f * length
+  const amount = Math.min(1, travelled / SETTING_OFF, (length - travelled) / SETTING_OFF)
+  const facing = wayFacing(from, to, way, { travelled, length })
+  return { pose: from.pose === 'carry' ? 'carry' : 'walk', east: between(a[0], b[0], f), north: between(a[1], b[1], f), facing, gait: { travelled, amount } }
+}
+
+// Facing his way, turned from how he stood over the first steps and to how he will stand over the last.
+function wayFacing(from: Key, to: Key, way: number, { travelled, length }: { travelled: number; length: number }): number {
+  if (travelled < length / 2) return turnedTo(from.facing ?? way, way, travelled / SETTING_OFF)
+  return turnedTo(to.facing ?? way, way, (length - travelled) / SETTING_OFF)
+}
+
+// From one bearing to another the short way round, `f` of the way (degrees).
+function turnedTo(from: number, to: number, f: number): number {
+  const turn = ((((to - from) % 360) + 540) % 360) - 180
+  const s = Math.min(1, Math.max(0, f))
+  return from + turn * s * s * (3 - 2 * s)
 }
 
 export function itemShown(item: EvaItem, get: number): boolean {
