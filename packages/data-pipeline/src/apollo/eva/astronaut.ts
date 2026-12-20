@@ -149,8 +149,12 @@ function pack(): MeshPrimitive[] {
   return [
     ...strap(1),
     ...strap(-1),
-    ...boxMesh([0, 1.2, -0.3], [0.47, 0.64, 0.25], evaLook('pack')),
-    ...boxMesh([0, 1.6, -0.29], [0.42, 0.19, 0.21], evaLook('pack')),
+    // Its cover's edges rounded off (three boxes, each a little short of the others' edges).
+    ...boxMesh([0, 1.2, -0.3], [0.47, 0.6, 0.21], evaLook('pack')),
+    ...boxMesh([0, 1.2, -0.3], [0.43, 0.64, 0.21], evaLook('pack')),
+    ...boxMesh([0, 1.2, -0.3], [0.43, 0.6, 0.25], evaLook('pack')),
+    ...boxMesh([0, 1.6, -0.29], [0.42, 0.17, 0.19], evaLook('pack')),
+    ...boxMesh([0, 1.6, -0.29], [0.39, 0.19, 0.21], evaLook('pack')),
     ...boxMesh([0, 1.2, -0.43], [0.42, 0.56, 0.02], evaLook('convolute')),
     ...[1, -1].flatMap((side) => boxMesh([side * 0.2, 1.58, -0.18], [0.04, 0.05, 0.1], evaLook('metal'))),
   ]
