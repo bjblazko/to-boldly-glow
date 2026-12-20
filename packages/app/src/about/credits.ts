@@ -225,7 +225,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         license: TEXT.licenses.publicDomain,
         home: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip',
         changes: TEXT.changes.launchImagery,
-        files: ['data/apollo11/launch-pad.jpg', 'data/apollo11/launch-cape.jpg', 'data/apollo11/launch-imagery.json'],
+        files: ['data/apollo11/launch-pad.jpg', 'data/apollo11/launch-cape.jpg', 'data/apollo11/launch-region.jpg', 'data/apollo11/launch-imagery.json'],
       },
       {
         name: 'NASA Global Imagery Browse Services (GIBS), MODIS Terra Corrected Reflectance, 16 July 2019 (NASA EOSDIS)',

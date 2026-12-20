@@ -6,7 +6,7 @@ import type { ModelContext } from '../../spacecraft/modelRenderer'
 import { inPadFrame, PAD_AXES, PAD_GROUND_RADIUS_KM, padFrame } from './launchSite'
 import { LAUNCH_WORLD_FLOATS, launchWorldShaderCode } from './launchWorldShader'
 
-// The world round pad 39A (launchWorldShader.ts): the ground in four nested pictures under the
+// The world round pad 39A (launchWorldShader.ts): the ground in five nested pictures under the
 // day's air and clouds, drawn as the first thing in front of the bodies while the Saturn V is on
 // the pad and climbing; its sky fades out with height, so space shows through it on the way up. The
 // heaped clouds, marched through as volumes, cost the most: drawn first into a picture of half the
@@ -68,7 +68,7 @@ export class LaunchWorld {
       const pipeline = await createScenePipeline(device, { label: 'launch world', code: launchWorldShaderCode, format: this.models.format, blend: OVER, primitive: { topology: 'triangle-list' }, depth: { write: false, compare: 'always' } })
       const module = device.createShaderModule({ label: 'launch heaps shader', code: launchWorldShaderCode })
       const heapsPipeline = await device.createRenderPipelineAsync({ label: 'launch heaps pipeline', layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fsHeaps', targets: [{ format: HEAPS_FORMAT }] }, primitive: { topology: 'triangle-list' } })
-      const maps = await Promise.all(['pad', 'cape', 'coast', 'ocean'].map((name) => this.models.textures.loadColor(`${URL}/${imagery.pictures.find((p) => p.name === name)!.file}`)))
+      const maps = await Promise.all(['pad', 'cape', 'coast', 'ocean', 'region'].map((name) => this.models.textures.loadColor(`${URL}/${imagery.pictures.find((p) => p.name === name)!.file}`)))
       const sampler = device.createSampler({ label: 'launch world', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge', magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear', maxAnisotropy: 16 })
       const uniforms = device.createBuffer({ label: 'launch world uniforms', size: LAUNCH_WORLD_FLOATS * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
       this.imagery = imagery
@@ -94,7 +94,7 @@ export class LaunchWorld {
     const gpu = this.gpu!
     const texture = device.createTexture({ label: 'launch heaps', size: [width, height], format: HEAPS_FORMAT, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
     const uniforms = { binding: 0, resource: { buffer: gpu.uniforms } }
-    const world = device.createBindGroup({ label: 'launch world', layout: gpu.pipeline.getBindGroupLayout(0), entries: [uniforms, ...gpu.maps.map((resource, i) => ({ binding: i + 1, resource })), { binding: 5, resource: gpu.sampler }, { binding: 6, resource: texture.createView() }] })
+    const world = device.createBindGroup({ label: 'launch world', layout: gpu.pipeline.getBindGroupLayout(0), entries: [uniforms, ...gpu.maps.slice(0, 4).map((resource, i) => ({ binding: i + 1, resource })), { binding: 5, resource: gpu.sampler }, { binding: 6, resource: texture.createView() }, { binding: 7, resource: gpu.maps[4] }] })
     const heaps = device.createBindGroup({ label: 'launch heaps', layout: gpu.heapsPipeline.getBindGroupLayout(0), entries: [uniforms] })
     this.heaps = { texture, world, heaps }
   }
@@ -117,6 +117,14 @@ export class LaunchWorld {
     values.set([...inPadFrame(frame, view.earthKm, view.eyeKm), PAD_GROUND_RADIUS_KM * 1000], 28)
     const local = (v: Vec3) => [frame.east, frame.north, frame.up].map((axis) => axis[0] * v[0] + axis[1] * v[1] + axis[2] * v[2])
     values.set([...local(view.toSun), DAYLIGHT], 32)
+    this.placePictures(values)
+    values.set([...PAD_AXES.east, 0, ...PAD_AXES.north, 0, ...PAD_AXES.up, 0], 48)
+    values.set([view.get, this.shown, viewpoint.pixels.width, viewpoint.pixels.height], 60)
+    return values
+  }
+
+  // Where each of the ground's pictures lies.
+  private placePictures(values: Float32Array): void {
     const imagery = this.imagery!
     const side = (name: string) => imagery.pictures.find((p) => p.name === name)!.side!
     values.set([imagery.mount[0], imagery.mount[1], side('pad'), side('cape')], 36)
@@ -125,9 +133,7 @@ export class LaunchWorld {
       return [p.west!, p.south!, p.east!, p.north!]
     }
     values.set([...box('coast'), ...box('ocean')], 40)
-    values.set([...PAD_AXES.east, 0, ...PAD_AXES.north, 0, ...PAD_AXES.up, 0], 48)
-    values.set([view.get, this.shown, viewpoint.pixels.width, viewpoint.pixels.height], 60)
-    return values
+    values.set([side('region'), 0, 0, 0], 64)
   }
 
   draw(pass: GPURenderPassEncoder): void {

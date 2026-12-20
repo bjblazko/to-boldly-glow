@@ -85,9 +85,13 @@ function landMask(image: Buffer): Buffer {
 // The aerial picture's ocean given the satellite's darker blue, faded in over the first 2 km from the
 // shore; outside the survey wholly (the lagoons, brown, stay as surveyed).
 async function filled(image: Buffer, box: MetreBox, coast: { buffer: Buffer; box: DegreeBox }): Promise<Buffer> {
-  const under = await satelliteUnder(box, coast)
+  return fadedInto(image, box, await satelliteUnder(box, coast), 900)
+}
+
+// The aerial picture's ocean faded into `under` over `metres` from the shore.
+async function fadedInto(image: Buffer, box: MetreBox, under: Buffer, metres: number): Promise<Buffer> {
   const land = landMask(image)
-  const near = await sharp(land, { raw: { width: box.pixels, height: box.pixels, channels: 1 } }).blur((900 / box.side) * box.pixels).extractChannel(0).raw().toBuffer()
+  const near = await sharp(land, { raw: { width: box.pixels, height: box.pixels, channels: 1 } }).blur((metres / box.side) * box.pixels).extractChannel(0).raw().toBuffer()
   const out = Buffer.from(image)
   for (let i = 0; i < land.length; i++) {
     if (land[i]) continue
@@ -97,12 +101,28 @@ async function filled(image: Buffer, box: MetreBox, coast: { buffer: Buffer; box
   return out
 }
 
+// The region's sea given the open sea's dark blue, the shallows' green-blue fading into it over some
+// kilometres from the shore (the survey ends in steps off the coast): the app draws the water
+// itself, the satellite's would bring its clouds.
+function seaFilled(image: Buffer, box: MetreBox): Promise<Buffer> {
+  const sea = Buffer.alloc(image.length)
+  for (let i = 0; i < sea.length; i += 3) sea.set([6, 22, 40], i)
+  return fadedInto(image, box, sea, 5000)
+}
+
+// The region 64 km round: the Cape's retouching (its runway and solar farm lie in it too), the sea
+// given its colour.
+async function buildRegion(box: MetreBox): Promise<void> {
+  const image = await seaFilled(await retouch(await raw('region.jpg'), { side: box.side, pixels: box.pixels }, CAPE_PATCHES), box)
+  await writeJpeg('region', image, { width: box.pixels, height: box.pixels })
+}
+
 const writeJpeg = (name: string, buffer: Buffer, size: { width: number; height: number }) =>
   sharp(buffer, { raw: { ...size, channels: 3 } }).jpeg({ quality: 82, mozjpeg: true }).toFile(join(OUT, `launch-${name}.jpg`))
 
 async function main(): Promise<void> {
   mkdirSync(OUT, { recursive: true })
-  const [pad, cape, coast] = PICTURES
+  const [pad, cape, region, coast] = PICTURES
   const coastBox = coast.box as DegreeBox
   const coastRaw = { buffer: await sharp(readFileSync(join(CACHE, 'coast.jpg'))).removeAlpha().raw().toBuffer(), box: coastBox }
   const padBox = pad.box as MetreBox
@@ -111,6 +131,7 @@ async function main(): Promise<void> {
   await writeJpeg('pad', padImage, { width: padBox.pixels, height: padBox.pixels })
   const capeImage = await filled(await retouch(await raw('cape.jpg'), { side: capeBox.side, pixels: capeBox.pixels }, CAPE_PATCHES), capeBox, coastRaw)
   await writeJpeg('cape', capeImage, { width: capeBox.pixels, height: capeBox.pixels })
+  await buildRegion(region.box as MetreBox)
   await sharp(readFileSync(join(CACHE, 'coast.jpg'))).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, 'launch-coast.jpg'))
   await sharp(readFileSync(join(CACHE, 'ocean.jpg'))).jpeg({ quality: 85, mozjpeg: true }).toFile(join(OUT, 'launch-ocean.jpg'))
   const description = {

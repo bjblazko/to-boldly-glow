@@ -428,7 +428,7 @@ the escape tower, the engines' cutoffs) are from the same report and the Apollo 
 
 The ground round the pad: aerial photographs of the USDA Farm Service Agency's National Agriculture
 Imagery Program (NAIP), fetched from the USGS National Map's image service
-(`packages/app/public/data/apollo11/launch-pad.jpg`, `launch-cape.jpg`), public domain as works of
+(`packages/app/public/data/apollo11/launch-pad.jpg`, `launch-cape.jpg`, `launch-region.jpg`), public domain as works of
 the US government; what was built after 1969 (the pad's fixed service structure, the Starship site,
 a hangar on the crawlerway, the Shuttle Landing Facility, a solar farm) covered with ground copied
 from beside it by `packages/data-pipeline/src/buildLaunchImagery.ts`. Florida and the sea

@@ -15,6 +15,11 @@
       "side": 25600
     },
     {
+      "name": "region",
+      "file": "launch-region.jpg",
+      "side": 128000
+    },
+    {
       "name": "coast",
       "file": "launch-coast.jpg",
       "west": -83.22161553392759,

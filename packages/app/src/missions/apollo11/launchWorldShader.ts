@@ -1,4 +1,6 @@
 import { launchCumulusWgsl } from './launchCumulusWgsl'
+import { launchSeaWgsl } from './launchSeaWgsl'
+import { launchGroundWgsl } from './launchGroundWgsl'
 
 // Uniform layout (must match launchWorld.ts's packing):
 //   [0..16)   inverseRotationViewProjection : mat4x4f (clip space back to a view ray, no translation)
@@ -12,7 +14,8 @@ import { launchCumulusWgsl } from './launchCumulusWgsl'
 //   [48..60)  padAxes  : the pad's east, north and up in Earth's own frame (three vec4f)
 //   [60..64)  misc     : x the mission time (s; the clouds drift), y how much of the sky is drawn,
 //                        zw the picture's size (pixels)
-export const LAUNCH_WORLD_FLOATS = 64
+//   [64..68)  more     : x the region's side (m)
+export const LAUNCH_WORLD_FLOATS = 68
 
 // The world round pad 39A while the Saturn V climbs from it: for every pixel's view ray, the ground
 // it meets on the curved Earth (four nested pictures, the finest on top), the air between - single
@@ -37,6 +40,7 @@ struct Uniforms {
   padNorth: vec4f,
   padUp: vec4f,
   misc: vec4f,
+  more: vec4f,
 };
 
 struct VertexOutput {
@@ -63,6 +67,7 @@ const SUN_COS: f32 = 0.999989;
 @group(0) @binding(5) var mapSampler: sampler;
 // The heaped clouds, drawn first at half the picture's size (fsHeaps), premultiplied.
 @group(0) @binding(6) var heapsMap: texture_2d<f32>;
+@group(0) @binding(7) var regionMap: texture_2d<f32>;
 
 @vertex
 fn vs(@builtin(vertex_index) vertexIndex: u32) -> VertexOutput {
@@ -105,47 +110,7 @@ fn upAt(p: vec3f) -> vec3f {
   return normalize(vec3f(p.xy, p.z + uni.eye.w));
 }
 
-// --- The ground's pictures ---
-
-fn fade(uv: vec2f, edge: f32) -> f32 {
-  let inside = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
-  return clamp(inside / edge, 0.0, 1.0);
-}
-
-fn metreUv(p: vec3f, side: f32) -> vec2f {
-  let e = p.x + uni.boxes.x;
-  let n = p.y + uni.boxes.y;
-  return vec2f(e / side + 0.5, 0.5 - n / side);
-}
-
-fn degreeUv(lonLat: vec2f, box: vec4f) -> vec2f {
-  return vec2f((lonLat.x - box.x) / (box.z - box.x), (box.w - lonLat.y) / (box.w - box.y));
-}
-
-// Longitude and latitude (degrees) under a point: the sphere's normal there turned into Earth's frame.
-fn lonLat(p: vec3f) -> vec2f {
-  let n = upAt(p);
-  let fixed = uni.padEast.xyz * n.x + uni.padNorth.xyz * n.y + uni.padUp.xyz * n.z;
-  return vec2f(atan2(fixed.y, fixed.x), asin(clamp(fixed.z, -1.0, 1.0))) * (180.0 / PI);
-}
-
-fn albedo(p: vec3f) -> vec3f {
-  let ll = lonLat(p);
-  let oceanUv = degreeUv(ll, uni.ocean);
-  let coastUv = degreeUv(ll, uni.coast);
-  let capeUv = metreUv(p, uni.boxes.w);
-  let padUv = metreUv(p, uni.boxes.z);
-  // Every picture sampled (uniform control flow), then laid finest on top.
-  let oceanColour = textureSample(oceanMap, mapSampler, oceanUv).rgb;
-  let coastColour = textureSample(coastMap, mapSampler, coastUv).rgb;
-  let capeColour = textureSample(capeMap, mapSampler, capeUv).rgb;
-  let padColour = textureSample(padMap, mapSampler, padUv).rgb;
-  // Beyond the satellite's picture: the open Atlantic's blue.
-  var colour = mix(vec3f(0.012, 0.03, 0.06), oceanColour, fade(oceanUv, 0.02));
-  colour = mix(colour, coastColour, fade(coastUv, 0.04));
-  colour = mix(colour, capeColour, fade(capeUv, 0.04));
-  return mix(colour, padColour, fade(padUv, 0.05));
-}
+${launchGroundWgsl}
 
 // --- The air ---
 
@@ -271,6 +236,7 @@ fn crossing(eye: vec3f, ray: vec3f, l: Layer, limit: f32) -> vec4f {
 }
 
 ${launchCumulusWgsl}
+${launchSeaWgsl}
 
 // --- All of it ---
 
@@ -284,10 +250,13 @@ fn ground(eye: vec3f, ray: vec3f, t: f32) -> vec3f {
   let up = upAt(p);
   let sun = uni.sun.xyz;
   let cosSun = max(dot(up, sun), 0.0);
-  let direct = extinction(toSunDepth(0.0, cosSun)) * cosSun * cloudShadow(p, t);
+  let shadow = cloudShadow(p, t);
+  let direct = extinction(toSunDepth(0.0, cosSun)) * cosSun * shadow;
   let sky = vec3f(0.09, 0.12, 0.17) * (0.3 + cosSun);
   // The pictures' colours are the ground's albedo near enough; a little darker under the haze.
-  return albedo(p) * (direct + sky) * uni.sun.w;
+  let colour = albedo(p);
+  let lit = colour.rgb * (direct + sky) * uni.sun.w;
+  return mix(lit, sea(p, ray, lit, shadow), colour.a);
 }
 
 fn overAll(front: vec4f, back: vec4f) -> vec4f {
@@ -311,7 +280,9 @@ fn fsHeaps(in: VertexOutput) -> @location(0) vec4f {
   let eye = uni.eye.xyz;
   let earth = shell(eye, ray, 0.0);
   let limit = select(1.0e9, earth.x, earth.x > 0.0);
-  let jitter = hash(in.position.xy);
+  // Interleaved gradient noise: the steps' offsets spread evenly over neighbouring pixels, which the
+  // soft enlarging below then evens out (a random offset leaves grain).
+  let jitter = fract(52.9829189 * fract(dot(in.position.xy, vec2f(0.06711056, 0.00583715))));
   let alto = heaps(eye, ray, ALTOCUMULUS, limit, jitter);
   let cu = heaps(eye, ray, CUMULUS, limit, jitter);
   return select(overAll(alto, cu), overAll(cu, alto), heightAt(eye) < CUMULUS.base);
@@ -319,7 +290,10 @@ fn fsHeaps(in: VertexOutput) -> @location(0) vec4f {
 
 @fragment
 fn fs(in: VertexOutput) -> @location(0) vec4f {
-  let heaped = textureSampleLevel(heapsMap, mapSampler, in.position.xy / uni.misc.zw, 0.0);
+  // The heaped clouds' half-size picture enlarged softly: four taps half a texel round.
+  let uv = in.position.xy / uni.misc.zw;
+  let texel = 1.0 / max(uni.misc.zw * 0.5, vec2f(1.0));
+  let heaped = (textureSampleLevel(heapsMap, mapSampler, uv + texel * vec2f(-0.6, -0.6), 0.0) + textureSampleLevel(heapsMap, mapSampler, uv + texel * vec2f(0.6, -0.6), 0.0) + textureSampleLevel(heapsMap, mapSampler, uv + texel * vec2f(-0.6, 0.6), 0.0) + textureSampleLevel(heapsMap, mapSampler, uv + texel * vec2f(0.6, 0.6), 0.0)) * 0.25;
   let ray = viewRay(in);
   let eye = uni.eye.xyz;
   let earth = shell(eye, ray, 0.0);

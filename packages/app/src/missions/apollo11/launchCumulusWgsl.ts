@@ -21,10 +21,10 @@ struct Heap {
 
 // The launch vehicle report: cumulus 1/10 at 2,400 ft, altocumulus 2/10 at 15,000 ft. Fair-weather
 // cumulus wider than they are tall, some 1-2 km across; altocumulus a thin sheet of small heaps.
-const CUMULUS = Heap(730.0, 1600.0, 2900.0, 0.14, 320.0, 48);
+const CUMULUS = Heap(730.0, 1900.0, 4500.0, 0.14, 380.0, 64);
 const ALTOCUMULUS = Heap(4570.0, 4950.0, 1100.0, 0.2, 180.0, 24);
-// Extinction inside a cloud (per m): its edge crisp over some tens of metres.
-const SIGMA: f32 = 0.014;
+// Extinction inside a cloud (per m): light goes some 150 m into it, its edges thin and soft.
+const SIGMA: f32 = 0.0065;
 const REACH: f32 = 55000.0;
 
 fn hash(p: vec2f) -> f32 {
@@ -76,26 +76,31 @@ fn heapCover(p: vec3f, l: Heap) -> f32 {
   let q0 = drifted(p, 1.0) / l.cell;
   // Warped a little: ragged outlines, not round ones.
   let q = q0 + (vec2f(noise(q0 * 1.7 + vec2f(9.1, 2.3)), noise(q0 * 1.7 + vec2f(4.7, 8.8))) - 0.5) * 0.45;
-  let n = noise(q) * 0.66 + fbmOf(q * 2.7 + vec2f(3.1, 7.7), 2) * 0.34;
-  let threshold = 0.5 + (0.5 - l.amount) * 0.72;
-  return (n - threshold) / 0.12;
+  // A coarser field under it: the clouds gathered in groups, big ones and small ones.
+  let groups = noise(q0 * 0.37 + vec2f(1.3, 6.2));
+  let n = noise(q) * 0.58 + fbmOf(q * 2.7 + vec2f(3.1, 7.7), 2) * 0.3 + groups * 0.12;
+  let threshold = 0.44 + (0.5 - l.amount) * 0.72 - 0.12 * groups;
+  return (n - threshold) / 0.16;
 }
 
-// The cloud's density at a point (0 to 1), given its cover there; with billows only where fine is true.
-fn heapDensity(p: vec3f, l: Heap, c: f32, fine: bool) -> f32 {
+// The cloud's density at a point (0 to 1), given its cover there; its billows as far as detail (0 to
+// 1) has them - none where a pixel is wider than they are (they would only flicker as grain).
+fn heapDensity(p: vec3f, l: Heap, c: f32, detail: f32) -> f32 {
   if (c <= 0.0) { return 0.0; }
   let f = (heightAt(p) - l.base) / (l.top - l.base);
   // A dome over a flat base, grown higher toward its middle.
   // Its crown in several heads of their own heights.
   let heads = 0.6 + 0.4 * noise(drifted(p, 1.0) / (l.cell * 0.3) + vec2f(4.4, 1.9));
   let crown = pow(clamp(c / 1.3, 0.0, 1.0), 0.8) * heads;
-  let shape = clamp(f / 0.04, 0.0, 1.0) * clamp((crown - f) / 0.25, 0.0, 1.0) * clamp(c * 6.0, 0.0, 1.0);
-  if (!fine || shape <= 0.0) { return shape; }
+  // Thinning out toward its sides and crown: soft edges, not a hard skin.
+  let shape = clamp(f / 0.05, 0.0, 1.0) * smoothstep(0.0, 0.4, crown - f) * smoothstep(0.0, 0.7, c);
+  if (detail <= 0.0 || shape <= 0.0) { return shape; }
   // The billows eat in from the outside, more higher up (the base stays flat).
   let q = vec3f(drifted(p, 1.0), p.z) / l.billow;
   // Sharpened: rounded lumps with clefts between them, the cauliflower of a cumulus's top.
   let b = smoothstep(0.25, 0.75, noise3(q) * 0.62 + noise3(q * 2.4 + vec3f(5.2, 1.3, 7.7)) * 0.38);
-  return clamp((shape - (1.0 - b) * (0.55 + 0.45 * clamp(f, 0.0, 1.0))) * 2.5, 0.0, 1.0);
+  let eaten = (1.0 - b) * (0.45 + 0.4 * clamp(f, 0.0, 1.0)) * detail;
+  return clamp((shape - eaten) * (1.0 + 0.8 * detail), 0.0, 1.0);
 }
 
 // What of the Sun's light reaches a point in a cloud, through the cloud toward it: the light that
@@ -104,7 +109,7 @@ fn heapSunlight(p: vec3f, l: Heap, sun: vec3f) -> f32 {
   let step = (l.top - l.base) * 0.15;
   let near = p + sun * step;
   let far = p + sun * step * 4.0;
-  let depth = heapDensity(near, l, heapCover(near, l), false) * step * 2.0 + heapDensity(far, l, heapCover(far, l), false) * step * 4.0;
+  let depth = heapDensity(near, l, heapCover(near, l), 0.0) * step * 2.0 + heapDensity(far, l, heapCover(far, l), 0.0) * step * 4.0;
   return exp(-SIGMA * depth) * 0.75 + exp(-SIGMA * 0.15 * depth) * 0.25;
 }
 
@@ -147,6 +152,8 @@ fn heaps(eye: vec3f, ray: vec3f, l: Heap, limit: f32, jitter: f32) -> vec4f {
   // The short steps on one grid along the ray, shifted by each pixel's own share of a step (jitter):
   // no slices in step with each other.
   let fine = max(l.billow * 0.33, span.x * 0.004);
+  // The billows fade as a pixel grows past them far off.
+  let detail = 1.0 - smoothstep(l.billow * 0.35, l.billow * 1.2, span.x * 0.0012);
   let origin = span.x + jitter * fine;
   var t = origin;
   var inColumn = false;
@@ -167,11 +174,12 @@ fn heaps(eye: vec3f, ray: vec3f, l: Heap, limit: f32, jitter: f32) -> vec4f {
     done = t;
     let c = heapCover(p, l);
     if (c <= 0.0) { inColumn = false; continue; }
-    let d = heapDensity(p, l, c, true) * shown;
+    let d = heapDensity(p, l, c, detail) * shown;
     if (d > 0.003) {
       let f = clamp((heightAt(p) - l.base) / (l.top - l.base), 0.0, 1.0);
-      let sky = vec3f(0.07, 0.095, 0.14) * uni.sun.w * (0.3 + 0.7 * f);
-      let bounce = vec3f(0.025, 0.028, 0.022) * uni.sun.w * (1.0 - f);
+      // The sky's light from above: little under a cloud's flat base, which shows grey.
+      let sky = vec3f(0.07, 0.095, 0.14) * uni.sun.w * (0.15 + 0.85 * f * f);
+      let bounce = vec3f(0.02, 0.024, 0.02) * uni.sun.w * (1.0 - f);
       let lit = sunColour * heapSunlight(p, l, sun) * forward + sky + bounce;
       let s = exp(-d * SIGMA * fine);
       light += through * lit * (1.0 - s);

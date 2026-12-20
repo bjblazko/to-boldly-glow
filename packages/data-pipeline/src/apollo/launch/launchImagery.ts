@@ -2,6 +2,8 @@
 // launchWorld.ts lays them on the curved ground, the finest on top):
 //   pad    3.2 km square, ~0.8 m a pixel  USDA NAIP aerial photographs (USGS NAIP Plus service)
 //   cape   25.6 km square, ~6 m           the same
+//   region 128 km square, ~31 m           the same: sharp and cloud-free as far as the climb sees
+//                                         (the satellite's 250 m smear into blurs seen slantwise)
 //   coast  512 km square, 250 m           NASA GIBS, MODIS Terra corrected reflectance, 16 July 2019
 //   ocean  48 x 24 degrees, ~1.3 km       NASA GIBS, Blue Marble Next Generation (July, cloud free)
 // The ocean is not MODIS's day: over 48 degrees its mosaic is put together from passes some 100
@@ -36,7 +38,7 @@ export interface DegreeBox {
 }
 
 export interface Picture {
-  name: 'pad' | 'cape' | 'coast' | 'ocean'
+  name: 'pad' | 'cape' | 'region' | 'coast' | 'ocean'
   box: MetreBox | DegreeBox
   // Of a satellite picture: the GIBS layer and its day (none: a layer of no one day).
   layer?: { name: string; time?: string }
@@ -49,6 +51,7 @@ const half = (side: number) => ({ latitude: side / 2 / METRES_PER_DEGREE.latitud
 export const PICTURES: Picture[] = [
   { name: 'pad', box: { kind: 'metres', side: 3200, pixels: 4096 } },
   { name: 'cape', box: { kind: 'metres', side: 25_600, pixels: 4096 } },
+  { name: 'region', box: { kind: 'metres', side: 128_000, pixels: 4096 } },
   ...(() => {
     const coast = half(512_000)
     return [{ name: 'coast' as const, box: { kind: 'degrees' as const, west: PAD.longitude - coast.longitude, south: PAD.latitude - coast.latitude, east: PAD.longitude + coast.longitude, north: PAD.latitude + coast.latitude, width: 2048, height: 2048 }, layer: MODIS_DAY }]
