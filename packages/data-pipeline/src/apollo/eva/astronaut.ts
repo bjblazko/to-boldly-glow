@@ -32,22 +32,22 @@ function ribs(from: number, to: number, { count, radius, depth }: { count: numbe
 
 function thigh(side: Side): MeshPrimitive[] {
   const [knee, hip] = [JOINT.knee[1], JOINT.hip[1]]
-  return [sleeve(side, 'hip', [[0.088, knee + 0.04], [0.095, knee + 0.12], [0.104, hip - 0.16], [0.11, hip - 0.04], [0.1, hip + 0.02]]), ...pocket(side)]
+  return [sleeve(side, 'hip', [[0.1, knee + 0.04], [0.11, knee + 0.12], [0.124, hip - 0.16], [0.13, hip - 0.05], [0.115, hip + 0.02]]), ...pocket(side)]
 }
 
 // The thigh's utility pocket on the left leg, a flap on the right.
 function pocket(side: Side): MeshPrimitive[] {
   const [x, , z] = joint('hip', side)
-  return boxMesh([x + (side === 0 ? 0.02 : -0.02), JOINT.hip[1] - 0.24, z + 0.09], [0.12, 0.16, 0.04], evaLook('convolute'))
+  return boxMesh([x + (side === 0 ? 0.02 : -0.02), JOINT.hip[1] - 0.24, z + 0.11], [0.12, 0.16, 0.04], evaLook('convolute'))
 }
 
 // The shin, its lower half grey with the dust kicked up.
 function shin(side: Side): MeshPrimitive[] {
   const [ankle, knee] = [JOINT.ankle[1], JOINT.knee[1]]
   const dusty = ankle + (knee - ankle) * 0.45
-  const profile: ProfilePoint[] = [[0.0855, dusty], [0.088, knee - 0.18], ...ribs(knee - 0.1, knee + 0.08, { count: 3, radius: 0.088, depth: 0.012 }), [0.09, knee + 0.1]]
-  const dust: ProfilePoint[] = [[0.072, ankle + 0.02], [0.08, ankle + 0.1], [0.0855, dusty]]
-  return [sleeve(side, 'knee', profile), sleeve(side, 'knee', dust, evaLook('dust')), ballMesh(joint('knee', side), 0.09, suit(), { segments: 12 })]
+  const profile: ProfilePoint[] = [[0.0955, dusty], [0.1, knee - 0.18], ...ribs(knee - 0.1, knee + 0.08, { count: 3, radius: 0.1, depth: 0.012 }), [0.102, knee + 0.1]]
+  const dust: ProfilePoint[] = [[0.08, ankle + 0.02], [0.088, ankle + 0.1], [0.0955, dusty]]
+  return [sleeve(side, 'knee', profile), sleeve(side, 'knee', dust, evaLook('dust')), ballMesh(joint('knee', side), 0.102, suit(), { segments: 12 })]
 }
 
 // The lunar overshoe: its white upper, the tongue strap, the ribbed blue-grey sole.
@@ -57,11 +57,11 @@ function foot(side: Side): MeshPrimitive[] {
   const middle = z + (SOLE.heel + SOLE.toe) / 2
   const length = SOLE.toe - SOLE.heel
   return [
-    ...boxMesh([x, sole + 0.065, middle], [0.135, 0.1, length - 0.02], evaLook('boot')),
-    ...boxMesh([x, sole + 0.12, z + 0.0], [0.12, 0.08, 0.14], evaLook('boot')),
-    ballMesh([x, sole + 0.07, z + SOLE.toe - 0.04], 0.068, evaLook('boot'), { scaleY: 0.8, segments: 10 }),
-    ...boxMesh([x, sole + 0.012, middle], [0.15, 0.024, length + 0.01], evaLook('sole')),
-    ...boxMesh([x, y + 0.02, z], [0.16, 0.035, 0.17], evaLook('convolute')),
+    ...boxMesh([x, sole + 0.065, middle], [0.165, 0.11, length - 0.02], evaLook('boot')),
+    ...boxMesh([x, sole + 0.12, z + 0.0], [0.16, 0.09, 0.16], evaLook('boot')),
+    ballMesh([x, sole + 0.07, z + SOLE.toe - 0.04], 0.08, evaLook('boot'), { scaleY: 0.75, segments: 10 }),
+    ...boxMesh([x, sole + 0.012, middle], [0.18, 0.024, length + 0.01], evaLook('sole')),
+    ...boxMesh([x, y + 0.02, z], [0.19, 0.035, 0.19], evaLook('convolute')),
   ]
 }
 
@@ -107,13 +107,27 @@ function glove(side: Side): MeshPrimitive[] {
 // backpack and its purge system, the chest's control box, the hoses.
 function body(): MeshPrimitive[] {
   const look = suit()
-  const trunk = placedLathe([[0.03, 0.8], [0.16, 0.82], [0.2, 0.92], [0.205, 1.05], [0.215, 1.25], [0.21, 1.38], [0.17, 1.5], [0.1, 1.55], [0.04, 1.57]], [0, 0.01], 0, { texture: look.texture, uv: () => look.uv, segments: 20 })
+  const round = placedLathe([[0.03, 0.8], [0.17, 0.82], [0.21, 0.92], [0.195, 1.04], [0.205, 1.22], [0.215, 1.36], [0.18, 1.48], [0.1, 1.55], [0.04, 1.57]], [0, 0.01], 0, { texture: look.texture, uv: () => look.uv, segments: 20 })
+  const trunk = flattened(round, TRUNK_DEPTH)
   return [trunk, ...[0, 1].flatMap((side) => thighTop(side as Side)), ...helmet(), ...pack(), ...chest()]
+}
+
+// The trunk broader than deep (some 43 by 31 cm, the suit over the chest): a round body squeezed
+// front to back about its axis.
+const TRUNK_DEPTH = 0.72
+function flattened(primitive: MeshPrimitive, depth: number): MeshPrimitive {
+  const positions = Float32Array.from(primitive.positions, (value, i) => (i % 3 === 2 ? 0.01 + (value - 0.01) * depth : value))
+  const normals = Float32Array.from(primitive.normals, (value, i) => (i % 3 === 2 ? value / depth : value))
+  for (let i = 0; i < normals.length; i += 3) {
+    const length = Math.hypot(normals[i], normals[i + 1], normals[i + 2]) || 1
+    for (let k = 0; k < 3; k++) normals[i + k] /= length
+  }
+  return { ...primitive, positions, normals }
 }
 
 // Where each leg meets the trunk: a round hip, so the thigh turns inside it.
 function thighTop(side: Side): MeshPrimitive[] {
-  return [ballMesh(joint('hip', side), 0.11, suit(), { segments: 12 })]
+  return [ballMesh(joint('hip', side), 0.125, suit(), { segments: 12 })]
 }
 
 const HELMET: Point = [0, 1.69, 0.04]
@@ -131,7 +145,7 @@ function helmet(): MeshPrimitive[] {
 function pack(): MeshPrimitive[] {
   const look = evaLook('convolute')
   const piece = (from: Point, to: Point) => strutMesh(from, to, { radius: 0.016, texture: look.texture, uv: look.uv, sides: 6 })
-  const strap = (side: number) => [piece([side * 0.13, 1.47, -0.17], [side * 0.13, 1.56, 0]), piece([side * 0.13, 1.56, 0], [side * 0.12, 1.42, 0.19])]
+  const strap = (side: number) => [piece([side * 0.13, 1.47, -0.17], [side * 0.13, 1.56, 0]), piece([side * 0.13, 1.56, 0], [side * 0.12, 1.42, 0.16])]
   return [
     ...strap(1),
     ...strap(-1),
@@ -145,13 +159,13 @@ function pack(): MeshPrimitive[] {
 // The remote control unit on the chest, and the hoses from the backpack to the suit's connectors
 // (oxygen in blue, out red).
 function chest(): MeshPrimitive[] {
-  const hose = (side: number, look: Look): MeshPrimitive => strutMesh([side * 0.17, 1.38, -0.16], [side * 0.11, 1.1, 0.2], { radius: 0.02, texture: look.texture, uv: look.uv, sides: 8 })
+  const hose = (side: number, look: Look): MeshPrimitive => strutMesh([side * 0.17, 1.38, -0.16], [side * 0.11, 1.1, 0.15], { radius: 0.02, texture: look.texture, uv: look.uv, sides: 8 })
   return [
-    ...boxMesh([0, 1.31, 0.25], [0.24, 0.12, 0.11], evaLook('metal')),
-    ...boxMesh([0, 1.34, 0.31], [0.2, 0.06, 0.012], evaLook('black')),
+    ...boxMesh([0, 1.31, 0.21], [0.24, 0.12, 0.1], evaLook('metal')),
+    ...boxMesh([0, 1.34, 0.265], [0.2, 0.06, 0.012], evaLook('black')),
     hose(1, evaLook('hoseBlue')),
     hose(-1, evaLook('hoseRed')),
-    ...[1, -1].map((side) => moved(ballMesh([0, 0, 0], 0.028, evaLook(side > 0 ? 'hoseBlue' : 'hoseRed'), { segments: 8 }), [side * 0.11, 1.1, 0.205])),
+    ...[1, -1].map((side) => moved(ballMesh([0, 0, 0], 0.028, evaLook(side > 0 ? 'hoseBlue' : 'hoseRed'), { segments: 8 }), [side * 0.11, 1.1, 0.155])),
   ]
 }
 
