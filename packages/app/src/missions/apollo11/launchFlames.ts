@@ -16,6 +16,9 @@ const TRENCH_ENDS = { north: 45, south: -95 }
 const MOUTH_M = HARDSTAND_M - 8
 const WIND_NORTH = 3.3
 const SOOT: [number, number, number] = [0.42, 0.37, 0.33]
+// How long the eye smears a moving flame over (s): the jet a streak along its way (APPROX: a film's
+// half-open shutter at 24 frames, and the glow's afterimage).
+const SMEAR = 0.16
 
 interface Stream {
   // How many puffs it has, how long each burns (s) and its first seed (their billows' patterns).
@@ -46,7 +49,7 @@ function trench(north: boolean, seed: number): Stream {
   // The deflector's wedge splits the exhaust; the north side the larger share (as the smoke has it).
   const share = north ? 1 : 0.85
   return {
-    puffs: 70,
+    puffs: 110,
     life: 1.7,
     seed,
     strength: (get) => intoTrench(get) * share,
@@ -56,13 +59,13 @@ function trench(north: boolean, seed: number): Stream {
       const rise = 1 + age * age * (4 + r[2] * 4)
       return [aside, end + (north ? out : -out) + WIND_NORTH * age, MOUTH_M + rise]
     },
-    size: (age) => 6 + 20 * Math.pow(age, 0.8),
+    size: (age) => 4 + 17 * Math.pow(age, 0.9),
   }
 }
 
 // After liftoff the exhaust strikes the deck round its hole and spreads out over it.
 const deck: Stream = {
-  puffs: 60,
+  puffs: 90,
   life: 0.9,
   seed: 1000,
   strength: (get) => smooth(LIFTOFF, LIFTOFF + 1.2, get) * (1 - smooth(LIFTOFF + 3, LIFTOFF + 8, get)),
@@ -71,7 +74,7 @@ const deck: Stream = {
     const out = 6 + thrown(45 + r[1] * 20, age, 0.6)
     return [Math.sin(angle) * out, Math.cos(angle) * out, LAUNCHER_DECK_M + 1.5 + age * (3 + r[2] * 4)]
   },
-  size: (age) => 3 + 12 * Math.pow(age, 0.8),
+  size: (age) => 2 + 10 * Math.pow(age, 0.9),
 }
 
 export const STREAMS: Stream[] = [trench(true, 800), trench(false, 900), deck]
@@ -92,11 +95,13 @@ function flamePuff(stream: Stream, j: number, get: number): Puff | null {
   if (born < IGNITION || strength <= 0.01) return null
   const r = numbers(stream.seed + j)
   const [east, north, up] = stream.place(age, r)
+  const [e1, n1, u1] = stream.place(age + SMEAR, r)
   const left = 1 - age / stream.life
   // Fire hot at the mouth, burning out as it slows and cools; turning to soot behind.
   const fire = Math.pow(left, 1.5) * strength
   const cover = Math.min(1, age / 0.05) * (0.85 - 0.25 * (1 - left)) * strength * Math.min(1, left * 4)
-  return { at: [-east, up - LAUNCHER_BOTTOM_M, north], size: stream.size(age) * (0.8 + r[2] * 0.4), colour: SOOT, cover, fire, seed: stream.seed + j }
+  const streak: [number, number, number] = [-(e1 - east), u1 - up, n1 - north]
+  return { at: [-east, up - LAUNCHER_BOTTOM_M, north], size: stream.size(age) * (0.8 + r[2] * 0.4), colour: SOOT, cover, fire, seed: stream.seed + j, streak }
 }
 
 // The fire's puffs at a mission time.

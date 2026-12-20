@@ -28,6 +28,7 @@ struct Uniforms {
   sun: vec4f,
   places: array<vec4f, ${MAX_PUFFS}>,
   colours: array<vec4f, ${MAX_PUFFS}>,
+  // x its fire, y its seed, zw its streak across the screen's plane (m along right and up).
   fires: array<vec4f, ${MAX_PUFFS}>,
 }
 
@@ -42,6 +43,9 @@ struct VertexOutput {
   // Its distance from the camera along the view (m), and its size.
   @location(3) eye: f32,
   @location(4) @interpolate(flat) size: f32,
+  // How much longer than wide it is drawn (a streak along its way), and that way on the screen.
+  @location(5) @interpolate(flat) long: f32,
+  @location(6) @interpolate(flat) along: vec2f,
 }
 
 @vertex
@@ -50,8 +54,18 @@ fn vs(@builtin(vertex_index) vertexIndex: u32, @builtin(instance_index) instance
   let corner = corners[vertexIndex];
   let p = uni.places[instance];
   let distance = max(length(p.xyz), 0.001);
+  // Its streak across the screen's plane: the quad drawn out along it, its middle the streak's.
+  let onScreen = uni.fires[instance].zw;
+  let reach = length(onScreen);
+  let along = select(vec2f(1.0, 0.0), onScreen / max(reach, 1e-4), reach > 1e-3);
+  let across = vec2f(-along.y, along.x);
+  let long = 1.0 + reach * 0.5 / p.w;
+  let screen = along * corner.x * long + across * corner.y;
+  let middle = p.xyz + (uni.right.xyz * onScreen.x + uni.up.xyz * onScreen.y) * 0.5;
   var out: VertexOutput;
-  out.position = uni.viewProjection * vec4f(p.xyz + (uni.right.xyz * corner.x + uni.up.xyz * corner.y) * p.w, 1.0);
+  out.position = uni.viewProjection * vec4f(middle + (uni.right.xyz * screen.x + uni.up.xyz * screen.y) * p.w, 1.0);
+  out.long = long;
+  out.along = along;
   out.eye = out.position.w;
   out.size = p.w;
   // Gone soft as the camera comes into it: never a cloud's rim swept across the picture.
@@ -92,14 +106,16 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
   if (r2 >= 1.0) { discard; }
   // Its own pattern, turned and moved by its seed.
   let seed = uni.fires[in.index].y;
-  let turn = seed * 2.39996;
+  // A streak's billows drawn out along it (the blur), a ball's turned by its seed.
+  let turn = seed * 2.39996 * step(in.long, 1.05);
   let c = mat2x2f(cos(turn), sin(turn), -sin(turn), cos(turn)) * in.corner;
-  let q = c * 2.4 + vec2f(seed * 7.31, seed * 3.17);
+  let q = vec2f(c.x * 2.4 / mix(1.0, in.long, 0.8), c.y * 2.4) + vec2f(seed * 7.31, seed * 3.17);
   let n = billows(q);
   // The lumps lean the surface: the sides toward the Sun of each brighter, the others in shade.
   let e = 0.08;
   let slope = vec2f(billows(q + vec2f(e, 0.0)) - n, billows(q + vec2f(0.0, e)) - n) / e;
-  let ball = vec2f(in.corner.x, in.corner.y) + slope * 0.35;
+  let local = in.corner + slope * 0.35;
+  let ball = in.along * local.x + vec2f(-in.along.y, in.along.x) * local.y;
   let normal = normalize(uni.right.xyz * ball.x + uni.up.xyz * ball.y + uni.toward.xyz * sqrt(max(1.0 - r2, 0.05)));
   let sunlit = max(dot(normal, uni.sun.xyz), 0.0);
   let light = uni.sun.w * (0.36 + 0.85 * sunlit) * (0.8 + 0.4 * n);
@@ -108,7 +124,8 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
   // Thick in the middle, broken into billows toward the rim.
   let density = (1.0 - r2) * 1.1 + (n - 0.5) * 1.2;
   let edge = smoothstep(0.08, 0.5, density);
-  let alpha = colour.a * edge * in.near * soft(in);
+  // A streak's light spread over its length: thinner the longer it is drawn.
+  let alpha = colour.a * edge * in.near * soft(in) / sqrt(in.long);
   // The fire glows in its billows, hottest in their thick, yellower there.
   let hot = clamp(density - 0.15, 0.0, 1.0) * (0.3 + 1.4 * n * n);
   // Saturated: far brighter and the picture's tone curve burns it out to white.
@@ -116,6 +133,13 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
   return vec4f((colour.rgb * light * (1.0 - fire) + flame) * alpha, alpha);
 }
 `
+
+// A frame's turn without its move: for ways, not places.
+function turnOnly(frame: mat4): mat4 {
+  const turn = mat4.clone(frame)
+  turn[12] = turn[13] = turn[14] = 0
+  return turn
+}
 
 export class LaunchExhaustRenderer {
   private count = 0
@@ -148,7 +172,9 @@ export class LaunchExhaustRenderer {
     placed.slice(0, MAX_PUFFS).forEach(({ puff, at }, i) => {
       values.set([at[0], at[1], at[2], puff.size], base + i * 4)
       values.set([...puff.colour, puff.cover], base + (MAX_PUFFS + i) * 4)
-      values.set([puff.fire, puff.seed ?? 0, 0, 0], base + (2 * MAX_PUFFS + i) * 4)
+      const streak = puff.streak ? vec3.transformMat4(vec3.create(), puff.streak, turnOnly(world)) : [0, 0, 0]
+      const across = [view[0] * streak[0] + view[4] * streak[1] + view[8] * streak[2], view[1] * streak[0] + view[5] * streak[1] + view[9] * streak[2]]
+      values.set([puff.fire, puff.seed ?? 0, across[0], across[1]], base + (2 * MAX_PUFFS + i) * 4)
     })
     this.count = Math.min(placed.length, MAX_PUFFS)
     writeUniforms(this.device, this.uniforms, values)

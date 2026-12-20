@@ -18,6 +18,9 @@ export interface Puff {
   fire: number
   // Which it is, the same from frame to frame: its billows' pattern (launchExhaustRenderer.ts).
   seed?: number
+  // How far it moves while the eye takes it in (m, the launcher's frame): a fast one drawn as a
+  // streak along its way - the jet's blur - not a ball.
+  streak?: [number, number, number]
 }
 
 const SMOKE_PUFFS = 720
