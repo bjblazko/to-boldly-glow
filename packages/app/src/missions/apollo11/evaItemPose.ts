@@ -1,4 +1,4 @@
-import { mat4 } from 'gl-matrix'
+import { mat4, vec3 } from 'gl-matrix'
 import { CARRY_AT, ITEM_MOTION, itemState, PART_OF, type ItemPart } from './evaItemMotion'
 import type { EvaItem } from './evaTimeline'
 
@@ -45,13 +45,12 @@ function partPose(part: ItemPart, get: number, places: ItemPlaces): mat4 | null 
   const standing = mat4.multiply(mat4.create(), mat4.multiply(mat4.create(), frame, local), inverse)
   const carrier = state.held > 0 ? places.crewPlace(ITEM_MOTION[item].carrier, get) : null
   if (!carrier) return standing
-  const held = mat4.multiply(mat4.create(), mat4.translate(mat4.create(), carrier, CARRY_AT[item]), local)
-  return blend(standing, mat4.multiply(held, held, inverse), state.held)
-}
-
-// Between two placements (set down over a few seconds; nearly the same turn).
-function blend(a: mat4, b: mat4, f: number): mat4 {
-  return mat4.fromValues(...(Array.from(a, (value, i) => value + (b[i] - value) * f) as Parameters<typeof mat4.fromValues>))
+  // Carried: the same thing, turned as it will stand, only moved to the carrier's hands - set
+  // down, it is lowered and let go of where he stands, no turn between.
+  const hands = vec3.transformMat4(vec3.create(), CARRY_AT[item], carrier)
+  const foot = vec3.transformMat4(vec3.create(), [0, 0, 0], frame)
+  const away = vec3.scale(vec3.create(), vec3.subtract(vec3.create(), hands, foot), state.held)
+  return mat4.multiply(mat4.create(), mat4.fromTranslation(mat4.create(), away), standing)
 }
 
 function rows(m: mat4): Float32Array {

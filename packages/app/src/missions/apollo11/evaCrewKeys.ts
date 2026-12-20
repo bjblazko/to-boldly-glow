@@ -17,6 +17,18 @@ const FLAG_SIDE = { armstrong: [-9.4, 2.4] as Spot, aldrin: [-7.6, 2.0] as Spot 
 const TO_CAMERA = 345
 // The equipment bay (MESA) left of the ladder, and the plaque on the ladder's leg.
 const MESA: Spot = [-3.5, 1.7]
+// Where the carrier stands to set a thing down (evaTimeline.ts's ITEM_PLACES, as far in
+// front of him as he carries it), facing `bearing`: the thing lowered straight down from his hands.
+function settingDown(place: Spot, reach: number, bearing: number): Spot {
+  const r = (bearing * Math.PI) / 180
+  return [place[0] - reach * Math.sin(r), place[1] - reach * Math.cos(r)]
+}
+const TV_DOWN = settingDown([-11, 12], 0.55, 315)
+const FLAG_AT: Spot = [-8.5, 3]
+const AT_STAFF = { armstrong: settingDown(FLAG_AT, 0.42, 90), aldrin: settingDown(FLAG_AT, 0.56, 270) }
+const SWC_DOWN = settingDown([-3.5, 5], 0.42, 90)
+const PSEP_DOWN = settingDown([-7, -26], 0.55, 180)
+const LRRR_DOWN = settingDown([-3, -21], 0.5, 270)
 const PLAQUE = { armstrong: [-5.3, 0.9] as Spot, aldrin: [-5.5, -0.5] as Spot }
 
 export const ARMSTRONG: Key[] = [
@@ -45,13 +57,13 @@ export const ARMSTRONG: Key[] = [
   // The TV camera off the equipment bay, out on its cable to where it watched the rest.
   { get: T(109, 53, 30), at: MESA, facing: 90, act: 'reach' },
   { get: T(109, 55), at: MESA, facing: 270, pose: 'carry' },
-  { get: T(109, 59, 40), at: [-11, 11.3], facing: 150, act: 'level' },
+  { get: T(109, 59, 40), at: TV_DOWN, facing: 315, act: 'level' },
   { get: T(110, 1, 20), at: [-8, 5], facing: 200, act: 'look' },
   // The flag from the ladder, its staff pushed into the ground with Aldrin, the crossbar pulled out.
   { get: T(110, 8), at: [-4.9, 0.9], facing: 90, act: 'reach' },
   { get: T(110, 8, 30), at: [-4.9, 0.9], facing: 270, pose: 'carry' },
-  { get: T(110, 9, 10), at: FLAG_SIDE.armstrong, facing: 90, act: 'plant' },
-  { get: T(110, 10, 5), at: FLAG_SIDE.armstrong, facing: 90, act: 'extend' },
+  { get: T(110, 9, 10), at: AT_STAFF.armstrong, facing: 90, act: 'plant' },
+  { get: T(110, 10, 5), at: AT_STAFF.armstrong, facing: 90, act: 'extend' },
   { get: T(110, 10, 35), at: FLAG_SIDE.armstrong, facing: 100 },
   // Aldrin's salute, photographed.
   { get: T(110, 10, 48), at: [-9.6, 4.4], facing: 150, act: 'photo' },
@@ -66,7 +78,7 @@ export const ARMSTRONG: Key[] = [
   { get: T(110, 48), at: [2.5, -3], facing: 220, act: 'reach' },
   { get: T(110, 55, 30), at: [2.5, -3], facing: 200, pose: 'carry' },
   // The laser reflector set down and levelled ("the level of alignment appears to be good").
-  { get: T(110, 59, 3), at: [-2.6, -20.2], facing: 270, act: 'level' },
+  { get: T(110, 59, 3), at: LRRR_DOWN, facing: 270, act: 'level' },
   { get: T(111, 5), at: [-5, -15], facing: 180, act: 'scoop' },
   { get: T(111, 20), at: [-5, -15], facing: 200, act: 'photo' },
   { get: T(111, 34), at: [-5, -15], act: 'look' },
@@ -91,11 +103,11 @@ export const ALDRIN: Key[] = [
   // The solar wind collector: its staff pushed into the ground, its foil unrolled toward the Sun.
   { get: T(110, 2), at: [-3.4, 1.9], facing: 90, act: 'reach' },
   { get: T(110, 2, 30), at: [-3.4, 1.9], facing: 0, pose: 'carry' },
-  { get: T(110, 3, 30), at: [-3.6, 4.4], facing: 90, act: 'plant' },
-  { get: T(110, 4), at: [-3.6, 4.4], facing: 90, act: 'extend' },
+  { get: T(110, 3, 30), at: SWC_DOWN, facing: 90, act: 'plant' },
+  { get: T(110, 4), at: SWC_DOWN, facing: 90, act: 'extend' },
   { get: T(110, 4, 30), at: [-4.5, 3.2], facing: 250, act: 'look' },
-  { get: T(110, 9, 25), at: FLAG_SIDE.aldrin, facing: 270, act: 'plant' },
-  { get: T(110, 10, 5), at: FLAG_SIDE.aldrin, facing: 270, act: 'extend' },
+  { get: T(110, 9, 25), at: AT_STAFF.aldrin, facing: 270, act: 'plant' },
+  { get: T(110, 10, 5), at: AT_STAFF.aldrin, facing: 270, act: 'extend' },
   { get: T(110, 10, 35), at: FLAG_SIDE.aldrin, facing: 290 },
   { get: T(110, 10, 50), at: FLAG_SIDE.aldrin, pose: 'salute', facing: 290 },
   { get: T(110, 11, 10), at: FLAG_SIDE.aldrin, facing: 290, act: 'look' },
@@ -116,7 +128,7 @@ export const ALDRIN: Key[] = [
   { get: T(110, 52, 30), at: [3.2, -2], facing: 120, act: 'reach' },
   { get: T(110, 54), at: [3.2, -2], facing: 220, pose: 'carry' },
   // The seismometer set down and levelled by eye ("press on if you think it looks level").
-  { get: T(110, 55, 30), at: [-6.3, -25], facing: 180, act: 'level' },
+  { get: T(110, 55, 30), at: PSEP_DOWN, facing: 180, act: 'level' },
   // The core tubes, driven in with a hammer.
   { get: T(111, 8, 30), at: [-4, -12], facing: 0, act: 'hammer' },
   { get: T(111, 20, 11), at: [-3.6, 4.4], facing: 90, act: 'reach' },

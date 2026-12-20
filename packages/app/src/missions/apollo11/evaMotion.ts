@@ -57,7 +57,7 @@ function hopping(travelled: number): FigurePose {
   const u = (travelled / HOP) % 1
   const air = u > 0.15 && u < 0.85 ? Math.sin((Math.PI * (u - 0.15)) / 0.7) : 0
   const leg: Limb = { flex: 0.12 + 0.12 * Math.cos(TAU * u), spread: 0.1, bend: 0.62 - 0.45 * air, toe: 0.25 * air }
-  const arm: Limb = { flex: 0.35 + 0.25 * air, spread: 0.25, bend: 0.75 }
+  const arm: Limb = { flex: 0.35 + 0.12 * air, spread: 0.24, bend: 0.75 }
   return { lift: 0.26 * air, lean: 0.24, sway: 0, turn: 0, legs: [leg, leg], arms: [arm, arm] }
 }
 

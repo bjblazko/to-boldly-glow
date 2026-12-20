@@ -26,7 +26,6 @@ const takes = (...specs: ShotSpec[]): PlannedShot[] => specs.map((spec) => ({ sp
 const LADDER_FOOT: Vec3 = [-4.8, 0, 1.2]
 const PLAQUE: Vec3 = [-4.9, 0.2, 1.0]
 const AT_FLAG: Vec3 = [-8.5, 2.6, 1.3]
-const AT_SWC: Vec3 = [-3.6, 4.8, 0.9]
 const AT_LRRR: Vec3 = [-3.5, -20.8, 0.8]
 // The two by the flag, seen from low down: over their heads the black sky.
 const LOOKING_UP_AT_FLAG: Vec3 = [-8.5, 2.8, 2.1]
@@ -83,15 +82,13 @@ export const FLAG: StationShots = {
     follow('normal', [-3, -6, 1.6], ['armstrong', 1.1], [-0.25, 0.05]),
   ),
   pinned: [
-    // The foil unrolled toward the Sun.
-    beat(T(110, 3, 25), T(110, 4, 25), at('wide', [-7, 6.5, 1.4], AT_SWC)),
     // The flag carried out, pushed in, its crossbar pulled out; Aldrin's salute.
     beat(T(110, 8, 40), T(110, 9, 30), moving(follow('normal', [-12, -1, 1.6], ['armstrong', 1.2], [0.2, 0.05]), [-12, 1.5, 1.6])),
     beat(T(110, 9, 30), T(110, 10, 30), at('normal', [-8.2, 9, 1.6], AT_FLAG)),
     beat(T(110, 10, 30), T(110, 11, 5), at('normal', [-4, 10, 1.6], AT_FLAG)),
     // Aldrin showing how to move, as the TV camera saw him, then tracked from the side.
     beat(T(110, 13, 5), T(110, 13, 50), follow('normal', [-11.2, 12.4, 1.2], ['aldrin', 1])),
-    beat(T(110, 13, 50), T(110, 14, 15), follow('tele', [2, 10, 1.6], ['aldrin', 1], [0.2, 0.05])),
+    beat(T(110, 13, 50), T(110, 14, 5), follow('tele', [2, 10, 1.6], ['aldrin', 1], [0.2, 0.05])),
     // The President's call: the two by the flag, Earth over them, the TV camera's view.
     beat(T(110, 16, 5), T(110, 16, 40), at('wide', [-1, 12, 1.7], AT_FLAG)),
     beat(T(110, 16, 40), T(110, 17, 15), at('ultraWide', [-12.5, -1.5, 0.5], LOOKING_UP_AT_FLAG)),
@@ -117,8 +114,5 @@ export const EXPERIMENTS: StationShots = {
     // Levelling it ("press on if you think it looks level"), then both small beside Eagle.
     beat(T(111, 4, 18), T(111, 4, 50), follow('normal', [-4.5, -28, 1.2], ['aldrin', 0.7], [-0.2, 0])),
     beat(T(111, 4, 50), T(111, 5, 25), at('wide', [-10, -31, 1.7], [-3, -14, 1])),
-    // Back up the ladder, Aldrin and then Armstrong.
-    beat(T(111, 27, 15), T(111, 28, 40), follow('normal', [-10, -3, 1.6], ['aldrin', 1])),
-    beat(T(111, 38), T(111, 39, 13), moving(follow('wide', [-8, 3, 1.4], ['armstrong', 1.2]), [-9, 1, 1.6])),
   ],
 }
