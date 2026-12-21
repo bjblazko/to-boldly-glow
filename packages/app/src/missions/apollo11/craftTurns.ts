@@ -7,6 +7,7 @@ import type { CraftCast } from './craftChoreography'
 import { siteWest } from './siteGround'
 import { launchAttitude } from './launchAttitude'
 import { padFrame } from './launchSite'
+import { ORBIT_INSERTION, S_IVB_CUTOFF } from './launchCast'
 
 // How Columbia and Eagle are turned at the scene's moment (model frame to the scene's), for the
 // renderer and the shots alike: Eagle close by Columbia (the undocking, the last approach) is
@@ -21,8 +22,7 @@ export function craftTurns(scene: Apollo11Scene, cast: CraftCast): CraftTurns {
   const [motion, eagleMotion] = [scene.motion('columbia'), scene.motion('eagle')]
   const [columbiaKm, eagleKm] = [scene.craftKm('columbia'), scene.craftKm('eagle')]
   const motionAt = (get: number) => scene.motionAt('columbia', get)
-  const climb = scene.ascent()
-  const launch = climb ? launchAttitude(padFrame(scene.get), climb, scene.get) : undefined
+  const launch = launchTurn(scene)
   const columbia = motion ? columbiaAttitude({ get: scene.get, ...motion, toOther: toward(columbiaKm, eagleKm), motionAt, launch }) : null
   if (!cast.eagle || !eagleMotion) return { columbia, eagle: null }
   // Coming down, on the ground and rising its front faces west, as it landed (not along its way).
@@ -34,6 +34,18 @@ export function craftTurns(scene: Apollo11Scene, cast: CraftCast): CraftTurns {
 }
 
 const T = (hours: number, minutes: number, seconds = 0) => hours * 3600 + minutes * 60 + seconds
+
+// The stack's attitude on the climb; after the third stage's cutoff, where the climb's record ends,
+// held as it was then until it has turned to fly along its way after orbit insertion (craftAttitude's
+// turn, 120 s) - not swung there in one frame.
+const HELD_UNTIL = ORBIT_INSERTION + 120
+function launchTurn(scene: Apollo11Scene): { axis: Vec3; front: Vec3 } | undefined {
+  const climb = scene.ascent()
+  if (climb) return launchAttitude(padFrame(scene.get), climb, scene.get)
+  if (scene.get < S_IVB_CUTOFF || scene.get > HELD_UNTIL) return undefined
+  const end = scene.ascentAt(S_IVB_CUTOFF) ?? scene.ascentAt(S_IVB_CUTOFF - 0.05)
+  return end ? launchAttitude(padFrame(S_IVB_CUTOFF), end, S_IVB_CUTOFF) : undefined
+}
 
 // Before the stationkeeping, where Eagle is posed upside down on Columbia's nose (in its frame:
 // craftChoreography.ts), it turns from its own attitude into that one - its roof to Columbia.

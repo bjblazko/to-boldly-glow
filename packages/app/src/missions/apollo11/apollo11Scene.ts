@@ -101,6 +101,11 @@ export class Apollo11Scene {
     return this.trajectory.ascent(this.get_)
   }
 
+  // The climb at another moment (null outside it).
+  ascentAt(get: number): AscentMoment | null {
+    return this.trajectory.ascent(get)
+  }
+
   // Toward the Sun, from Earth (the same from the Moon to well under a degree).
   get toSun(): Vec3 {
     const earth = planetAuPosition(EARTH, this.ephemeris.julianMillennia)
