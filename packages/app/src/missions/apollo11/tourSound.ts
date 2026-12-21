@@ -121,12 +121,13 @@ export class TourSound {
     source.start()
   }
 
-  // The thrusters pulsing while they fire: a pop every tenth to third of a second.
+  // The thrusters pulsing while they fire, as the autopilot fires them: short single bursts - now and
+  // then two close together - with pauses between them, not a rattle.
   private pulse(p: Playing, level: number): void {
     const now = p.ctx.currentTime
     if (level <= 0 || now < p.nextPulse) return
     rcsPulse(p.ctx, p.rcs, p.noise, level)
-    p.nextPulse = now + 0.1 + Math.random() * 0.25
+    p.nextPulse = now + (Math.random() < 0.25 ? 0.12 : 0.6 + Math.random())
   }
 
   private async load(p: Playing): Promise<void> {
