@@ -117,6 +117,9 @@ struct VertexOutput {
   @location(4) local: vec3f,
   @location(5) localNormal: vec3f,
   @location(6) edge: vec4f,
+  // The point where it was made, before any fold or explosion: what is painted on it (wear) stays
+  // on it as it moves.
+  @location(7) rest: vec3f,
 }
 
 @vertex
@@ -133,6 +136,7 @@ fn vs(vert: VertexInput) -> VertexOutput {
   out.local = moved;
   out.localNormal = hinged(assembly, vert.normal, 0.0);
   out.edge = vert.edge;
+  out.rest = vert.position;
   return out;
 }
 
@@ -155,14 +159,6 @@ fn hidden(in: VertexOutput, position: vec2f) -> bool {
 }
 
 const GLOW = vec3f(0.35, 0.75, 1.0);
-
-// How much wear darkens a point (model frame, metres): uneven paint at two sizes, and streaks that
-// run down (noise stretched along the height).
-fn wearAt(local: vec3f) -> f32 {
-  let mottle = noise3(local * 1.4) * 0.6 + noise3(local * 6.0) * 0.4;
-  let streaks = noise3(vec3f(local.x * 22.0, local.y * 0.7, local.z * 22.0));
-  return mottle * 0.14 + smoothstep(0.6, 0.92, streaks) * 0.16;
-}
 
 // What a mirror-like surface sees in a direction: a dark room, lit by a few soft light panels - a
 // broad one overhead, two tall ones at the sides - and a faint band at the horizon. Fixed in the
@@ -279,7 +275,7 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
   if (!frontFacing) { normal = -normal; }
   if (uni.look.w > 0.0) { normal = bumpNormal(normal, in.worldPosition, in.uv); }
   // Called where every pixel runs alike (it takes derivatives).
-  let worn = wornAt(in.edge, in.worldPosition, normal, albedo, in.local, footprint);
+  let worn = wornAt(in.edge, in.worldPosition, normal, albedo, in.rest, footprint);
   normal = worn.normal;
   albedo = worn.albedo;
   var shade = 1.0;
@@ -311,7 +307,7 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
   if (uni.parts[in.assembly].x == 3.0) {
     albedo = groundDetail(albedo, in.local, normalize(in.localNormal), footprint);
   } else {
-    albedo *= 1.0 - uni.look.y * wearAt(in.local);
+    albedo *= 1.0 - min(0.4, uni.look.y * wearAt(in.rest));
   }
   // In space the Sun's own shadows (the map is then the Sun's).
   let sunlight = uni.toLight.w * shade * select(1.0, lampShadow(in.worldPosition), uni.space.z > 0.5);

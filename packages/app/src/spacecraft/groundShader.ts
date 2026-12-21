@@ -48,7 +48,7 @@ fn groundDetail(albedo: vec3f, local: vec3f, normal: vec3f, footprint: f32) -> v
   let joint = jointNear(p, 7.5, footprint) * sharp;
   let stains = noise3(vec3f(p * 0.08, 1.7)) * 0.6 + noise3(vec3f(p * 0.35, 4.1)) * 0.4;
   let grain = noise3(vec3f(p * 7.0, 2.3)) * (1.0 - smoothstep(0.02, 0.12, footprint));
-  let onConcrete = tone * mix(0.86, 1.08, stains) * (1.0 - 0.55 * joint) * mix(0.94, 1.05, grain);
+  let onConcrete = tone * mix(0.86, 1.08, stains) * (1.0 - 0.3 * joint) * mix(0.94, 1.05, grain);
   let mottle = noise3(vec3f(p * 0.6, 3.3)) * 0.6 + noise3(vec3f(p * 2.5, 5.9)) * 0.4 * sharp;
   let onEarth = mix(0.84, 1.12, mottle);
   // A wall (the flame trench's): the photograph only smeared down it - poured concrete instead,
