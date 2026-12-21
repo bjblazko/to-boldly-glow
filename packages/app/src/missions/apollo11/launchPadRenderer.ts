@@ -12,7 +12,7 @@ import type { SceneLight } from './apollo11CraftRenderer'
 import { withDaylight } from './apollo11CraftRenderer'
 import { filmLight } from './spaceLight'
 import { ORBIT_INSERTION } from './launchCast'
-import { withPad } from './launchPad'
+import { DECK, withPad } from './launchPad'
 import { withCraneAside } from './launchCrane'
 import { withHoodsHinged } from './launchHoldDown'
 import { exhaustAt } from './launchExhaust'
@@ -23,7 +23,7 @@ import { LAUNCHER_BOTTOM_M, padFrame } from './launchSite'
 // hidden: the tour's flies) and the ground under it (launchPad.ts), in the metre pass: its arms
 // swinging back as they did - the S-IC intertank arm at 16.2 s before the launch, the tail service
 // masts and the other arms at liftoff (the launch vehicle report; how fast they swung APPROX).
-// The hidden rocket still casts its shadow, lifted as the real one rises.
+// The Sun casts their shadows on the pad, the hidden rocket's too, lifted as the real one rises.
 
 const URL = 'data/apollo11'
 const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
@@ -136,6 +136,9 @@ export class LaunchPadRenderer {
         materials: ids.map((id) => materialFor(materials, id)),
         hinges: description.assemblies.map((assembly) => hingeMatrix(assembly.hinge, fold(assembly.id, scene.get))),
         lamps: light.lamps,
+        // The Sun's shadows on the pad, and the deck's soft one round them.
+        sunShadows: true,
+        deck: DECK,
         shadowFocus: { centre: [world[12] + world[4] * 40, world[13] + world[5] * 40, world[14] + world[6] * 40], radius: SHADOW_RADIUS_M },
       },
       // Nothing moved out (the crawler's lift) but the hidden rocket, risen with the real one.

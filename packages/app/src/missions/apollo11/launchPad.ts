@@ -20,6 +20,10 @@ const EXTENT = { west: -180, east: 180, south: -420, north: 200 }
 // The launcher's six pedestals (its frame: x west, z north), 3 m square.
 const PEDESTALS: [number, number][] = [[-19, -14], [19, -14], [-19, 3], [19, 3], [-19, 18], [19, 18]]
 
+// The mobile launcher's deck over the pad (its frame, m; measured off its model): the sky it hides
+// from the hardstand under it, but for the 45 ft square hole over the flame trench.
+export const DECK = { x: [-21.8, 21.2] as [number, number], z: [-15.3, 34.5] as [number, number], hole: 6.85, underside: 0, top: HARDSTAND_M - LAUNCHER_BOTTOM_M }
+
 // The ground's height over the sea (m) at a place east and north of the rocket.
 export function padHeight(east: number, north: number): number {
   if (Math.abs(east) < TRENCH.halfWidth && north > TRENCH.south && north < TRENCH.north) return TRENCH.floor
@@ -133,7 +137,7 @@ export function withPad(launcher: ModelData, uv: Uv, texture: string): ModelData
       vertexCount: vertices.length / 9,
       indexCount: indices.length,
       indexFormat: 'uint32',
-      assemblies: [...description.assemblies, { id: 'pad', explode: [0, 0, 0] }],
+      assemblies: [...description.assemblies, { id: 'pad', explode: [0, 0, 0], kind: 'ground' }],
       draws: [...description.draws, { texture, firstIndex: launcher.indices.length, indexCount: pad.indices.length }],
       bounds: { min: [-EXTENT.east, -LAUNCHER_BOTTOM_M, EXTENT.south], max: [-EXTENT.west, description.bounds.max[1], Math.max(EXTENT.north, description.bounds.max[2])] },
     },

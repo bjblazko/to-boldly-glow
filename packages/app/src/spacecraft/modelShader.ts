@@ -3,6 +3,8 @@ import { RELIEF_WGSL } from './reliefShader'
 import { SPACE_LIGHT_WGSL } from './spaceLightShader'
 import { BUMP_WGSL } from './bumpShader'
 import { WORN_EDGE_WGSL } from './wornEdgeShader'
+import { GROUND_WGSL } from './groundShader'
+import { NOISE_WGSL } from './noiseShader'
 
 // A textured model lit by the Sun: Lambert with a soft highlight, a faint fill so the shadowed side
 // keeps its shape, and both faces of every triangle drawn (the model's thin sheets - the dish, the
@@ -21,10 +23,10 @@ export const MAX_LAMPS = 3
 // projection and its settings.
 // and each assembly's fold about its hinge (three rows).
 // Last, for a craft in space: its settings and the light thrown back by a body near by.
-export const MODEL_UNIFORM_FLOAT_COUNT = 16 + 16 + 4 + 4 + 4 + 4 + MAX_ASSEMBLIES * 4 * 2 + MAX_LAMPS * 4 * 2 + 16 + 4 + MAX_ASSEMBLIES * 12 + 12 + 8 + 8
+export const MODEL_UNIFORM_FLOAT_COUNT = 16 + 16 + 4 + 4 + 4 + 4 + MAX_ASSEMBLIES * 4 * 2 + MAX_LAMPS * 4 * 2 + 16 + 4 + MAX_ASSEMBLIES * 12 + 12 + 8 + 8 + 8
 
 // The kinds as the shader counts them (part.x).
-export const ASSEMBLY_KIND_CODE = { solid: 0, shell: 1, inside: 2 } as const
+export const ASSEMBLY_KIND_CODE = { solid: 0, shell: 1, inside: 2, ground: 3 } as const
 
 export const modelShaderCode = /* wgsl */ `
 struct Uniforms {
@@ -69,12 +71,19 @@ struct Uniforms {
   // and where it ends (w).
   blendCentre: vec4f,
   blendMiddle: vec4f,
+  // A deck over the ground (groundShader.ts): its corners across (x: least x, y: most x, z: least z,
+  // w: most z; model frame, m); and the hole in it (x: half its side, round the origin), its
+  // underside's height (y), the ground's flat top's (z), and whether there is one (w: 1).
+  ground: vec4f,
+  groundShape: vec4f,
 }
 ${RELIEF_WGSL}
 ${SPACE_LIGHT_WGSL}
+${NOISE_WGSL}
 ${BUMP_WGSL}
 ${WORN_EDGE_WGSL}
 ${HINGE_WGSL}
+${GROUND_WGSL}
 
 @group(0) @binding(0) var<uniform> uni: Uniforms;
 @group(0) @binding(1) var modelSampler: sampler;
@@ -146,20 +155,6 @@ fn hidden(in: VertexOutput, position: vec2f) -> bool {
 }
 
 const GLOW = vec3f(0.35, 0.75, 1.0);
-
-fn hash3(p: vec3f) -> f32 {
-  return fract(sin(dot(p, vec3f(127.1, 311.7, 74.7))) * 43758.5453);
-}
-
-// Smooth value noise in 3D (0 to 1).
-fn noise3(p: vec3f) -> f32 {
-  let i = floor(p);
-  let f = fract(p);
-  let u = f * f * (3.0 - 2.0 * f);
-  let bottom = mix(mix(hash3(i), hash3(i + vec3f(1.0, 0.0, 0.0)), u.x), mix(hash3(i + vec3f(0.0, 1.0, 0.0)), hash3(i + vec3f(1.0, 1.0, 0.0)), u.x), u.y);
-  let top = mix(mix(hash3(i + vec3f(0.0, 0.0, 1.0)), hash3(i + vec3f(1.0, 0.0, 1.0)), u.x), mix(hash3(i + vec3f(0.0, 1.0, 1.0)), hash3(i + vec3f(1.0, 1.0, 1.0)), u.x), u.y);
-  return mix(bottom, top, u.z);
-}
 
 // How much wear darkens a point (model frame, metres): uneven paint at two sizes, and streaks that
 // run down (noise stretched along the height).
@@ -312,10 +307,15 @@ fn fs(in: VertexOutput, @builtin(front_facing) frontFacing: bool) -> @location(0
   let specular = pow(max(dot(normal, halfway), 0.0), material.x) * material.y * step(0.0, dot(normal, toLight));
   // A shell's inner face, seen through the cut, in shade.
   if (!frontFacing && uni.parts[in.assembly].x == 1.0) { albedo *= 0.35; }
-  albedo *= 1.0 - uni.look.y * wearAt(in.local);
+  // Ground (kind 3): its own made-up detail instead of a craft's wear.
+  if (uni.parts[in.assembly].x == 3.0) {
+    albedo = groundDetail(albedo, in.local, normalize(in.localNormal), footprint);
+  } else {
+    albedo *= 1.0 - uni.look.y * wearAt(in.local);
+  }
   // In space the Sun's own shadows (the map is then the Sun's).
   let sunlight = uni.toLight.w * shade * select(1.0, lampShadow(in.worldPosition), uni.space.z > 0.5);
-  var color = albedo * (diffuse * sunlight + ambient(normal) + bounceLight(normal) + lampLight(in.worldPosition, normal, toCamera, material)) + vec3f(specular * sunlight);
+  var color = albedo * (diffuse * sunlight + ambient(normal) * skyOver(in.local) + bounceLight(normal) + lampLight(in.worldPosition, normal, toCamera, material)) + vec3f(specular * sunlight);
   color += albedo * sunlight * rimLight(normal, toLight, toCamera);
   if (mirror) {
     // Mostly what it reflects, tinted by its own colour, a little of its lit colour beneath.

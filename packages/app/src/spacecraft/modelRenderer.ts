@@ -58,6 +58,12 @@ export interface ModelPose {
   // Where the Sun's shadow map is spent (world): a part of a large model near the camera, sharp,
   // rather than all of it, coarse. The whole model where not given.
   shadowFocus?: { centre: Vec3; radius: number }
+  // On the Earth's ground too the Sun casts its shadows (a model made with shadows): the pad's.
+  sunShadows?: boolean
+  // A deck standing over the model's ground (an assembly of kind 'ground'), hiding the sky from
+  // what is under it (groundShader.ts; model frame, m): its extent across, the square hole in it
+  // round the origin (half its side), its underside's height and the ground's flat top's.
+  deck?: { x: [number, number]; z: [number, number]; hole: number; underside: number; top: number }
 }
 
 // How a surface shines: how tight its highlight is and how strong; a mirror-like one (the command
@@ -113,6 +119,7 @@ const LAMPS_AT = PARTS_AT + MAX_ASSEMBLIES * 4
 const SHADOW_AT = LAMPS_AT + MAX_LAMPS * 8
 const HINGES_AT = SHADOW_AT + 20
 const SPACE_AT = HINGES_AT + MAX_ASSEMBLIES * 12
+const DECK_AT = SPACE_AT + 28
 
 // What every model shares: the device, the scene's color format, the pipelines (both faces of
 // every triangle drawn - a probe's thin sheets - or only the front - a scanned room, whose surfaces
@@ -235,13 +242,13 @@ export class ModelRenderer {
     this.values.set([1, 1 / shadowMap.size, 0, 0], SHADOW_AT + 16)
   }
 
-  // Whose shadows: the Sun's for a craft in space, else the first lamp's (it looks at the model's
+  // Whose shadows: the Sun's for a craft in space or on sunlit ground, else the first lamp's (it looks at the model's
   // middle); none without a map or a lamp.
   private shadowProjection(pose: ModelPose): mat4 | null {
     const { shadowMap, middle, radius } = this.shape
     if (!shadowMap) return null
     const target = vec3.transformMat4(vec3.create(), middle, pose.world)
-    if (pose.space) return pose.shadowFocus ? sunViewProjection(vec3.fromValues(...pose.shadowFocus.centre), pose.toSun, pose.shadowFocus.radius) : sunViewProjection(target, pose.toSun, radius)
+    if (pose.space || pose.sunShadows) return pose.shadowFocus ? sunViewProjection(vec3.fromValues(...pose.shadowFocus.centre), pose.toSun, pose.shadowFocus.radius) : sunViewProjection(target, pose.toSun, radius)
     const lamp = pose.lamps?.[0]
     return lamp ? lampViewProjection(lamp.place, [target[0], target[1], target[2]], lamp.reach) : null
   }
@@ -336,11 +343,14 @@ function regionEntries(region: RegionTextures | undefined, none: GPUTextureView)
 // lunar ground of its own, 0 none.
 const groundCode = (space: NonNullable<ModelPose['space']>) => (space.relief && space.blend ? 3 : space.relief ? 2 : space.regolith ? 1 : 0)
 
-// In space: whether it is, the body near by and whether the shadow map is the Sun's.
+// In space: whether it is, the body near by and whether the shadow map is the Sun's (on the
+// ground too, with sunShadows); and the deck over its ground.
 function writeSpace(values: Float32Array, pose: ModelPose, shadows: boolean): void {
-  const space = pose.space
+  const { space, deck } = pose
+  values.set(deck ? [deck.x[0], deck.x[1], deck.z[0], deck.z[1], deck.hole, deck.underside, deck.top, 1] : [0, 0, 0, 0, 0, 0, 0, 0], DECK_AT)
   if (!space) {
     values.fill(0, SPACE_AT, SPACE_AT + 28)
+    values[SPACE_AT + 2] = pose.sunShadows && shadows ? 1 : 0
     return
   }
   const bounce = space.bounce ?? { direction: [0, 0, 0], strength: 0, color: [0, 0, 0], cosRadius: 1 }

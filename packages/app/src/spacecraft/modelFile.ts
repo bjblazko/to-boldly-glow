@@ -6,7 +6,7 @@ import type { Hinge } from './modelHinge'
 
 export const MODEL_VERTEX_FLOATS = 9
 
-export type AssemblyKind = 'shell' | 'inside' | 'solid'
+export type AssemblyKind = 'shell' | 'inside' | 'solid' | 'ground'
 
 export interface ModelDescription {
   vertexCount: number
