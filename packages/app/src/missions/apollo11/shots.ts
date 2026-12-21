@@ -39,7 +39,8 @@ export type ShotSpec =
   // `approach`: moving in over the shot to beside the craft (m off it, elevation and angle round from
   // the Sun as an orbit shot's), on one lens - a move, not a zoom.
   | { kind: 'body'; lens: Lens; body: 'earth' | 'moon' | 'sun'; share: number; aside?: number; approach?: { distance: number; elevation: number; sunAngle: number } }
-  | { kind: 'hull'; lens: Lens; eye: Vec3; look: Vec3 }
+  // to: where the eye and the point looked at have moved by the shot's end, slowly (eased).
+  | { kind: 'hull'; lens: Lens; eye: Vec3; look: Vec3; to?: { eye: Vec3; look: Vec3 } }
   | ({ kind: 'detail'; lens: Lens; point: Vec3; distance: number; azimuth: number; elevation: number } & Composed)
   // look: the point it looks at (m east, north and over the ground there), the craft where not given;
   // share: the lens zoomed to keep the craft that share of the picture's height as it comes and
@@ -262,10 +263,13 @@ function litDirection(c: ShotContext, azimuth: number, elevation: number): Vec3 
   return orbitDirection(c, azimuth + (c.flipped ? 180 : 0), elevation)
 }
 
-// Inside, held by hand: looking round its points over the shot, swaying a little (cabinMoves.ts).
+// Inside, held by hand: looking round its points over the shot, swaying a little (cabinMoves.ts) -
+// as many of them as it has time for, a turn and a rest at least this long each (s): more in a
+// short take swing the head round hastily.
+const LOOK_SECONDS = 4.5
 function cabinFraming(spec: Extract<ShotSpec, { kind: 'cabin' }>, c: ShotContext): Framing {
   const p = c.length ? Math.min(1, Math.max(0, c.seconds / c.length)) : 0
-  const looks = [spec.look, ...(spec.glance ?? [])]
+  const looks = [spec.look, ...(spec.glance ?? []).slice(0, c.length ? Math.max(1, Math.floor(c.length / LOOK_SECONDS)) : undefined)]
   const leant = spec.lean ? leaning(looks.length, p) : 0
   const from = [0, 1, 2].map((k) => spec.eye[k] + ((spec.lean?.[k] ?? spec.eye[k]) - spec.eye[k]) * leant) as Vec3
   const ahead = glance(from, looks, p)
@@ -280,6 +284,8 @@ function cabinFraming(spec: Extract<ShotSpec, { kind: 'cabin' }>, c: ShotContext
   const target = [0, 1, 2].map((k) => eye[k] + look[k]) as Vec3
   return { ...at(modelPoint(c, inModel(c, eye)), modelPoint(c, inModel(c, target)), cabinUp(c, swayedUp), spec.lens), inside: true }
 }
+
+const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 
 // How far into its move the shot is (0 to 1, eased in and out).
 function progress(c: ShotContext): number {
@@ -343,7 +349,10 @@ const FRAMINGS: { [K in ShotSpec['kind']]: (spec: Extract<ShotSpec, { kind: K }>
     return at(add(aim(c), direction, distance / 1000), aim(c), c.up, spec.lens)
   },
   body: (spec, c) => (spec.approach ? approached(spec, c) : behindTheCraft(spec, c)),
-  hull: (spec, c) => at(modelPoint(c, inModel(c, spec.eye)), modelPoint(c, inModel(c, spec.look)), c.up, spec.lens),
+  hull: (spec, c) => {
+    const [eye, look] = spec.to ? [lerp(spec.eye, spec.to.eye, progress(c)), lerp(spec.look, spec.to.look, progress(c))] : [spec.eye, spec.look]
+    return at(modelPoint(c, inModel(c, eye)), modelPoint(c, inModel(c, look)), c.up, spec.lens)
+  },
   cabin: (spec, c) => cabinFraming(spec, c),
   detail: (spec, c) => {
     const point = modelPoint(c, inModel(c, spec.point))

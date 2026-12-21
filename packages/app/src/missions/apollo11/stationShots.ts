@@ -39,6 +39,9 @@ const SM_SIDE_EYE: Vec3 = [2.6, 1.2, 0.9]
 // Over the command module's shoulder (its cone, near the base), along its nose and on ahead.
 const CM_SHOULDER: Vec3 = [2.2, 7.6, 1.0]
 const AHEAD_OF_NOSE: Vec3 = [0, 18, 0]
+// Out to the side of Columbia's nose, and the gap between it and Eagle docking.
+const BESIDE_THE_NOSE: Vec3 = [17, 10, 6]
+const BETWEEN_THEM: Vec3 = [0, 15, 0]
 // In the stack (Columbia's frame) the third stage hangs below: its J-2's bell from 24 m to 19 m down.
 const SIVB_ENGINE: Vec3 = [0, -22, 0]
 const SIVB_SIDE_EYE: Vec3 = [3.9, -17, 1.3]
@@ -164,8 +167,8 @@ export const STATION_SHOTS: Record<string, StationShots> = {
     shots: takes(
       // Low beside it, the light raking along the stack, Earth's limb behind.
       framed(lit(orbit('normal', [110, 0, 6]), SIDE_LIGHT), [-0.3, 0.15], { azimuth: 25 }),
-      // From the console, leaning in to the window: Earth's horizon, down at the ground, ahead.
-      { ...inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_SIDE_WINDOW, COLUMBIA_OUT_DOWN, COLUMBIA_OUT_AHEAD]), lean: COLUMBIA_AT_WINDOW },
+      // From the console, leaning in to the window and looking down at the Earth going by.
+      { ...inColumbia('wide', COLUMBIA_EYE, COLUMBIA_CONSOLE, [COLUMBIA_OUT_DOWN]), lean: COLUMBIA_AT_WINDOW },
       // Against the Sun, a long lens: the stack's edges alight over the bright Earth.
       framed(lit(orbit('tele', [350, 0, 4]), AGAINST_LIGHT), [0.3, 0.2], { distance: 260 }),
       // From under it, the light from the other side.
@@ -211,9 +214,10 @@ export const STATION_SHOTS: Record<string, StationShots> = {
       // The panels thrown off (3:15:23): Columbia backing off the open adapter, Eagle standing in it.
       beat(T(3, 15, 12), T(3, 15, 45), framed(lit(orbit('tele', [200, 0, 25]), SIDE_LIGHT), [0.2, -0.1])),
       beat(T(3, 15, 45), T(3, 23, 40), framed(orbit('wide', [45, 160, 25]), [0.25, -0.15], { azimuth: 200 })),
-      // The last of the approach over Columbia's shoulder, along its nose to Eagle; then the probe
+      // The last of the approach over Columbia's shoulder, along its nose to Eagle, the camera
+      // drawing slowly out to the side until the two are seen in profile closing; then the probe
       // meeting Eagle's drogue, close.
-      beat(T(3, 23, 40), T(3, 24, 0), hull('wide', CM_SHOULDER, AHEAD_OF_NOSE)),
+      beat(T(3, 23, 40), T(3, 24, 0), { ...hull('wide', CM_SHOULDER, AHEAD_OF_NOSE), to: { eye: BESIDE_THE_NOSE, look: BETWEEN_THEM } } as ShotSpec),
       beat(T(3, 24, 0), T(3, 24, 18.7), framed(detail('normal', CM_NOSE, [30, 90, 10]), [-0.2, 0.1])),
       beat(T(3, 24, 18.7), T(3, 45), body('ultraWide', 'earth', 0.08, 0.6)),
       beat(T(3, 45), T(4, 5), framed(orbit('tele', [450, 60, 8]), [0.3, -0.1], { distance: 350 })),
