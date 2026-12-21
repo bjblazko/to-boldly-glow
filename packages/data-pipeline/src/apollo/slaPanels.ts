@@ -32,10 +32,12 @@ function painted(profile: ProfilePoint[], start: number, sweep: number, segments
   return latheMesh(profile, { texture: PAINT_TEXTURE, uv, segments, startAngle: start, sweep, sharp: true })
 }
 
-// The inside: the same surface facing the axis (its profile run downward), grey.
+// The inside: the surface a wall's thickness in (the panels' honeycomb, some 4 cm; on the outside's
+// own place the two flicker through each other), facing the axis (its profile run downward), grey.
+const WALL = 0.04
 function inside(profile: ProfilePoint[], start: number, sweep: number, segments: number): MeshPrimitive {
   const grey = swatchUv(SWATCHES, 'tunnel')
-  return latheMesh([...profile].reverse(), { texture: PALETTE_TEXTURE, uv: () => grey, segments, startAngle: start, sweep, sharp: true })
+  return latheMesh(profile.map(([radius, height]): ProfilePoint => [radius - WALL, height]).reverse(), { texture: PALETTE_TEXTURE, uv: () => grey, segments, startAngle: start, sweep, sharp: true })
 }
 
 const middleOf = (index: number) => (index * Math.PI) / 2
