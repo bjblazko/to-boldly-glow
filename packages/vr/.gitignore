@@ -1,0 +1,6 @@
+# Made by `npm run export-scene`, or fetched (README.md)
+godot/assets/
+godot/addons/
+godot/android/
+godot/.godot/
+out/
