@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0-beta.2] - 2026-12-26
+
+### Fixed
+
+- The download that runs from the disk: the Apollo 11 tour's sounds are heard there too (its files
+  could not be loaded without a web server).
+- The download's README names the license the app has had since 0.7.0, GPL-3.0-or-later (it still said
+  MIT), and links to this version's source code.
+
 ## [0.10.0-beta.1] - 2026-12-26
 
 A test version: complete to use, still being polished.
@@ -754,7 +763,8 @@ background music, and a download that runs from the disk without a web server.
   across all workspace packages, including a critical arbitrary-file-read alert in vitest's UI
   server. All dev-only tooling, never shipped to users.
 
-[Unreleased]: https://github.com/bjblazko/to-boldly-glow/compare/v0.10.0-beta.1...HEAD
+[Unreleased]: https://github.com/bjblazko/to-boldly-glow/compare/v0.10.0-beta.2...HEAD
+[0.10.0-beta.2]: https://github.com/bjblazko/to-boldly-glow/compare/v0.10.0-beta.1...v0.10.0-beta.2
 [0.10.0-beta.1]: https://github.com/bjblazko/to-boldly-glow/compare/v0.9.0...v0.10.0-beta.1
 [0.9.0]: https://github.com/bjblazko/to-boldly-glow/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/bjblazko/to-boldly-glow/compare/v0.7.0...v0.8.0

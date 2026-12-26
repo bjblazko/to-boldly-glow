@@ -13,9 +13,10 @@ newer works.
 
 Your settings and where you left each lesson stay in this browser only.
 
-Licenses: the code is MIT-licensed; third-party images, data and fonts keep their own licenses -
-see the About dialog (the (i) button at the top right) and the licenses folder. Provided as is,
-without any warranty, as far as the law allows.
+License: GNU General Public License, version 3 or later (licenses/to-boldly-glow.txt); third-party
+images, data, sounds and fonts keep their own licenses - see About (under More in the bar) and the
+licenses folder. Provided as is, without any warranty, as far as the law allows.
+Source code of this version: https://github.com/bjblazko/to-boldly-glow/tree/v{version}
 More: https://huepattl.de/products/to-boldly-glow
 
 ----
