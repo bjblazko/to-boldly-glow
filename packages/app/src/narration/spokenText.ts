@@ -33,7 +33,12 @@ const SPOKEN: Record<Locale, [RegExp, string][]> = {
 
 // More units, read before the rules above (°C before °, m/s before m), in every text.
 const UNITS: Record<Locale, [RegExp, string][]> = {
+  // The guidance computer's alarms as the flight controllers said them ("twelve oh two"), a time
+  // into the mission (102:45:40) in hours, minutes and seconds.
   en: [
+    [/\b1201\b/g, 'twelve oh one'],
+    [/\b1202\b/g, 'twelve oh two'],
+    [/\b(\d+):(\d\d):(\d\d)\b/g, '$1 hours $2 minutes $3 seconds'],
     [/(\d)\s*°C\b/g, '$1 degrees Celsius'],
     [/(\d)\s*km\/s\b/g, '$1 kilometres per second'],
     [/(\d)\s*m\/s\b/g, '$1 metres per second'],
@@ -42,6 +47,9 @@ const UNITS: Record<Locale, [RegExp, string][]> = {
     [/(\d)\s*t\b/g, '$1 tonnes'],
   ],
   de: [
+    [/\b1201\b/g, 'zwölf null eins'],
+    [/\b1202\b/g, 'zwölf null zwei'],
+    [/\b(\d+):(\d\d):(\d\d)\b/g, '$1 Stunden $2 Minuten $3 Sekunden'],
     [/(\d)\s*°C\b/g, '$1 Grad Celsius'],
     [/(\d)\s*km\/s\b/g, '$1 Kilometer pro Sekunde'],
     [/(\d)\s*m\/s\b/g, '$1 Meter pro Sekunde'],

@@ -29,6 +29,8 @@ function tourItems(actions: PaletteActions): PaletteItem[] {
     ['grand', msg.ui.tours.grand],
     ['voyager1', msg.missions.voyager1],
     ['voyager2', msg.missions.voyager2],
+    ['apollo11', { title: msg.missions.apollo11.title, meta: `${msg.missions.apollo11.film.tour} · ${msg.missions.apollo11.film.tourHint}` }],
+    ['apollo11Film', { title: msg.missions.apollo11.title, meta: `${msg.missions.apollo11.film.film} · ${msg.missions.apollo11.film.filmHint}` }],
   ]
   return tours.map(([tour, text]) => ({ group: 'Tours', label: text.title, detail: text.meta, run: () => actions.startTour(tour) }))
 }

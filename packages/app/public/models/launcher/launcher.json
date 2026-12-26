@@ -1,6 +1,6 @@
 {
- "vertexCount": 441784,
- "indexCount": 798717,
+ "vertexCount": 442463,
+ "indexCount": 802173,
  "indexFormat": "uint32",
  "draws": [
   {
@@ -41,7 +41,7 @@
   {
    "texture": "saturnV-palette.png",
    "firstIndex": 719649,
-   "indexCount": 79068
+   "indexCount": 82524
   }
  ],
  "bounds": {

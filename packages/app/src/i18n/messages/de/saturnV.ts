@@ -33,7 +33,7 @@ export const saturnV: Messages['lessons']['saturnV'] = {
         'mit flüssigem Sauerstoff und schieben zusammen mit etwa 34 Meganewton. Jede Sekunde schlucken ' +
         'sie fast 13 t Treibstoff; der Sauerstoff fließt aus dem oberen Tank durch fünf Rohre mitten ' +
         'durch den Kerosintank darunter. Das mittlere Triebwerk schaltet nach 2 Minuten 15 Sekunden ab, ' +
-        'die äußeren vier nach 2 Minuten 42 Sekunden; in 67 km Höhe fällt die leere Stufe ab.',
+        'die äußeren vier 2 Minuten 42 Sekunden nach dem Abheben; in 67 km Höhe fällt die leere Stufe ab.',
     },
     sii: {
       title: 'S-II: Wasserstoff',
@@ -42,7 +42,7 @@ export const saturnV: Messages['lessons']['saturnV'] = {
         'Wasserstoff liefert mehr Schub pro Kilogramm, ist aber so leicht, dass er einen riesigen Tank ' +
         'braucht. Um Länge und Gewicht zu sparen, teilen sich Wasserstoff- und Sauerstofftank eine Wand – ' +
         'einen isolierten Zwischenboden, damit der Sauerstoff am kälteren Wasserstoff nicht gefriert. ' +
-        'Ihre fünf J-2 brennen 6 Minuten 25 Sekunden.',
+        'Ihre fünf J-2 brennen 6 Minuten 24 Sekunden.',
     },
     sivb: {
       title: 'S-IVB: Zweimal gezündet',
@@ -86,6 +86,7 @@ export const saturnV: Messages['lessons']['saturnV'] = {
     sivbInside: 'Wasserstoff und Sauerstoff',
     sivbEngine: 'J-2',
     sii: 'S-II',
+    siiRing: 'Zwischenstufe S-IC/S-II',
     siiInside: 'Wasserstoff über Sauerstoff',
     siiEngines: '5 × J-2',
     sic: 'S-IC',
@@ -104,11 +105,11 @@ export const saturnV: Messages['lessons']['saturnV'] = {
     mass: { label: 'Masse beim Start', value: '2.938 t' },
     diameter: { label: 'Durchmesser', value: '10,1 m' },
     thrust: { label: 'Schub beim Start', value: 'etwa 34 MN' },
-    sicBurn: { label: 'Brenndauer', value: '2 min 42 s' },
+    sicBurn: { label: 'Brenndauer', value: '2 min 48 s' },
     flow: { label: 'Treibstoff pro Sekunde', value: 'fast 13 t' },
     hydrogen: { label: 'Flüssiger Wasserstoff', value: '−253 °C' },
-    siiBurn: { label: 'Brenndauer', value: '6 min 25 s' },
-    siiPropellant: { label: 'Treibstoff', value: '427 t' },
+    siiBurn: { label: 'Brenndauer', value: '6 min 24 s' },
+    siiPropellant: { label: 'Treibstoff', value: '443 t' },
     tli: { label: 'Einschuss zum Mond', value: '5 min 47 s' },
     tliSpeed: { label: 'Danach', value: 'rund 39.000 km/h' },
     iuHeight: { label: 'Höhe', value: '91 cm' },

@@ -6,8 +6,10 @@ import type { Vec3 } from '../../math/tuples'
 // forward, LOI and DOI braking (the engine forward), Eagle's descent engine-first until it pitches
 // up near the ground, upright on it, the ascent climbing off upward and tipping forward. Between
 // burns the attitudes are plausible, not documented (APPROX): held still against the stars, the
-// long axis across the ecliptic (the passive thermal control attitude), Eagle's roof to Columbia
-// for the rendezvous. Changes of attitude take two minutes.
+// long axis across the ecliptic (the passive thermal control attitude). Eagle on its way up to
+// Columbia points its front at it (its windows and rendezvous radar: the crew tracked Columbia so),
+// its roof away from the Moon; at the stationkeeping it turns its roof to Columbia for the docking
+// (craftTurns.ts). Changes of attitude take two minutes.
 
 const T = (hours: number, minutes: number, seconds = 0) => hours * 3600 + minutes * 60 + seconds
 const TURN_SECONDS = 120
@@ -25,6 +27,9 @@ export interface Kinematics {
   motionAt?: (get: number) => { velocity: Vec3; up: Vec3 } | null
   // Where Eagle's front (its window, its ladder) faced as it came down and stood: west.
   heading?: Vec3
+  // On the climb from the pad: its axis (pitched over from straight up toward the flight's way) and
+  // the side its tower faced on the pad (north), turned by the roll program (launchAttitude.ts).
+  launch?: { axis: Vec3; front: Vec3 }
 }
 
 type Rule = (k: Kinematics) => quat
@@ -58,8 +63,11 @@ const holding = (get: number, sign: 1 | -1): Rule => (k) => {
 // Columbia: (from GET, rule). Every turn falls in the cut between two stations, out of sight:
 // forward in Earth orbit through TLI, held after it to the Moon; against its way in lunar orbit
 // (from LOI on, the engine forward); forward for TEI, held after it; forward for entry.
+// From the pad to orbit insertion the stack's own attitude (launchAttitude.ts) - then along its way.
+const climbing_: Rule = (k) => (k.launch ? pointing(k.launch.axis, k.launch.front) : forward(k))
 const COLUMBIA: [number, Rule][] = [
-  [0, forward],
+  [-Infinity, climbing_],
+  [T(0, 11, 49.33), forward],
   [T(2, 51), holding(T(2, 50, 3), 1)],
   [T(75, 41, 30), backward],
   [T(135, 13), forward],
@@ -101,7 +109,15 @@ const climbing: Rule = (k) => {
   const front = k.heading ? vec3.lerp(vec3.create(), k.heading, unit(k.velocity), w) : k.velocity
   return pointing(vec3.lerp(vec3.create(), k.up, unit(k.velocity), w), front)
 }
-const toColumbia: Rule = (k) => pointing(k.toOther ?? k.up, k.up)
+// Its front (+Z) at Columbia, its roof square to that in the orbit's plane: away from the Moon
+// while Columbia is ahead, turning on smoothly as Columbia comes overhead (it was right above at
+// the end of the terminal phase).
+const toColumbia: Rule = (k) => {
+  const front = unit(k.toOther ?? k.velocity)
+  const across = vec3.cross(vec3.create(), k.up, k.velocity)
+  const roof = vec3.cross(vec3.create(), front, across)
+  return pointing(vec3.length(roof) > 1e-9 ? roof : k.up, front)
+}
 
 const EAGLE: [number, Rule][] = [
   [0, descending],

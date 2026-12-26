@@ -51,3 +51,38 @@ export function composeFraming(framing: Framing, subjectKm: Vec3, point: [number
 function lookAlong(eye: Vec3, forward: Vec3, distance = 1): Vec3 {
   return [eye[0] + forward[0] * distance, eye[1] + forward[1] * distance, eye[2] + forward[2] * distance]
 }
+
+// The part of the picture the viewer sees (beside the tour's panel, above its bar), in the
+// picture's own -1..1 before the lens shift that centres it: its middle and half its size.
+export interface Visible {
+  centre: [number, number]
+  half: [number, number]
+}
+export const WHOLE_PICTURE: Visible = { centre: [0, 0], half: [1, 1] }
+// Of half that part, what a craft kept whole may fill (the rest a margin).
+const FILL = 0.9
+
+// A shot's screen point (-1..1 of the part seen) in the picture; with `extent` (half the craft's
+// size there, across and up) no nearer the part's edge than that.
+export function inVisible(point: [number, number], visible: Visible, extent: [number, number] = [0, 0]): [number, number] {
+  const offset = (k: 0 | 1) => {
+    const room = Math.max(0, visible.half[k] * FILL - extent[k])
+    return Math.min(room, Math.max(-room, point[k] * visible.half[k]))
+  }
+  return [visible.centre[0] + offset(0), visible.centre[1] + offset(1)]
+}
+
+// The framing backed off from `subjectKm` until a craft `radiusM` round fits the part seen, and
+// how much of it (half, across and up) the craft then fills.
+export function keptWhole(framing: Framing, { subjectKm, radiusM }: { subjectKm: Vec3; radiusM: number }, visible: Visible, aspect: number): { framing: Framing; extent: [number, number] } {
+  const away = sub(framing.eyeKm, subjectKm)
+  const distanceM = Math.hypot(...away) * 1000
+  const tan = Math.tan(framing.fov / 2)
+  const up = radiusM / distanceM / tan
+  const need = Math.max(1, up / aspect / (visible.half[0] * FILL), up / (visible.half[1] * FILL))
+  if (need === 1) return { framing, extent: [up / aspect, up] }
+  const eyeKm: Vec3 = [subjectKm[0] + away[0] * need, subjectKm[1] + away[1] * need, subjectKm[2] + away[2] * need]
+  const shift = sub(eyeKm, framing.eyeKm)
+  const lookKm: Vec3 = [framing.lookKm[0] + shift[0], framing.lookKm[1] + shift[1], framing.lookKm[2] + shift[2]]
+  return { framing: { ...framing, eyeKm, lookKm }, extent: [up / need / aspect, up / need] }
+}

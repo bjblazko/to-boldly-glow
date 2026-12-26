@@ -2275,3 +2275,223 @@ body:has(.hud-start:not([hidden])) :is(.hud-camera-hint, .hud-controls) {
     min-width: 140px;
   }
 }
+
+/* A tour offered two ways on its card (Apollo 11: the tour and the film), each its own button. */
+.hud-tour-choice {
+  cursor: default;
+}
+.hud-tour-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: auto;
+}
+.hud-tour-choice-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--hud-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hud-tour-choice-btn:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+}
+.hud-tour-choice-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.hud-tour-choice-label {
+  font-weight: 600;
+}
+
+/* The start page's layouts (More: Start page): outside the classic one, the tours and lessons are
+   laid out together in #library-topics, and the classic headings and tour list step aside. */
+#start-page:not([data-layout='classic']) .hud-start-classic {
+  display: none;
+}
+/* By subject: each mission's shelf with a coloured edge. */
+.hud-shelf-subjects {
+  padding-left: 12px;
+  border-left: 2px solid var(--hud-accent-learn);
+}
+/* The journey: one line of stages outwards, each step numbered, the next one to take marked. */
+.hud-shelf-journey {
+  position: relative;
+  padding-left: 22px;
+}
+.hud-shelf-journey::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: -14px;
+  width: 2px;
+  background: linear-gradient(var(--hud-gold), rgba(255, 207, 74, 0.15));
+}
+.hud-shelf-journey:last-child::before {
+  bottom: 0;
+}
+.hud-shelf-journey > .hud-group-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  background: var(--hud-gold);
+  transform: rotate(45deg);
+}
+.hud-step {
+  align-self: flex-start;
+  font-family: var(--hud-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--hud-gold);
+}
+.hud-step-next {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0b0d18;
+  background: var(--hud-gold);
+}
+.hud-lesson-card.is-next {
+  box-shadow: var(--hud-lit), var(--hud-ring), var(--hud-ex-gold), 0 0 28px -8px rgba(255, 207, 74, 0.7);
+}
+
+/* "Explore further" at the end of a lesson or a tour: what is related, each a link into it. */
+.hud-further {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.hud-further-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hud-dim);
+}
+.hud-further-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hud-further-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--hud-text);
+  font-size: 13px;
+  text-decoration: none;
+}
+.hud-further-link:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+}
+.hud-further-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.hud-further-kind {
+  font-family: var(--hud-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hud-gold);
+}
+/* A tour leads its subject's shelf, twice as wide; Apollo 11's two ways need the room anywhere. */
+.hud-shelf-subjects .hud-lesson-card[data-entry^='tour:'],
+.hud-tour-choice {
+  grid-column: span 2;
+}
+.hud-tour-choice-btn .hud-lesson-card-meta {
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+/* Each lesson's and tour's drawing (library/pictograms.ts): line work in the interface's stroke, a
+   part picked out in gold - on its card, and small in the links at the end of a lesson or tour. */
+.hud-pict {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: rgba(255, 255, 255, 0.82);
+  overflow: visible;
+}
+.hud-pict .a {
+  stroke: var(--hud-gold);
+}
+.hud-pict .f {
+  fill: rgba(255, 255, 255, 0.22);
+}
+.hud-pict .a.f {
+  fill: rgba(255, 207, 74, 0.35);
+}
+.hud-lesson-card:hover .hud-pict {
+  color: #fff;
+  filter: drop-shadow(0 0 6px rgba(255, 207, 74, 0.35));
+}
+.hud-pict-small {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+  align-self: center;
+}
+.hud-further-link {
+  align-items: center;
+}
+
+/* Room to breathe: wider cards, wider gaps, more space between the shelves. */
+.hud-start .hud-library-cards {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+.hud-start .hud-lesson-card {
+  gap: 10px;
+  min-height: 150px;
+  margin: 0 4px 4px 0;
+  padding: 18px 18px 16px;
+}
+.hud-start .hud-library-shelf {
+  margin-bottom: 18px;
+}
+.hud-start .hud-library-shelf .hud-group-title {
+  margin: 18px 0 14px;
+}
+.hud-start-heading {
+  margin-top: 22px;
+}
+/* The journey's step number sits in the card's corner, the drawing leads. */
+.hud-start .hud-step {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+}

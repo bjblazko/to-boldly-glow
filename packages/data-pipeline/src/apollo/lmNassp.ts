@@ -98,6 +98,15 @@ export function foilMapped(group: LmGroup): LmGroup {
   return { ...group, positions, normals, uvs, indices: Uint32Array.from({ length: count }, (_, i) => i) }
 }
 
+// The outside's foil laid flat at its own scale; the footpads too, in gold - NASSP maps them onto a
+// sheet of foils (LMDCS) across its gold and its black patch, a hard line through each pad; the rest
+// as NASSP maps it.
+const FOOTPAD_FOIL = 'ProjectApollo\\goldfoil.dds'
+export function outsideFoil(group: LmGroup): LmGroup {
+  if (group.label.startsWith('Footpad')) return foilMapped({ ...group, texture: FOOTPAD_FOIL })
+  return group.texture && FOILS.test(group.texture) ? foilMapped(group) : group
+}
+
 // The axis (0 x, 1 y, 2 z) a triangle's corners' normals point along most.
 function dominantAxis(normals: number[][]): number {
   const sum = [0, 1, 2].map((k) => Math.abs(normals.reduce((total, normal) => total + normal[k], 0)))

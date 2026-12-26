@@ -2,6 +2,7 @@ import type { Vec3 } from '../../math/tuples'
 import { msg } from '../../i18n/i18n'
 import type { VehicleConfig } from '../vehicle/vehicleConfig'
 import { eyeLookingAt, VEHICLE_ROOM_FACING, vehicleShot, type VehicleFrame } from '../vehicle/vehicleCamera'
+import { lookedName, USED_LOOK, USED_SURFACE_WEAR } from '../../spacecraft/modelLook'
 
 // The assemblies of Columbia's two models (see the data pipeline's apollo/csmParts.ts and
 // apollo/columbiaInterior.ts, apollo/csmNassp.ts): the outside, built from its dimensions; the cabin
@@ -113,9 +114,10 @@ export const COLUMBIA: VehicleConfig = {
   models: [
     // Outside: more light from all round; the command module's aluminized skin a mirror, the
     // service module's bare aluminium (its paint and wear in its texture) with a dull sheen.
-    { url: 'models/columbia', name: 'csm', light: { sun: 0.9, fill: 0.26 }, materials: CSM_MATERIALS },
+    // Outside and cockpit in their used look where built so (spacecraft/modelLook.ts).
+    { url: 'models/columbia', name: lookedName('csm', true), light: { sun: 0.9, fill: 0.26 }, materials: CSM_MATERIALS },
     { url: 'models/columbia', name: 'cabin', light: CABIN_LIGHT, lamps: CABIN_LAMPS, materials: CABIN_MATERIALS },
-    { url: 'models/columbia', name: 'cockpit', light: COCKPIT_LIGHT, lamps: COCKPIT_LAMPS, materials: COCKPIT_MATERIALS },
+    { url: 'models/columbia', name: lookedName('cockpit', true), light: USED_LOOK ? { ...COCKPIT_LIGHT, wear: USED_SURFACE_WEAR } : COCKPIT_LIGHT, lamps: COCKPIT_LAMPS, materials: COCKPIT_MATERIALS },
   ],
   // One turn every ninety seconds, starting square to the camera; the cabin holds this angle too.
   turntable: { secondsPerTurn: 90, startAngle: 0, stageSeconds: 2.4 },

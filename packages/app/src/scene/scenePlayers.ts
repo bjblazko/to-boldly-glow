@@ -20,12 +20,18 @@ export interface ScenePlayer {
   encodeBeforeScene?(encoder: GPUCommandEncoder): void
   // The film look it wants over the finished picture, if any.
   filmLook?(): FilmLook | null
+  // Shown as film is, if it wants: so many pictures a second, movement blurred (bloom/shutter.ts).
+  shutter?(): number | null
   // Right after the sky's backdrop, before the Sun, planets and moons.
   drawBehindBodies(pass: GPURenderPassEncoder): void
   // After every body and what surrounds them, before the overlay lines.
   drawInFrontOfBodies(pass: GPURenderPassEncoder): void
   // Expects the line pipeline to be set on the pass.
   drawOverlays(pass: GPURenderPassEncoder): void
+  // Whether it draws soft things this frame: smoke and the like, in a pass of their own after the
+  // scene's, reading its depth (`depth`, multisampled) to thin out where they meet a surface.
+  drawsSoft?(): boolean
+  drawSoft?(pass: GPURenderPassEncoder, depth: GPUTextureView): void
 }
 
 // Every scene player, as one: the scene renderer and the frame loop ask it once per frame.
@@ -60,6 +66,14 @@ export class ScenePlayers implements ScenePlayer {
     return null
   }
 
+  shutter(): number | null {
+    for (const player of this.players) {
+      const fps = player.shutter?.()
+      if (fps) return fps
+    }
+    return null
+  }
+
   drawBehindBodies(pass: GPURenderPassEncoder): void {
     for (const player of this.players) player.drawBehindBodies(pass)
   }
@@ -70,5 +84,13 @@ export class ScenePlayers implements ScenePlayer {
 
   drawOverlays(pass: GPURenderPassEncoder): void {
     for (const player of this.players) player.drawOverlays(pass)
+  }
+
+  drawsSoft(): boolean {
+    return this.players.some((player) => player.drawsSoft?.() ?? false)
+  }
+
+  drawSoft(pass: GPURenderPassEncoder, depth: GPUTextureView): void {
+    for (const player of this.players) if (player.drawsSoft?.()) player.drawSoft?.(pass, depth)
   }
 }

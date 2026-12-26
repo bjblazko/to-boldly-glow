@@ -46,7 +46,14 @@ describe("the craft's attitudes", () => {
     expect(nose(eagleAttitude(k('102:45:30', { altitudeKm: 0.01 })))[1]).toBeGreaterThan(0.95)
   })
 
-  it("turns Eagle's roof to Columbia on the way to the docking", () => {
-    expect(nose(eagleAttitude(k('127:00:00', { toOther: [0, 0, 1], altitudeKm: 100 })))[2]).toBeCloseTo(1, 3)
+  it("points Eagle's front at Columbia on its way up to it, its roof away from the Moon while Columbia is ahead", () => {
+    const m = eagleAttitude(k('127:00:00', { toOther: [1, 0.2, 0], altitudeKm: 100 }))
+    expect(vec3.dot([m[8], m[9], m[10]], vec3.normalize(vec3.create(), [1, 0.2, 0]))).toBeCloseTo(1, 3)
+    expect(nose(m)[1]).toBeGreaterThan(0.95)
+  })
+
+  it('turns Eagle smoothly as Columbia passes overhead (no flip of its roof)', () => {
+    const roof = (x: number) => nose(eagleAttitude(k('127:40:00', { toOther: [x, 1, 0], altitudeKm: 100 })))
+    expect(vec3.dot(roof(0.01), roof(-0.01))).toBeGreaterThan(0.99)
   })
 })

@@ -1,16 +1,18 @@
 import type { AssemblyKind } from '../../../app/src/spacecraft/modelFile'
 import type { MeshPrimitive } from '../spacecraft/glbMesh'
 import { latheMesh, mergePrimitives, type ProfilePoint } from './latheMesh'
-import { ENGINES, FAIRING, FIN, LES, LM, PERSON, SHELLS, sivbAftProfile, TANKS, TOTAL_HEIGHT, type Tank } from './saturnVProfile'
+import { ENGINES, FAIRING, FIN, HEIGHTS, LES, LM, PERSON, SHELLS, sivbAftProfile, STAGE_RADIUS, TANKS, TOTAL_HEIGHT, type Tank } from './saturnVProfile'
 import { swatchUv } from './palette'
 import { placedLathe, plateMesh, strutMesh, tankProfile } from './shapes'
 
 // The assemblies the Saturn V is taken apart into, top to bottom. A stage is three of them: its
-// shell (cut open in the cutaway), what is inside (shown only then) and its engines.
+// shell (cut open in the cutaway), what is inside (shown only then) and its engines - the S-II's
+// shell in two: the ring between it and the S-IC (its aft interstage) went with it at the first
+// staging and was cast off half a minute later.
 export const SATURN_V_ASSEMBLIES = [
   'les', 'cm', 'sm', 'sla', 'lm', 'iu',
   'sivb', 'sivbInside', 'sivbEngine',
-  'sii', 'siiInside', 'siiEngines',
+  'sii', 'siiRing', 'siiInside', 'siiEngines',
   'sic', 'sicInside', 'sicEngines',
   'person',
 ] as const
@@ -19,13 +21,13 @@ export type SaturnVAssembly = (typeof SATURN_V_ASSEMBLIES)[number]
 
 export function assemblyKind(assembly: SaturnVAssembly): AssemblyKind {
   if (assembly.endsWith('Inside')) return 'inside'
-  return assembly === 'sic' || assembly === 'sii' || assembly === 'sivb' || assembly === 'sla' ? 'shell' : 'solid'
+  return assembly === 'sic' || assembly === 'sii' || assembly === 'siiRing' || assembly === 'sivb' || assembly === 'sla' ? 'shell' : 'solid'
 }
 
 // How far each assembly rises in the exploded view (metres): every part clears the one below.
 const RISE: Record<SaturnVAssembly, number> = {
   person: 0, sic: 0, sicInside: 0, sicEngines: 0,
-  sii: 8, siiInside: 8, siiEngines: 8,
+  sii: 8, siiRing: 4, siiInside: 8, siiEngines: 8,
   sivb: 16, sivbInside: 16, sivbEngine: 16,
   iu: 22, sla: 27, lm: 37.5, sm: 40, cm: 42, les: 46,
 }
@@ -59,11 +61,14 @@ export function saturnVParts(): Map<SaturnVAssembly, MeshPrimitive[]> {
   return new Map<SaturnVAssembly, MeshPrimitive[]>([
     ['sic', [mergePrimitives([shell(SHELLS.sic), ...fins(), ...fairings()])]],
     ['sicInside', [mergePrimitives([tank(TANKS.sicLox, 'lox'), tank(TANKS.sicFuel, 'rp1'), ...loxTunnels()])]],
-    ['sicEngines', [engines(ENGINES.sic)]],
+    // With the closure over its top: what a camera on the S-II looking back saw of it falling away.
+    ['sicEngines', [mergePrimitives([engines(ENGINES.sic), latheMesh(SIC_TOP, colored('engine', ROUND))])]],
     // The S-II/S-IVB interstage stayed with the S-II when the S-IVB left it.
-    ['sii', [mergePrimitives([shell(SHELLS.siiInterstage), shell(SHELLS.sii), shell(SHELLS.sivbInterstage)])]],
+    ['sii', [mergePrimitives([shell(SHELLS.sii), shell(SHELLS.sivbInterstage)])]],
+    ['siiRing', [shell(SHELLS.siiInterstage)]],
     ['siiInside', [mergePrimitives([tank(TANKS.siiLox, 'lox'), tank(TANKS.siiLh2, 'lh2')])]],
-    ['siiEngines', [engines(ENGINES.sii)]],
+    // Its engines under the heat shield across its base.
+    ['siiEngines', [mergePrimitives([engines(ENGINES.sii), latheMesh(SII_HEAT_SHIELD, colored('engine', ROUND))])]],
     ['sivb', [shell(SHELLS.sivb), latheMesh(sivbAftProfile(), colored('engine', ROUND))]],
     ['sivbInside', [mergePrimitives([tank(TANKS.sivbLox, 'lox'), tank(TANKS.sivbLh2, 'lh2')])]],
     ['sivbEngine', [engines(ENGINES.sivb)]],
@@ -76,6 +81,11 @@ export function saturnVParts(): Map<SaturnVAssembly, MeshPrimitive[]> {
     ['person', [placedLathe(PERSON.profile, PERSON.place, 0, colored('person', 12))]],
   ])
 }
+
+// APPROX: the S-IC's top closed a metre down its forward skirt (facing up), and the S-II's base
+// shield over its engines' gimbals (facing down), as flat discs.
+const SIC_TOP: ProfilePoint[] = [[STAGE_RADIUS - 0.05, HEIGHTS.sicTop - 1.0], [0, HEIGHTS.sicTop - 1.0]]
+const SII_HEAT_SHIELD: ProfilePoint[] = [[0, HEIGHTS.sicTop + 4.4], [STAGE_RADIUS - 0.05, HEIGHTS.sicTop + 4.4]]
 
 function shell(profile: ProfilePoint[]): MeshPrimitive {
   return latheMesh(profile, { ...paint, segments: ROUND, sharp: true })

@@ -9,6 +9,7 @@ import { loadModel, type ModelData } from '../../spacecraft/modelFile'
 import { ModelRenderer, type Lamp, type ModelContext } from '../../spacecraft/modelRenderer'
 import type { Craft } from './apollo11Scene'
 import { dskyAt } from './dskyTimeline'
+import { USED_SURFACE_WEAR } from '../../spacecraft/modelLook'
 
 // The tour's cabins (shots.ts's cabin shots): Columbia's and Eagle's cockpits from the vehicle
 // lessons (Project Apollo - NASSP's), in their craft's model frame, drawn instead of the craft's
@@ -80,7 +81,8 @@ export class CabinRenderer {
         // Its parts are the inside kind, shown while a model is open (modelFile.ts): open all the way.
         cut: 1,
         visibility: assemblies.map(({ id }) => (GLASS.has(id) ? 0 : 1)),
-        light: { sun: SUN_IN * frame.sunlit, fill: FILL },
+        // In its used look mottled all over a little too (spacecraft/modelLook.ts).
+        light: { sun: SUN_IN * frame.sunlit, fill: FILL, wear: data.description.edges ? USED_SURFACE_WEAR : 0 },
         materials: assemblies.map(({ id }) => config.materials?.[id]),
         lamps: [...(config.lamps ?? []).slice(0, 1).map((lamp) => placedLamp(lamp, frame.world)), ...windowGlow(frame.craft!, frame.world, frame.sunlit)],
         space: { bounce: { ...SCATTER, strength: SCATTER.strength * frame.sunlit, direction: frame.toSun } },

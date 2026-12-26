@@ -71,19 +71,33 @@ export interface ShadowMesh {
   indexCount: number
 }
 
+// Another model casting its shadow into this one's map (Eagle on the ground round it): its mesh
+// and where it is.
+export interface ShadowCaster {
+  mesh: ShadowMesh
+  world: mat4
+  hinges?: readonly Float32Array[]
+  // Each assembly's offset (metres, model frame): far away for one not there.
+  offsets?: readonly Vec3[]
+}
+
 export class ModelShadowMap {
   readonly view: GPUTextureView
+  readonly size: number
   private readonly values = new Float32Array(SHADOW_UNIFORM_FLOAT_COUNT)
+  private readonly casters: { uniforms: GPUBuffer; bindGroup: GPUBindGroup; mesh: ShadowMesh | null }[] = []
+  private castersShown = 0
 
   private constructor(
     private readonly device: GPUDevice,
     private readonly gpu: { pipeline: GPURenderPipeline; uniforms: GPUBuffer; bindGroup: GPUBindGroup; texture: GPUTexture },
   ) {
     this.view = gpu.texture.createView()
+    this.size = gpu.texture.width
   }
 
-  static create(device: GPUDevice, pipeline: GPURenderPipeline): ModelShadowMap {
-    const texture = device.createTexture({ label: 'model shadow map', size: [SHADOW_MAP_SIZE, SHADOW_MAP_SIZE], format: SHADOW_FORMAT, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
+  static create(device: GPUDevice, pipeline: GPURenderPipeline, size = SHADOW_MAP_SIZE): ModelShadowMap {
+    const texture = device.createTexture({ label: 'model shadow map', size: [size, size], format: SHADOW_FORMAT, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
     const uniforms = device.createBuffer({ label: 'model shadow uniforms', size: SHADOW_UNIFORM_FLOAT_COUNT * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
     const bindGroup = device.createBindGroup({ label: 'model shadow', layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uniforms } }] })
     return new ModelShadowMap(device, { pipeline, uniforms, bindGroup, texture })
@@ -99,6 +113,25 @@ export class ModelShadowMap {
     this.device.queue.writeBuffer(this.gpu.uniforms, 0, values)
   }
 
+  // The other models casting into this map this frame, seen by the same light (after update).
+  cast(casters: readonly ShadowCaster[]): void {
+    casters.forEach((caster, i) => {
+      if (!this.casters[i]) {
+        const uniforms = this.device.createBuffer({ label: 'shadow caster uniforms', size: SHADOW_UNIFORM_FLOAT_COUNT * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
+        this.casters[i] = { uniforms, bindGroup: this.device.createBindGroup({ label: 'shadow caster', layout: this.gpu.pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uniforms } }] }), mesh: null }
+      }
+      const values = new Float32Array(SHADOW_UNIFORM_FLOAT_COUNT)
+      values.set(this.values.subarray(0, 16), 0)
+      values.set(caster.world, 16)
+      values.set([0, 0, 1, 0], 32)
+      ;(caster.offsets ?? []).slice(0, MAX_ASSEMBLIES).forEach((offset, index) => values.set([...offset, 0], 36 + index * 4))
+      packHinges(values, HINGES_AT, caster.hinges, MAX_ASSEMBLIES)
+      this.device.queue.writeBuffer(this.casters[i].uniforms, 0, values)
+      this.casters[i].mesh = caster.mesh
+    })
+    this.castersShown = casters.length
+  }
+
   // Draws the model's depth from the lamp, before the scene's pass.
   encode(encoder: GPUCommandEncoder, mesh: ShadowMesh): void {
     const pass = encoder.beginRenderPass({
@@ -111,6 +144,13 @@ export class ModelShadowMap {
     pass.setVertexBuffer(0, mesh.vertex)
     pass.setIndexBuffer(mesh.index, mesh.format)
     pass.drawIndexed(mesh.indexCount)
+    for (const caster of this.casters.slice(0, this.castersShown)) {
+      if (!caster.mesh) continue
+      pass.setBindGroup(0, caster.bindGroup)
+      pass.setVertexBuffer(0, caster.mesh.vertex)
+      pass.setIndexBuffer(caster.mesh.index, caster.mesh.format)
+      pass.drawIndexed(caster.mesh.indexCount)
+    }
     pass.end()
   }
 }

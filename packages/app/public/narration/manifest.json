@@ -86,8 +86,8 @@
             "seconds": 19.52
           },
           "lessons/columbia/engine": {
-            "hash": "b6487ff2bedf7253",
-            "seconds": 17.12
+            "hash": "65784272362afb59",
+            "seconds": 16.4
           },
           "lessons/columbia/inside": {
             "hash": "f9c66b61a1b9db43",
@@ -138,8 +138,8 @@
             "seconds": 14.24
           },
           "lessons/eagle/panels": {
-            "hash": "f8d5a685e235535a",
-            "seconds": 20.64
+            "hash": "3393e54a7a8c8e52",
+            "seconds": 21.28
           },
           "lessons/eagle/stages": {
             "hash": "bcb078474fb8363f",
@@ -178,8 +178,8 @@
             "seconds": 15.28
           },
           "lessons/launcher/platform": {
-            "hash": "68094d4c372114a0",
-            "seconds": 24.88
+            "hash": "303a4da6f878d1bf",
+            "seconds": 24.72
           },
           "lessons/launcher/tower": {
             "hash": "605509b0967fec19",
@@ -278,12 +278,12 @@
             "seconds": 19.12
           },
           "lessons/saturnV/sic": {
-            "hash": "12bab5ed18eb9e7b",
-            "seconds": 34.16
+            "hash": "03f994c0d77cb699",
+            "seconds": 33.92
           },
           "lessons/saturnV/sii": {
-            "hash": "b4ac539f3427b68e",
-            "seconds": 29.76
+            "hash": "d37adafe53b69e52",
+            "seconds": 30.64
           },
           "lessons/saturnV/sivb": {
             "hash": "38c1eab8a617e714",
@@ -444,6 +444,78 @@
           "lessons/voyagerDeepDive/taken-apart": {
             "hash": "cd4b744181c4be26",
             "seconds": 31.04
+          },
+          "tours/apollo11/ascent": {
+            "hash": "003672a1db097219",
+            "seconds": 46.96
+          },
+          "tours/apollo11/coast": {
+            "hash": "29d7f6a4f71cafa0",
+            "seconds": 39.6
+          },
+          "tours/apollo11/columbiaAlone": {
+            "hash": "c5e57eb6a603915d",
+            "seconds": 30.48
+          },
+          "tours/apollo11/docking": {
+            "hash": "8f9fd02429599efb",
+            "seconds": 35.76
+          },
+          "tours/apollo11/earthOrbit": {
+            "hash": "1b31553caa4808bd",
+            "seconds": 38.48
+          },
+          "tours/apollo11/entry": {
+            "hash": "9b1e910786f08d09",
+            "seconds": 41.44
+          },
+          "tours/apollo11/experiments": {
+            "hash": "60200210cbc25b11",
+            "seconds": 36.08
+          },
+          "tours/apollo11/firstStep": {
+            "hash": "9017cfeb59796e90",
+            "seconds": 38.8
+          },
+          "tours/apollo11/flag": {
+            "hash": "8ba55acfab5c4bf9",
+            "seconds": 37.84
+          },
+          "tours/apollo11/landing": {
+            "hash": "8414be1e495234fb",
+            "seconds": 52.8
+          },
+          "tours/apollo11/launch": {
+            "hash": "805aa3140dca43f4",
+            "seconds": 47.2
+          },
+          "tours/apollo11/liftoff": {
+            "hash": "c09eb1e6b42eb00f",
+            "seconds": 39.76
+          },
+          "tours/apollo11/loi": {
+            "hash": "028083474637572e",
+            "seconds": 34.72
+          },
+          "tours/apollo11/moonwalk": {
+            "hash": "2ec7bd4e1f8c0567",
+            "seconds": 38.64
+          },
+          "tours/apollo11/rendezvous": {
+            "hash": "b124ce5c72e626ab",
+            "seconds": 35.84
+          },
+          "tours/apollo11/tei": {
+            "hash": "90faaf002dc52d51",
+            "seconds": 30.16
+          },
+          "tours/apollo11/tli": {
+            "hash": "f5128b7d89838629",
+            "seconds": 33.76
+          },
+          "tours/apollo11/undocking": {
+            "hash": "ed5baeb4b3360374",
+            "seconds": 34.24
           },
           "tours/grand/earth-approach": {
             "hash": "4b2d16a53fc8b84a",
@@ -672,8 +744,8 @@
             "seconds": 21.6
           },
           "lessons/columbia/engine": {
-            "hash": "30002dae9767dda6",
-            "seconds": 17.04
+            "hash": "30d184ad2699d5ed",
+            "seconds": 16.16
           },
           "lessons/columbia/inside": {
             "hash": "7f4364ca5a2b4b31",
@@ -724,8 +796,8 @@
             "seconds": 15.44
           },
           "lessons/eagle/panels": {
-            "hash": "2978bbadd4be40cb",
-            "seconds": 19.6
+            "hash": "9605c29bfe3572e3",
+            "seconds": 18.64
           },
           "lessons/eagle/stages": {
             "hash": "82ebe0f8218b9d73",
@@ -764,8 +836,8 @@
             "seconds": 12.72
           },
           "lessons/launcher/platform": {
-            "hash": "5ec377941ea2cdc8",
-            "seconds": 23.2
+            "hash": "32b3987f43cd5d27",
+            "seconds": 22.16
           },
           "lessons/launcher/tower": {
             "hash": "4bd47e6e92c4015d",
@@ -864,12 +936,12 @@
             "seconds": 20.16
           },
           "lessons/saturnV/sic": {
-            "hash": "88b75d1a55380989",
-            "seconds": 31.92
+            "hash": "300f2c08492d2415",
+            "seconds": 34.0
           },
           "lessons/saturnV/sii": {
-            "hash": "d04786d7d293d8df",
-            "seconds": 28.4
+            "hash": "049f5f3370f265d3",
+            "seconds": 29.28
           },
           "lessons/saturnV/sivb": {
             "hash": "e03399f61f1dde85",
@@ -1030,6 +1102,78 @@
           "lessons/voyagerDeepDive/taken-apart": {
             "hash": "d882e44f2e17b3f2",
             "seconds": 26.72
+          },
+          "tours/apollo11/ascent": {
+            "hash": "4e26df0bfdce80ca",
+            "seconds": 41.52
+          },
+          "tours/apollo11/coast": {
+            "hash": "7e999e6e4be5535f",
+            "seconds": 41.2
+          },
+          "tours/apollo11/columbiaAlone": {
+            "hash": "d7828c14653926dd",
+            "seconds": 25.76
+          },
+          "tours/apollo11/docking": {
+            "hash": "fcea8de3eaadb629",
+            "seconds": 35.76
+          },
+          "tours/apollo11/earthOrbit": {
+            "hash": "1ae5fbd9e1a6ae15",
+            "seconds": 37.12
+          },
+          "tours/apollo11/entry": {
+            "hash": "e8a6a7bb2328aafd",
+            "seconds": 36.08
+          },
+          "tours/apollo11/experiments": {
+            "hash": "74a3e3cac6b98644",
+            "seconds": 35.12
+          },
+          "tours/apollo11/firstStep": {
+            "hash": "4e4f8e041739c299",
+            "seconds": 34.08
+          },
+          "tours/apollo11/flag": {
+            "hash": "2f5cdc02feb63ef3",
+            "seconds": 32.4
+          },
+          "tours/apollo11/landing": {
+            "hash": "403566ba014269b9",
+            "seconds": 48.32
+          },
+          "tours/apollo11/launch": {
+            "hash": "b7a53a46766644bd",
+            "seconds": 40.88
+          },
+          "tours/apollo11/liftoff": {
+            "hash": "e34b0c9a0666c4ec",
+            "seconds": 38.72
+          },
+          "tours/apollo11/loi": {
+            "hash": "a179ad2ae51fad20",
+            "seconds": 36.72
+          },
+          "tours/apollo11/moonwalk": {
+            "hash": "11e5bad8d1c45168",
+            "seconds": 36.32
+          },
+          "tours/apollo11/rendezvous": {
+            "hash": "278647e724ac372b",
+            "seconds": 32.64
+          },
+          "tours/apollo11/tei": {
+            "hash": "f09563e8658d76ab",
+            "seconds": 31.84
+          },
+          "tours/apollo11/tli": {
+            "hash": "db0b9dca7a9b54ee",
+            "seconds": 31.76
+          },
+          "tours/apollo11/undocking": {
+            "hash": "e5540b8ec5037300",
+            "seconds": 31.36
           },
           "tours/grand/earth-approach": {
             "hash": "6b2598d57054fadd",
@@ -1266,7 +1410,7 @@
             "seconds": 21.6
           },
           "lessons/columbia/engine": {
-            "hash": "941f967c675e7545",
+            "hash": "bd718f261cd24817",
             "seconds": 17.6
           },
           "lessons/columbia/inside": {
@@ -1318,7 +1462,7 @@
             "seconds": 16.32
           },
           "lessons/eagle/panels": {
-            "hash": "fe99c0cd39eb7512",
+            "hash": "2444eb7c87ee6e34",
             "seconds": 23.84
           },
           "lessons/eagle/stages": {
@@ -1358,8 +1502,8 @@
             "seconds": 15.76
           },
           "lessons/launcher/platform": {
-            "hash": "c650f608e1239a81",
-            "seconds": 25.76
+            "hash": "44d8c5d7590d5495",
+            "seconds": 24.88
           },
           "lessons/launcher/tower": {
             "hash": "3269022ebf8cd52b",
@@ -1458,12 +1602,12 @@
             "seconds": 20.96
           },
           "lessons/saturnV/sic": {
-            "hash": "46d9deace9518aa9",
-            "seconds": 36.24
+            "hash": "22d618c5e1107180",
+            "seconds": 37.52
           },
           "lessons/saturnV/sii": {
-            "hash": "92cdd0748eb269b7",
-            "seconds": 31.84
+            "hash": "50f67db84ebe4a09",
+            "seconds": 31.04
           },
           "lessons/saturnV/sivb": {
             "hash": "ed7f9c1d9920270c",
@@ -1624,6 +1768,78 @@
           "lessons/voyagerDeepDive/taken-apart": {
             "hash": "17175722af76b65f",
             "seconds": 31.44
+          },
+          "tours/apollo11/ascent": {
+            "hash": "22feaa97e414a7b0",
+            "seconds": 45.68
+          },
+          "tours/apollo11/coast": {
+            "hash": "8106dbbe6cbdba6a",
+            "seconds": 44.8
+          },
+          "tours/apollo11/columbiaAlone": {
+            "hash": "a9a963366392cf87",
+            "seconds": 31.2
+          },
+          "tours/apollo11/docking": {
+            "hash": "2789f17d271f7cc3",
+            "seconds": 37.2
+          },
+          "tours/apollo11/earthOrbit": {
+            "hash": "54ba431ef0edba0b",
+            "seconds": 40.96
+          },
+          "tours/apollo11/entry": {
+            "hash": "d893f8eaaf7d7bdf",
+            "seconds": 42.48
+          },
+          "tours/apollo11/experiments": {
+            "hash": "4b5c7cf1f5b48ed3",
+            "seconds": 38.72
+          },
+          "tours/apollo11/firstStep": {
+            "hash": "9ae4884e057e5934",
+            "seconds": 38.72
+          },
+          "tours/apollo11/flag": {
+            "hash": "da156d3f397f5a24",
+            "seconds": 39.44
+          },
+          "tours/apollo11/landing": {
+            "hash": "7bc13e7af44a51c6",
+            "seconds": 58.08
+          },
+          "tours/apollo11/launch": {
+            "hash": "35663f7a1676f69c",
+            "seconds": 52.32
+          },
+          "tours/apollo11/liftoff": {
+            "hash": "279d88f2ac4f8f25",
+            "seconds": 41.12
+          },
+          "tours/apollo11/loi": {
+            "hash": "5af57a320bce2979",
+            "seconds": 37.84
+          },
+          "tours/apollo11/moonwalk": {
+            "hash": "0f90b8f2df1d5a2c",
+            "seconds": 41.12
+          },
+          "tours/apollo11/rendezvous": {
+            "hash": "dcd59bc6f8bb2873",
+            "seconds": 36.16
+          },
+          "tours/apollo11/tei": {
+            "hash": "424ab3ef71c7dde1",
+            "seconds": 33.28
+          },
+          "tours/apollo11/tli": {
+            "hash": "fd5c3b71503f13bc",
+            "seconds": 36.16
+          },
+          "tours/apollo11/undocking": {
+            "hash": "f6d7340d37d0c3bf",
+            "seconds": 33.68
           },
           "tours/grand/earth-approach": {
             "hash": "b4d1c09d8319f6ac",
@@ -1852,8 +2068,8 @@
             "seconds": 19.28
           },
           "lessons/columbia/engine": {
-            "hash": "8ab6980be7477955",
-            "seconds": 15.6
+            "hash": "e32828a4ca368475",
+            "seconds": 15.76
           },
           "lessons/columbia/inside": {
             "hash": "9e1b0df862ae105c",
@@ -1904,8 +2120,8 @@
             "seconds": 16.0
           },
           "lessons/eagle/panels": {
-            "hash": "62c5618239232858",
-            "seconds": 19.36
+            "hash": "9a4541227df926bb",
+            "seconds": 17.92
           },
           "lessons/eagle/stages": {
             "hash": "ccf664c695b2020f",
@@ -1944,8 +2160,8 @@
             "seconds": 13.92
           },
           "lessons/launcher/platform": {
-            "hash": "90d91f9cbb259e6c",
-            "seconds": 23.92
+            "hash": "5052a906e12f4c86",
+            "seconds": 22.4
           },
           "lessons/launcher/tower": {
             "hash": "aae08f3d8f655d72",
@@ -2044,12 +2260,12 @@
             "seconds": 20.08
           },
           "lessons/saturnV/sic": {
-            "hash": "3a74aa683cfc9922",
-            "seconds": 32.08
+            "hash": "ae418b0bffe40b42",
+            "seconds": 34.48
           },
           "lessons/saturnV/sii": {
-            "hash": "32ea4385c8fa410c",
-            "seconds": 27.76
+            "hash": "74e41da49b7254f2",
+            "seconds": 26.8
           },
           "lessons/saturnV/sivb": {
             "hash": "b2243c8477f35d2f",
@@ -2210,6 +2426,78 @@
           "lessons/voyagerDeepDive/taken-apart": {
             "hash": "6eca57c74e028de9",
             "seconds": 26.08
+          },
+          "tours/apollo11/ascent": {
+            "hash": "11b27856b25e5758",
+            "seconds": 45.92
+          },
+          "tours/apollo11/coast": {
+            "hash": "c97287d33ceff235",
+            "seconds": 39.6
+          },
+          "tours/apollo11/columbiaAlone": {
+            "hash": "134df535ca6aef97",
+            "seconds": 28.56
+          },
+          "tours/apollo11/docking": {
+            "hash": "81de2067f94ec825",
+            "seconds": 32.88
+          },
+          "tours/apollo11/earthOrbit": {
+            "hash": "b2d61c6cb1d29079",
+            "seconds": 38.72
+          },
+          "tours/apollo11/entry": {
+            "hash": "05226dc8b9bd80df",
+            "seconds": 39.04
+          },
+          "tours/apollo11/experiments": {
+            "hash": "28dcfbd853cc848d",
+            "seconds": 33.36
+          },
+          "tours/apollo11/firstStep": {
+            "hash": "0470a5b179995f98",
+            "seconds": 35.36
+          },
+          "tours/apollo11/flag": {
+            "hash": "d13fc29c92f54947",
+            "seconds": 34.16
+          },
+          "tours/apollo11/landing": {
+            "hash": "d4a18c9ef5c8f0e9",
+            "seconds": 51.36
+          },
+          "tours/apollo11/launch": {
+            "hash": "2a3a910a424248a6",
+            "seconds": 41.76
+          },
+          "tours/apollo11/liftoff": {
+            "hash": "c1fcb1bb9f1f27f6",
+            "seconds": 34.64
+          },
+          "tours/apollo11/loi": {
+            "hash": "b91b121bcde214e3",
+            "seconds": 37.28
+          },
+          "tours/apollo11/moonwalk": {
+            "hash": "64e22f411b79cba9",
+            "seconds": 36.48
+          },
+          "tours/apollo11/rendezvous": {
+            "hash": "603df190889b63da",
+            "seconds": 32.56
+          },
+          "tours/apollo11/tei": {
+            "hash": "4442a65280337cfb",
+            "seconds": 32.88
+          },
+          "tours/apollo11/tli": {
+            "hash": "f2c0d8899cf70a56",
+            "seconds": 33.84
+          },
+          "tours/apollo11/undocking": {
+            "hash": "63ec39fa01bacb11",
+            "seconds": 31.92
           },
           "tours/grand/earth-approach": {
             "hash": "150a27358eaeb7a6",

@@ -9,6 +9,7 @@ import { CSM_HEIGHTS } from './apollo/csmProfile'
 import type { MeshPrimitive } from './spacecraft/glbMesh'
 import { assemblyAnchors, assignAssemblies } from './spacecraft/assemblies'
 import { packModel } from './spacecraft/modelWriter'
+import { WORN_SCALE, writeUsed } from './spacecraft/usedVariant'
 
 // Builds Apollo 11's command and service module: the outside from its dimensions
 // (apollo/csmProfile.ts), the cabin from the Smithsonian's scan. Writes
@@ -46,6 +47,8 @@ export async function buildColumbia(out: string, scan?: string): Promise<void> {
   mkdirSync(out, { recursive: true })
   const csm = outside()
   write(out, 'csm', csm.model, csm.binary)
+  // Its used look beside it (spacecraft/usedVariant.ts).
+  writeUsed(out, 'csm', { description: csm.model, binary: csm.binary }, WORN_SCALE.craft)
   writeFileSync(join(out, CSM_PALETTE_TEXTURE), await csmPalette())
   writeFileSync(join(out, SM_PAINT_TEXTURE), await smPaint())
   if (!scan) return

@@ -2,21 +2,28 @@ import type { LessonProgress } from './lessonProgress'
 import type { Lesson } from './lessonTypes'
 import type { LessonTopic } from './lessons/lessonCatalog'
 import { msg } from '../i18n/i18n'
+import { pictogram } from '../library/pictograms'
+import { startLayout } from '../library/startLayout'
+import { renderLayout } from '../library/startLayouts'
+import type { TourId } from '../tours/tourLibrary'
 
 export interface LessonLibraryElements {
   topics: HTMLElement
   search: HTMLInputElement
+  // The start page: its data-layout says which layout it shows (see library/startLayout.ts).
+  page: HTMLElement
 }
 
 // The lessons on the start page: every lesson as a card on its topic's shelf, with how many
 // chapters it has and where the learner left off, narrowed down by the search box (titles and
-// chapter titles).
+// chapter titles). In the other layouts (More: Start page) the tours and lessons together, by
+// subject or as a journey.
 export class LessonLibrary {
   constructor(
     private readonly elements: LessonLibraryElements,
     private readonly shelves: readonly LessonTopic[],
     private readonly progress: LessonProgress,
-    private readonly handlers: { onPick(lesson: Lesson): void },
+    private readonly handlers: { onPick(lesson: Lesson): void; onTour(tour: TourId): void },
   ) {
     elements.search.addEventListener('input', () => this.render())
   }
@@ -29,6 +36,9 @@ export class LessonLibrary {
 
   private render(): void {
     const query = this.elements.search.value.trim().toLowerCase()
+    const layout = startLayout()
+    this.elements.page.dataset.layout = layout
+    if (layout !== 'classic') return this.elements.topics.replaceChildren(...renderLayout(layout, { query, status: (lesson) => this.progress.status(lesson), openLesson: (lesson) => this.handlers.onPick(lesson), startTour: (tour) => this.handlers.onTour(tour) }))
     const shelves = this.shelves
       .map((topic) => ({ title: topic.title, lessons: topic.lessons.filter((lesson) => matches(lesson, query)) }))
       .filter((topic) => topic.lessons.length > 0)
@@ -55,6 +65,8 @@ export class LessonLibrary {
     card.dataset.lessonId = lesson.id
     const status = this.progress.status(lesson)
     const meta = [msg.ui.lesson.chapterCount(lesson.chapters.length), status].filter(Boolean).join(' · ')
+    const drawing = pictogram(`lesson:${lesson.id}`)
+    if (drawing) card.append(drawing)
     card.append(
       Object.assign(document.createElement('span'), { className: 'hud-lesson-card-title', textContent: lesson.title }),
       Object.assign(document.createElement('span'), { className: 'hud-lesson-card-meta', textContent: meta }),

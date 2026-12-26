@@ -4,15 +4,20 @@ import { inLunarOrbit, lunarOrbitAcceleration, moonRelative, ontoOrbit } from '.
 import { moonAt, MOON_RADIUS, RANGE_ZERO_JD } from './apollo11Translunar'
 import type { GravityField } from './lunarGravity'
 import { moonFrame, rotate, rotateBack } from './moonOrientation'
+import { intercept } from './intercept'
 import { integrate, type State, type Vec3 } from './propagate'
 
 // Eagle's ascent stage back up to Columbia. The powered ascent (ABTN: 124:22:00.79 to 124:29:15.67,
 // into a 48.0 by 9.4 n mi orbit) as a smooth climb from the site at rest to the orbit's low point -
-// how far on from the site it got there is solved so that the rendezvous works out; then the
-// rendezvous burns, each putting Eagle on the orbit ABTN gives after it (taken at the burn's
+// how far on from the site it got there is solved (below); then the
+// coelliptic burns, each putting Eagle on the orbit ABTN gives after it (taken at the burn's
 // middle): coelliptic sequence initiation (125:19:35, 47 s: 49.3 by 45.7), constant differential
-// height (126:17:49.6, 17.8 s: 47.4 by 42.1), terminal phase initiation (127:03:51.8, 22.7 s: 61.7
-// by 43.7), terminal phase finalize (127:46:09.8, 28.4 s: 63.0 by 56.5); docking at 128:03:00.
+// height (126:17:49.6, 17.8 s: 47.4 by 42.1). Then the terminal phase as it was flown, not by its
+// orbits: initiation (127:03:51.8) an intercept burn, aimed to reach Columbia - a kilometre below
+// it, coming up from below and behind - at the terminal phase finalize (127:46:09.8), which
+// matches Columbia's speed, still closing slowly; docking at 128:03:00. How far on from the site
+// Eagle reached orbit is solved so that at the initiation Columbia stood 26.6 degrees over Eagle's
+// horizon, as when the crew burnt it.
 // The two small midcourse corrections (1.0 and 1.5 ft/s) are left out. After the last burn's
 // cutoff (127:46:38.2) the crew closed by eye to stationkeeping (127:52:05.3) and docked: Eagle's
 // path there joins Columbia's smoothly, 30 m off at stationkeeping, together at the docking.
@@ -23,16 +28,21 @@ const NMI = 1.852
 export const LIFTOFF = T(124, 22, 0.79)
 export const INSERTION_CUTOFF = T(124, 29, 15.67)
 export const DOCKED = T(128, 3, 0)
-const BRAKED = T(127, 46, 38.2)
+export const BRAKED = T(127, 46, 38.2)
 const STATIONKEEPING = T(127, 52, 5.3)
 const STATIONKEEPING_KM = 0.03
 const INSERTION_ORBIT = { apocynthion: 48.0, pericynthion: 9.4 }
 const BURNS: readonly { get: number; apocynthion: number; pericynthion: number }[] = [
   { get: T(125, 19, 58.5), apocynthion: 49.3, pericynthion: 45.7 },
   { get: T(126, 17, 58.5), apocynthion: 47.4, pericynthion: 42.1 },
-  { get: T(127, 4, 3.15), apocynthion: 61.7, pericynthion: 43.7 },
-  { get: T(127, 46, 24), apocynthion: 63.0, pericynthion: 56.5 },
 ]
+const TPI = T(127, 3, 51.8)
+const TPF = T(127, 46, 9.8)
+const TPI_ELEVATION = 26.6 * DEG
+// Where the intercept aims, below Columbia (km), and how fast Eagle still closes after the
+// finalize (km/s).
+const BELOW_KM = 1
+const CLOSING = 0.002
 const STEP = 5
 
 export interface Ascent {
@@ -70,11 +80,20 @@ function insertionAt(columbia: State, site: Vec3, degrees: number): State {
   return ontoOrbit(rough, INSERTION_ORBIT.apocynthion, INSERTION_ORBIT.pericynthion)
 }
 
-// From the insertion through the rendezvous burns to the docking time (unjoined: for the solve).
-function rendezvous(field: GravityField | null, insertion: State, sample?: (state: State) => void): State {
-  const fly = (from: State, until: number) => integrate(from, until, { step: STEP, acceleration: lunarOrbitAcceleration(field), sample })
-  const afterBurns = BURNS.reduce((state, burn) => ontoOrbit(fly(state, burn.get), burn.apocynthion, burn.pericynthion), insertion)
-  return fly(afterBurns, DOCKED)
+// From the insertion through the rendezvous burns to `until` (unjoined: for the solve).
+function rendezvous(setting: Setting, insertion: State, sample?: (state: State) => void, until = DOCKED): State {
+  const acceleration = lunarOrbitAcceleration(setting.field)
+  const unseen = (from: State, to: number) => integrate(from, to, { step: STEP, acceleration })
+  const fly = (from: State, to: number) => integrate(from, to, { step: STEP, acceleration, sample })
+  const coelliptic = BURNS.reduce((state, burn) => ontoOrbit(fly(state, burn.get), burn.apocynthion, burn.pericynthion), insertion)
+  const atTpi = fly(coelliptic, Math.min(TPI, until))
+  if (until <= TPI) return atTpi
+  const columbia = setting.columbia(TPF)
+  const below = unit(columbia.position.map((value, k) => value - moonAt(TPF)[k]))
+  const target = columbia.position.map((value, k) => value - below[k] * BELOW_KM) as Vec3
+  const atTpf = fly(intercept(unseen, atTpi, TPF, target), TPF)
+  const toward = unit(columbia.position.map((value, k) => value - atTpf.position[k]))
+  return fly({ ...atTpf, velocity: columbia.velocity.map((value, k) => value + toward[k] * CLOSING) as Vec3 }, until)
 }
 
 // After the braking, Eagle's own path eased into Columbia's: an offset from Columbia that shrinks
@@ -107,22 +126,25 @@ interface Setting {
   field: GravityField | null
   columbiaAtCutoff: State
   columbiaAtDock: State
+  columbia: (get: number) => State
   // The site, in the J2000 frame at the cutoff.
   site: Vec3
 }
 
-// How far Eagle ends up ahead of Columbia at the docking time, along Columbia's motion (km).
+// How far Columbia stands over Eagle's horizon at the terminal phase initiation, less the 26.6
+// degrees it stood at (radians).
 function miss(setting: Setting, degrees: number): number {
-  const eagle = rendezvous(setting.field, insertionAt(setting.columbiaAtCutoff, setting.site, degrees))
-  const velocity = unit(setting.columbiaAtDock.velocity)
-  return dot(eagle.position.map((value, k) => value - setting.columbiaAtDock.position[k]), velocity)
+  const eagle = rendezvous(setting, insertionAt(setting.columbiaAtCutoff, setting.site, degrees), undefined, TPI)
+  const up = unit(eagle.position.map((value, k) => value - moonAt(TPI)[k]))
+  const sight = unit(setting.columbia(TPI).position.map((value, k) => value - eagle.position[k]))
+  return Math.asin(dot(sight, up)) - TPI_ELEVATION
 }
 
 // How far on from the site Eagle reached orbit: the secant method on the miss.
 function insertionDegrees(setting: Setting): number {
   let [a, b] = [7, 9]
   let [fa, fb] = [miss(setting, a), miss(setting, b)]
-  for (let i = 0; i < 8 && Math.abs(fb) > 0.05; i++) {
+  for (let i = 0; i < 8 && Math.abs(fb) > 1e-4; i++) {
     const next = b - (fb * (b - a)) / (fb - fa)
     ;[a, fa, b] = [b, fb, next]
     fb = miss(setting, b)
@@ -133,6 +155,8 @@ function insertionDegrees(setting: Setting): number {
 // Columbia as lunar.bin has it (the same flight, sampled every 10 s), between the samples by cubic
 // Hermite on their states - so Eagle docks with the Columbia the tour shows, not with a twin
 // integrated separately (another step size drifts some 700 m apart over the 28 hours).
+export const columbiaFlownFor = (field: GravityField | null) => columbiaFlown(field)
+
 function columbiaFlown(field: GravityField | null): (get: number) => State {
   const path: State[] = []
   inLunarOrbit(field, (state) => path.push(state))
@@ -154,11 +178,11 @@ export function eagleUp(field: GravityField | null): { ascent: Ascent; coast: St
   const descent = poweredDescent(eagleAtPdi(field))
   const columbia = columbiaFlown(field)
   const [columbiaAtCutoff, columbiaAtDock] = [columbia(INSERTION_CUTOFF), columbia(DOCKED)]
-  const setting = { field, columbiaAtCutoff, columbiaAtDock, site: rotateBack(moonFrame(julian(INSERTION_CUTOFF)), descent.up) }
+  const setting = { field, columbiaAtCutoff, columbiaAtDock, columbia, site: rotateBack(moonFrame(julian(INSERTION_CUTOFF)), descent.up) }
   const degrees = insertionDegrees(setting)
   const insertion = insertionAt(columbiaAtCutoff, setting.site, degrees)
   const flown: State[] = []
-  rendezvous(field, insertion, (state) => flown.push(state))
+  rendezvous(setting, insertion, (state) => flown.push(state))
   return { ascent: { ...poweredAscent(descent, insertion), insertionDegrees: degrees, columbiaAtDock }, coast: closeIn(flown, columbia) }
 }
 

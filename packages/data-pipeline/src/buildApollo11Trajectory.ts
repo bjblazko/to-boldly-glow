@@ -12,6 +12,8 @@ import { coast, moonAt, tliState } from './apollo/trajectory/apollo11Translunar'
 import { backToTei, ENTRY_INTERFACE, entryInterfaceState, solveTransearthCorrection, TRANSEARTH_MIDCOURSE } from './apollo/trajectory/apollo11Transearth'
 import type { State, Vec3 } from './apollo/trajectory/propagate'
 import { simplifyTrajectory } from './voyager/trajectorySamples'
+import { toEcliptic } from '../../app/src/time/earthFrame'
+import { ascentRecords } from './apollo/trajectory/apollo11Launch'
 
 // Writes Apollo 11's reconstructed path (apollo/trajectory/) for the app: from the S-IVB's first
 // cutoff in Earth orbit to lunar orbit insertion (packages/app/public/data/apollo11/translunar.bin),
@@ -21,16 +23,11 @@ import { simplifyTrajectory } from './voyager/trajectorySamples'
 // interface (transearth.bin), and the Moon's positions over the whole flight (moon.bin) - float32 records of mission time
 // (GET, s) and geocentric position (km) in the ecliptic frame of J2000 (the app's planets'), the
 // path thinned to within 1 km. The TLI burn (2:44:16 to 2:50:13) is drawn as a smooth join between
-// the parking orbit and the injected state. `npm run build-apollo11-trajectory`.
+// the parking orbit and the injected state. And the Saturn V's climb from the pad to the third stage's
+// first cutoff, relative to the pad (ascent.bin, apollo11Launch.ts). `npm run build-apollo11-trajectory`.
 
-const OBLIQUITY = (23.4392911 * Math.PI) / 180
 const TOLERANCE_KM = 1
 const MOON_STEP = 600
-
-// Earth's mean equator of J2000 to the ecliptic of J2000.
-function toEcliptic([x, y, z]: Vec3): Vec3 {
-  return [x, Math.cos(OBLIQUITY) * y + Math.sin(OBLIQUITY) * z, -Math.sin(OBLIQUITY) * y + Math.cos(OBLIQUITY) * z]
-}
 
 function binary(records: { t: number; position: Vec3 }[]): Buffer {
   return encodeRecords(records.map(({ t, position }) => ({ t, position: toEcliptic(position) })))
@@ -126,8 +123,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const eagle = thinned(fromMoon(await apollo11Eagle()), EAGLE_TOLERANCE_KM)
   writeFileSync(join(out, 'eagle.bin'), binary(eagle))
   console.log(`eagle.bin: ${eagle.length} points`)
-  const moon = Array.from({ length: Math.ceil((ENTRY_INTERFACE.get - path[0].t) / MOON_STEP) + 1 }, (_, k) => {
-    const t = path[0].t + k * MOON_STEP
+  writeFileSync(join(out, 'ascent.bin'), encodeRecords(ascentRecords()))
+  // From before the launch on.
+  const first = path[0].t - 2 * MOON_STEP
+  const moon = Array.from({ length: Math.ceil((ENTRY_INTERFACE.get - first) / MOON_STEP) + 1 }, (_, k) => {
+    const t = first + k * MOON_STEP
     return { t, position: moonAt(t) }
   })
   writeFileSync(join(out, 'moon.bin'), binary(moon))

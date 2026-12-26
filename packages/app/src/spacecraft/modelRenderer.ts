@@ -6,7 +6,7 @@ import type { Vec3 } from '../math/tuples'
 import { MODEL_VERTEX_FLOATS, type ModelData } from './modelFile'
 import { packHinges } from './modelHinge'
 import { ASSEMBLY_KIND_CODE, MAX_ASSEMBLIES, MAX_LAMPS, MODEL_UNIFORM_FLOAT_COUNT, modelShaderCode } from './modelShader'
-import { createShadowPipeline, lampViewProjection, ModelShadowMap, SHADOW_FORMAT, SHADOW_MAP_SIZE } from './modelShadow'
+import { createShadowPipeline, lampViewProjection, ModelShadowMap, SHADOW_FORMAT, type ShadowCaster, type ShadowMesh } from './modelShadow'
 
 const MODEL_VERTEX_BUFFERS: GPUVertexBufferLayout[] = [
   {
@@ -18,6 +18,8 @@ const MODEL_VERTEX_BUFFERS: GPUVertexBufferLayout[] = [
       { shaderLocation: 3, offset: 32, format: 'float32' },
     ],
   },
+  // Its hard edges, for its used look (modelFile.ts's edges; zeros: none).
+  { arrayStride: 8, attributes: [{ shaderLocation: 4, offset: 0, format: 'float16x4' }] },
 ]
 
 // How a model is shown this frame.
@@ -28,6 +30,8 @@ export interface ModelPose {
   toSun: Vec3
   // 0: assembled, 1: taken fully apart (each assembly moved by its offset).
   explode: number
+  // How strongly the relief map (the detail texture) tilts the light (bumpShader.ts); none if absent.
+  bump?: number
   // The assembly picked out (-1: none), and how strongly (0 hides the effect).
   highlight: { assembly: number; strength: number }
   // How strong the sunlight and the shadowless fill are; a texture that is a photo of something
@@ -54,6 +58,12 @@ export interface ModelPose {
   // Where the Sun's shadow map is spent (world): a part of a large model near the camera, sharp,
   // rather than all of it, coarse. The whole model where not given.
   shadowFocus?: { centre: Vec3; radius: number }
+  // On the Earth's ground too the Sun casts its shadows (a model made with shadows): the pad's.
+  sunShadows?: boolean
+  // A deck standing over the model's ground (an assembly of kind 'ground'), hiding the sky from
+  // what is under it (groundShader.ts; model frame, m): its extent across, the square hole in it
+  // round the origin (half its side), its underside's height and the ground's flat top's.
+  deck?: { x: [number, number]; z: [number, number]; hole: number; underside: number; top: number }
 }
 
 // How a surface shines: how tight its highlight is and how strong; a mirror-like one (the command
@@ -109,6 +119,7 @@ const LAMPS_AT = PARTS_AT + MAX_ASSEMBLIES * 4
 const SHADOW_AT = LAMPS_AT + MAX_LAMPS * 8
 const HINGES_AT = SHADOW_AT + 20
 const SPACE_AT = HINGES_AT + MAX_ASSEMBLIES * 12
+const DECK_AT = SPACE_AT + 28
 
 // What every model shares: the device, the scene's color format, the pipelines (both faces of
 // every triangle drawn - a probe's thin sheets - or only the front - a scanned room, whose surfaces
@@ -156,19 +167,20 @@ export class ModelRenderer {
 
   private constructor(
     private readonly context: ModelContext,
-    private readonly mesh: { pipeline: GPURenderPipeline; vertex: GPUBuffer; index: GPUBuffer; format: GPUIndexFormat; indexCount: number; uniforms: GPUBuffer },
+    private readonly mesh: { pipeline: GPURenderPipeline; vertex: GPUBuffer; edges: GPUBuffer; index: GPUBuffer; format: GPUIndexFormat; indexCount: number; uniforms: GPUBuffer },
     private readonly draws: Draw[],
-    private readonly shape: { cutaway: Cutaway; middle: Vec3; radius: number; shadowMap: ModelShadowMap | null },
+    private readonly shape: { cutaway: Cutaway; middle: Vec3; radius: number; shadowMap: ModelShadowMap | null; borrowed: boolean },
   ) {}
 
   // The model's textures are loaded from next to it (`textureBaseUrl`/<file>); `shadows`: lamps
   // will light it and the first casts shadows (a shadow map of its own); `detail`: lunar ground's
   // detail tile; `region`: the Moon region's maps; `colour`: a texture already loaded, drawn in
-  // place of the model's own (shared with another model).
-  static async create(context: ModelContext, model: ModelData, textureBaseUrl: string, { shadows = false, detail, region, colour }: { shadows?: boolean; detail?: GPUTexture; region?: RegionTextures; colour?: GPUTexture } = {}): Promise<ModelRenderer> {
+  // place of the model's own (shared with another model); `shadowSize`: its shadow map's size;
+  // `shadowFrom`: another model whose (Sun's) shadow map it is shaded by too, drawn by that one.
+  static async create(context: ModelContext, model: ModelData, textureBaseUrl: string, { shadows = false, detail, region, colour, shadowSize, shadowFrom }: { shadows?: boolean; detail?: GPUTexture; region?: RegionTextures; colour?: GPUTexture; shadowSize?: number; shadowFrom?: ModelRenderer } = {}): Promise<ModelRenderer> {
     const { device } = context
     const pipeline = model.description.oneSided ? context.pipelines.frontOnly : context.pipelines.bothSides
-    const shadowMap = shadows ? ModelShadowMap.create(device, context.shadows.pipeline) : null
+    const shadowMap = shadowFrom?.shape.shadowMap ?? (shadows ? ModelShadowMap.create(device, context.shadows.pipeline, shadowSize) : null)
     const uniforms = device.createBuffer({ label: 'model uniforms', size: MODEL_UNIFORM_FLOAT_COUNT * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
     const draws = await Promise.all(
       model.description.draws.map(async ({ texture, firstIndex, indexCount }) => ({
@@ -180,7 +192,7 @@ export class ModelRenderer {
     const { min, max } = model.description.bounds
     const middle: Vec3 = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]
     const radius = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2
-    return new ModelRenderer(context, { pipeline, ...uploadMesh(device, model), indexCount: model.description.indexCount, uniforms }, draws, { cutaway: cutawayOf(model), middle, radius, shadowMap })
+    return new ModelRenderer(context, { pipeline, ...uploadMesh(device, model), indexCount: model.description.indexCount, uniforms }, draws, { cutaway: cutawayOf(model), middle, radius, shadowMap, borrowed: Boolean(shadowFrom?.shape.shadowMap) })
   }
 
   // `offsets`: how far each assembly moves out when fully exploded (metres, model frame).
@@ -191,7 +203,7 @@ export class ModelRenderer {
     const light = pose.light ?? SUNLIT
     values.set([...pose.toSun, light.sun], 32)
     values.set([viewpoint.position[0], viewpoint.position[1], viewpoint.position[2], 1], 36)
-    values.set([light.fill, light.wear ?? 0, pose.explode, 0], 40)
+    values.set([light.fill, light.wear ?? 0, pose.explode, pose.bump ?? 0], 40)
     const cut = pose.cut ?? 0
     const { cutaway } = this.shape
     values.set([pose.highlight.assembly, pose.highlight.strength, cut > 0 ? 1 : 0, cutaway.bottom + cut * cutaway.reach], 44)
@@ -202,9 +214,19 @@ export class ModelRenderer {
     this.context.device.queue.writeBuffer(this.mesh.uniforms, 0, values)
   }
 
+  // Other models casting their shadows on this one (after update; with a shadow map of its own).
+  castShadows(casters: readonly ShadowCaster[]): void {
+    this.shape.shadowMap?.cast(casters)
+  }
+
+  // Its mesh, to cast its shadow into another model's map.
+  get shadowMesh(): ShadowMesh {
+    return this.mesh
+  }
+
   // Before the scene's pass: the first lamp's shadow map, for a model that has one and a lamp.
   encodeShadow(encoder: GPUCommandEncoder): void {
-    if (this.shape.shadowMap && this.values[SHADOW_AT + 16] > 0) this.shape.shadowMap.encode(encoder, this.mesh)
+    if (this.shape.shadowMap && !this.shape.borrowed && this.values[SHADOW_AT + 16] > 0) this.shape.shadowMap.encode(encoder, this.mesh)
   }
 
   // The first lamp looks at the model's middle; its projection goes to both shaders.
@@ -215,18 +237,18 @@ export class ModelRenderer {
       this.values.set([0, 0, 0, 0], SHADOW_AT + 16)
       return
     }
-    shadowMap.update(projection, pose.world, { amount: pose.explode, offsets, hinges: pose.hinges })
+    if (!this.shape.borrowed) shadowMap.update(projection, pose.world, { amount: pose.explode, offsets, hinges: pose.hinges })
     this.values.set(projection, SHADOW_AT)
-    this.values.set([1, 1 / SHADOW_MAP_SIZE, 0, 0], SHADOW_AT + 16)
+    this.values.set([1, 1 / shadowMap.size, 0, 0], SHADOW_AT + 16)
   }
 
-  // Whose shadows: the Sun's for a craft in space, else the first lamp's (it looks at the model's
+  // Whose shadows: the Sun's for a craft in space or on sunlit ground, else the first lamp's (it looks at the model's
   // middle); none without a map or a lamp.
   private shadowProjection(pose: ModelPose): mat4 | null {
     const { shadowMap, middle, radius } = this.shape
     if (!shadowMap) return null
     const target = vec3.transformMat4(vec3.create(), middle, pose.world)
-    if (pose.space) return pose.shadowFocus ? sunViewProjection(vec3.fromValues(...pose.shadowFocus.centre), pose.toSun, pose.shadowFocus.radius) : sunViewProjection(target, pose.toSun, radius)
+    if (pose.space || pose.sunShadows) return pose.shadowFocus ? sunViewProjection(vec3.fromValues(...pose.shadowFocus.centre), pose.toSun, pose.shadowFocus.radius) : sunViewProjection(target, pose.toSun, radius)
     const lamp = pose.lamps?.[0]
     return lamp ? lampViewProjection(lamp.place, [target[0], target[1], target[2]], lamp.reach) : null
   }
@@ -234,6 +256,7 @@ export class ModelRenderer {
   draw(pass: GPURenderPassEncoder): void {
     pass.setPipeline(this.mesh.pipeline)
     pass.setVertexBuffer(0, this.mesh.vertex)
+    pass.setVertexBuffer(1, this.mesh.edges)
     pass.setIndexBuffer(this.mesh.index, this.mesh.format)
     for (const { bindGroup, firstIndex, indexCount } of this.draws) {
       pass.setBindGroup(0, bindGroup)
@@ -296,15 +319,18 @@ function bindTexture({ device, sampler, shadows, noDetail }: ModelContext, { pip
 }
 
 // Buffer sizes must be multiples of 4 bytes: an odd count of 16-bit indices is padded.
-function uploadMesh(device: GPUDevice, { vertices, indices, description }: ModelData): { vertex: GPUBuffer; index: GPUBuffer; format: GPUIndexFormat } {
+function uploadMesh(device: GPUDevice, { vertices, indices, description, edges }: ModelData): { vertex: GPUBuffer; edges: GPUBuffer; index: GPUBuffer; format: GPUIndexFormat } {
   const vertex = device.createBuffer({ label: 'model vertices', size: vertices.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST })
   device.queue.writeBuffer(vertex, 0, vertices)
+  // A model without edges gets zeros (a new buffer is): no edge anywhere.
+  const edgeBuffer = device.createBuffer({ label: 'model edges', size: Math.max(8, description.vertexCount * 8), usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST })
+  if (edges) device.queue.writeBuffer(edgeBuffer, 0, edges)
   const indexBytes = Math.ceil(indices.byteLength / 4) * 4
   const index = device.createBuffer({ label: 'model indices', size: indexBytes, usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST })
   const padded = new Uint8Array(indexBytes)
   padded.set(new Uint8Array(indices.buffer, indices.byteOffset, indices.byteLength))
   device.queue.writeBuffer(index, 0, padded)
-  return { vertex, index, format: description.indexFormat }
+  return { vertex, edges: edgeBuffer, index, format: description.indexFormat }
 }
 
 // The Moon region's maps (bindings 6 to 8), or the plain texel in their place.
@@ -317,11 +343,14 @@ function regionEntries(region: RegionTextures | undefined, none: GPUTextureView)
 // lunar ground of its own, 0 none.
 const groundCode = (space: NonNullable<ModelPose['space']>) => (space.relief && space.blend ? 3 : space.relief ? 2 : space.regolith ? 1 : 0)
 
-// In space: whether it is, the body near by and whether the shadow map is the Sun's.
+// In space: whether it is, the body near by and whether the shadow map is the Sun's (on the
+// ground too, with sunShadows); and the deck over its ground.
 function writeSpace(values: Float32Array, pose: ModelPose, shadows: boolean): void {
-  const space = pose.space
+  const { space, deck } = pose
+  values.set(deck ? [deck.x[0], deck.x[1], deck.z[0], deck.z[1], deck.hole, deck.underside, deck.top, 1] : [0, 0, 0, 0, 0, 0, 0, 0], DECK_AT)
   if (!space) {
     values.fill(0, SPACE_AT, SPACE_AT + 28)
+    values[SPACE_AT + 2] = pose.sunShadows && shadows ? 1 : 0
     return
   }
   const bounce = space.bounce ?? { direction: [0, 0, 0], strength: 0, color: [0, 0, 0], cosRadius: 1 }

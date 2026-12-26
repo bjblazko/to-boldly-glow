@@ -79,6 +79,18 @@ describe('Tranquility Base', () => {
   })
 })
 
+describe('the undocking', () => {
+  it('keeps Eagle on Columbia until they part (its own path picked up without a jump of metres)', () => {
+    let worst = 0
+    for (let get = getSeconds('100:11:00'); get < getSeconds('100:39:50'); get += 0.5) {
+      scene.setMoment(get, 'eagle')
+      const [columbia, eagle] = [scene.craftKm('columbia')!, scene.craftKm('eagle')!]
+      worst = Math.max(worst, Math.hypot(...eagle.map((v, k) => (v - columbia[k]) * 1000)))
+    }
+    expect(worst).toBeLessThan(0.5)
+  })
+})
+
 describe("the site's place", () => {
   it('moves smoothly from frame to frame (turned in double precision, no decimetre shake)', () => {
     const steps: number[] = []

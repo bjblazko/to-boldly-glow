@@ -1,3 +1,4 @@
+import { MAX_ASSEMBLIES } from '../../app/src/spacecraft/modelShader'
 import { describe, expect, it } from 'vitest'
 import { letterPath } from '../src/apollo/blockLetters'
 import { latheMesh, mergePrimitives } from '../src/apollo/latheMesh'
@@ -94,11 +95,11 @@ describe('the Saturn V', () => {
 
   it('builds every assembly, no more than the renderer takes', () => {
     expect([...parts.keys()].sort()).toEqual([...SATURN_V_ASSEMBLIES].sort())
-    expect(SATURN_V_ASSEMBLIES.length).toBeLessThanOrEqual(16)
+    expect(SATURN_V_ASSEMBLIES.length).toBeLessThanOrEqual(MAX_ASSEMBLIES)
   })
 
   it('cuts open the stages and the SLA, and shows what is inside them only then', () => {
-    expect(SATURN_V_ASSEMBLIES.filter((assembly) => assemblyKind(assembly) === 'shell')).toEqual(['sla', 'sivb', 'sii', 'sic'])
+    expect(SATURN_V_ASSEMBLIES.filter((assembly) => assemblyKind(assembly) === 'shell')).toEqual(['sla', 'sivb', 'sii', 'siiRing', 'sic'])
     expect(SATURN_V_ASSEMBLIES.filter((assembly) => assemblyKind(assembly) === 'inside')).toEqual(['sivbInside', 'siiInside', 'sicInside'])
   })
 

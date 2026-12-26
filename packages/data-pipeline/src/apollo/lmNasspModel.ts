@@ -3,7 +3,7 @@ import type { MeshPrimitive } from '../spacecraft/glbMesh'
 import { readOrbiterMesh } from '../spacecraft/orbiterMesh'
 import { NASSP_MESHES, nasspFile } from './nassp'
 import { PartsBuilder, points } from './nasspParts'
-import { ascentAssembly, cockpitAssembly, descentAssembly, foilMapped, FOILS, foldingHinge, linkHinge, type LmGroup, toLmFrame } from './lmNassp'
+import { ascentAssembly, cockpitAssembly, descentAssembly, foldingHinge, linkHinge, outsideFoil, toLmFrame } from './lmNassp'
 import type { Rgb } from './palette'
 
 // Eagle's outside and cockpit from Project Apollo - NASSP's meshes (lmNassp.ts): each assembly's
@@ -42,21 +42,16 @@ export async function nasspModels(): Promise<NasspModels> {
     const part = descentAssembly(group.label)
     const placed = toLmFrame(group, DESCENT_AT + lift)
     if (group.label.startsWith('MainStrut') || part.startsWith('link')) struts.set(part, [...(struts.get(part) ?? []), ...points(placed.positions)])
-    builder.add(part, flatFoil(placed), descent.materials)
+    builder.add(part, outsideFoil(placed), descent.materials)
   })
   ascent.groups.forEach((group) => {
     const part = ascentAssembly(group.label)
-    if (part) builder.add(part, flatFoil(toLmFrame(group, ASCENT_AT + lift)), ascent.materials)
+    if (part) builder.add(part, outsideFoil(toLmFrame(group, ASCENT_AT + lift)), ascent.materials)
   })
   const outside = builder.parts()
   const inside = new PartsBuilder('nassp', builder)
   cockpit.groups.forEach((group) => inside.add(cockpitAssembly(group.label), toLmFrame(group, ASCENT_AT + lift), cockpit.materials))
   return { outside, cockpit: inside.parts(), hinges: legHinges(struts), textures: inside.textures, palette: inside.palette }
-}
-
-// The outside's foil laid flat at its own scale (lmNassp.ts); the rest as NASSP maps it.
-function flatFoil(group: LmGroup): LmGroup {
-  return group.texture && FOILS.test(group.texture) ? foilMapped(group) : group
 }
 
 // Each leg's hinge, found on its primary strut; each leg's braces', from theirs (linkHinge).

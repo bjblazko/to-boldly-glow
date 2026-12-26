@@ -68,7 +68,7 @@ License: Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
 ```
 
-Files used: `2k_sun.jpg`, `2k_mercury.jpg`, `2k_venus_surface.jpg`, `2k_earth_daymap.jpg`,
+Files used: `2k_sun.jpg`, `2k_mercury.jpg`, `2k_venus_surface.jpg`,
 `2k_mars.jpg`, `2k_jupiter.jpg`, `2k_saturn.jpg`, `2k_uranus.jpg`, `2k_neptune.jpg`, renamed to
 `<body-id>.jpg` in this repo. Saturn's ring texture (`packages/app/public/textures/saturn_ring.png`,
 a radial gradient/alpha strip) is `2k_saturn_ring_alpha.png` from the same source and license.
@@ -76,7 +76,7 @@ a radial gradient/alpha strip) is `2k_saturn_ring_alpha.png` from the same sourc
 ## Moon textures
 
 The Moon's map and relief (`packages/app/public/textures/moon.jpg`, 4096 x 2048, and
-`moon_bump.jpg`) and the region round Tranquility Base the Apollo 11 tour flies over
+`moon_bump.jpg`; for the Apollo 11 tour `moon-8k.jpg`, 8192 x 4096, and `moon_bump-4k.jpg`) and the region round Tranquility Base the Apollo 11 tour flies over
 (`packages/app/public/data/apollo11/moon-region.jpg`, `moon-region-heights.bin`, `moon-region-relief.jpg`, `moon-region.json`)
 are from NASA's Scientific Visualization Studio, CGI Moon Kit (https://svs.gsfc.nasa.gov/4720;
 LRO's LROC WAC colour mosaic and LOLA heights; visualizer Ernie Wright, scientist Noah Petro).
@@ -166,6 +166,15 @@ brightness follows C. Baumbach's fit of the K corona, I(r) ∝ 0.0532 r^−2.5 +
 compressed the way eclipse photographs are processed. The helmet streamers, rays and prominences are
 placed by a seeded random generator, with sizes typical of published observations (prominences
 20,000-100,000 km high, a chromosphere about 2,000 km deep); none is a particular observed feature.
+
+## Earth's map
+
+Earth's surface maps (`packages/app/public/textures/earth.jpg`, 2048 x 1024, and `earth-8k.jpg`,
+8192 x 4096, which the Apollo 11 tour loads; until 2026-12-19 Solar System Scope's `2k_earth_daymap.jpg`) is NASA's Blue Marble: Next Generation, July, cloud
+free, public domain - NASA Earth Observatory, Reto Stöckli
+(https://earthobservatory.nasa.gov/features/BlueMarble), fetched from NASA GIBS (layer
+`BlueMarble_NextGeneration`) as eight tiles and put together, a little brighter, by
+`packages/data-pipeline/src/buildEarthMap.ts`.
 
 ## Earth at night
 
@@ -275,11 +284,11 @@ The Apollo 11 lesson's own photos, fetched the same way by
 `packages/data-pipeline/src/fetchApollo11Photos.ts`, NASA, public domain (captions checked: no other
 credit): Marshall's sketches of July 1969 of the transposition and docking (6902077) and of the
 liftoff from the Moon and the rendezvous (6902073), NASA/MSFC; the ground beside Eagle through its
-window (as11-37-5458) and the ascent stage coming up to Columbia (as11-44-6626), NASA/JSC. The crew's official portrait (8903695, NASA/MSFC), President Nixon at the quarantine trailer on the USS Hornet (S69-21365, NASA/JSC) and President Kennedy at Rice University (s67-19620, NASA/JSC). The launch tower lesson's: Armstrong and Aldrin on the way to the spacecraft (KSC-69PC-399), Apollo 17's crew in an egress test (KSC-72PC-0610), Apollo 11's first stage stacked on its launcher (KSC-69P-168) and a crawler in pieces, 1964 (KSC-20100330-PH-KSC-64-3716), NASA/KSC; the White Room at Apollo 10 (S69-35316) and Apollo 11 rising past its tower (S69-39961), NASA/JSC.
+window (as11-37-5458) and the ascent stage coming up to Columbia (as11-44-6626), NASA/JSC. The crew's official portrait (8903695, NASA/MSFC), President Nixon at the quarantine trailer on the USS Hornet (S69-21365, NASA/JSC) and President Kennedy at Rice University (s67-19620, NASA/JSC). The launch tower lesson's: Armstrong and Aldrin on the way to the spacecraft (KSC-69PC-399), Apollo 17's crew in an egress test (KSC-72PC-0610), Apollo 11's first stage stacked on its launcher (KSC-69P-168) and a crawler in pieces, 1964 (KSC-20100330-PH-KSC-64-3716), NASA/KSC; the White Room at Apollo 10 (S69-35316) and Apollo 11 rising past its tower (S69-39961), NASA/JSC. The Apollo 11 tour's station photos, fetched by the same script: the liftoff from a camera on the tower (S69-39963) and the first staging from a US Air Force tracking aircraft (S69-39958), Earth from 98,000 n mi (as11-36-5355), Aldrin inside Eagle (as11-36-5390), earthrise (as11-44-6552), the way in to the landing site (as11-37-5437), a bootprint (as11-40-5878), Aldrin beside Eagle (as11-40-5903), Aldrin beside the flag (as11-40-5875), the experiments set out (as11-40-5948), Columbia from Eagle (as11-37-5445) and the full Moon on the way home (as11-44-6667), NASA/JSC; Marshall's sketches of the launch and translunar injection (6902078) and of the way home and recovery (6902072), NASA/MSFC.
 
 ## Apollo: Columbia, the command and service module
 
-The spacecraft's outside (`packages/app/public/models/columbia/csm.*`, `csm-palette.png`) is our own
+The spacecraft's outside (`packages/app/public/models/columbia/csm.*`, its used look `csm-used.*`, `csm-palette.png`) is our own
 model, built by `packages/data-pipeline/src/buildColumbia.ts` from the dimensions and layout in North
 American Rockwell's "Apollo Spacecraft News Reference" for NASA (1968, public domain,
 https://archive.org/details/apollo-spacecraft-news-reference-1968): the command and service
@@ -297,8 +306,8 @@ inside - the crew's notes on the walls - is part of the scanned object.
 
 ## Apollo: Eagle, the lunar module
 
-Eagle's outside and cockpit (`packages/app/public/models/eagle/`: `lm.*`, `cockpit.*` and
-`nassp/`) are converted from Project Apollo - NASSP's lunar module
+Eagle's outside and cockpit (`packages/app/public/models/eagle/`: `lm.*`, `cockpit.*`, their used looks
+`lm-used.*` and `cockpit-used.*` - the same meshes with its hard edges marked for rounding and wear - and `nassp/`) are converted from Project Apollo - NASSP's lunar module
 (https://github.com/orbiternassp/NASSP, the Apollo add-on for the Orbiter space flight simulator),
 GNU General Public License, version 2 or later (`packages/app/public/licenses/nassp.txt`), used here
 under version 3 or later with the rest of To Boldly Glow. "Or later": NASSP's source files say so in
@@ -321,7 +330,8 @@ are marked `APPROX` in `apollo/lmProfile.ts`. The lesson's figures come from the
 
 ## Apollo: Columbia's cockpit
 
-Columbia's cabin as it flew (`packages/app/public/models/columbia/cockpit.*`, `nassp/`) is converted
+Columbia's cabin as it flew (`packages/app/public/models/columbia/cockpit.*`, its used look
+`cockpit-used.*` - the same mesh with its hard edges marked - and `nassp/`) is converted
 from Project Apollo - NASSP (https://github.com/orbiternassp/NASSP, GNU General Public License,
 version 2 or later - see the Eagle section above for the license and why it is used under version 3
 or later) at commit `ddba501d2e274367b8660d7050dee7b9f4153865`: `Meshes/ProjectApollo/CM-VC.msh`,
@@ -357,6 +367,31 @@ audio as NASA published it on the Internet Archive (https://archive.org/details/
 States; NASA is the source. The subtitles follow NASA's raw air-to-ground transcript (no copyright
 asserted); the German ones are our translation.
 
+## Apollo 11: the tour's sounds
+
+The Apollo 11 tour's recorded sounds (`packages/app/public/audio/apollo11/sound/`) are cut, looped
+(their ends faded over their starts), their loudness evened and encoded as Opus and MP3 by
+`packages/data-pipeline/src/fetchApollo11Sounds.ts` (sources and cuts in `src/apollo/tourSounds.ts`);
+the rest of the tour's sound - the cabins' hum, the thrusters' pulses, the pyrotechnics' bangs
+and the docking latches - is made in the browser from noise and tones (our own).
+
+- `saturnRoar`: a Saturn V's launch, seconds 5 to 125 of "Launch-Sound_Saturn-V" from NASA's audio
+  highlight reels, digitized by the Houston Audio Control Room at Johnson Space Center and published by
+  NASA on the Internet Archive (https://archive.org/details/NasaAudioHighlightReels, public domain mark).
+  NASA content is generally not subject to copyright in the United States; NASA is the source.
+- `radio*`: the radio from the time, from Johnson Space Center's Apollo 11 audio as NASA published
+  it on the Internet Archive (https://archive.org/details/Apollo11Audio, public domain mark): the
+  climb's and the burn out of Earth orbit's air-to-ground (tape 155-AAA), the landing on the flight
+  director's loop (tape 550-AAG), the moonwalk's air-to-ground (tape 175-AAA: the first minutes on the
+  ground, "magnificent desolation", the plaque read out, how to move, President Nixon's call, the
+  seismometer levelled), Apollo Control at the service module's separation (tape 313-AAA),
+  the liftoff from the Moon from Eagle's own recorder ("Apollo 11 Onboard Audio Highlight Clip 5").
+  Cut to the moments, mono, loudness evened. NASA is the source.
+- `marsh`: "Crimson Mallow & Black Needlerush Marsh Wildlife Audio, 15 hours from dusk to late morning,
+  SMNWR" by KevinSonger (https://freesound.org/s/687335/), licensed under Creative Commons Attribution
+  4.0 (https://creativecommons.org/licenses/by/4.0/). Seconds 40 to 100 of its high-quality preview,
+  cut, looped, loudness evened, re-encoded.
+
 ## Apollo 11: the timeline and the path to the Moon
 
 Apollo 11's events in mission time (`packages/app/src/missions/apollo11/apollo11Events.ts`) and the
@@ -381,6 +416,36 @@ University. Method: Henriksen et al., "Extracting accurate and precise topograph
 angle camera stereo observations", Icarus 283 (2017). Cropped, its heights halved to 4 m, its
 stereo seams evened, and the photo's own shadows divided out by
 `packages/data-pipeline/src/buildTranquility.ts`.
+
+## Apollo 11: the launch from pad 39A
+
+The Saturn V's climb from the pad to orbit (`packages/app/public/data/apollo11/ascent.bin`) is
+transcribed from table B-I of The Boeing Company's "Saturn V Launch Vehicle AS-506 Postflight
+Trajectory" for NASA MSFC (D5-15560-6, 1969; NASA Technical Reports Server 19920075301,
+https://ntrs.nasa.gov/citations/19920075301, read through archive.org) - measured facts, taken at
+chosen times, smoothed between them; the rocket's attitude derived from the accelerations it felt,
+turned with Earth and joined to our parking orbit by
+`packages/data-pipeline/src/apollo/trajectory/apollo11Launch.ts`. Event times (staging, the ring,
+the escape tower, the engines' cutoffs) are from the same report and the Apollo 11 Mission Report.
+
+The ground round the pad: aerial photographs of the USDA Farm Service Agency's National Agriculture
+Imagery Program (NAIP), fetched from the USGS National Map's image service
+(`packages/app/public/data/apollo11/launch-pad.jpg`, `launch-cape.jpg`, `launch-region.jpg`), public domain as works of
+the US government; what was built after 1969 (the pad's fixed service structure, the Starship site,
+a hangar on the crawlerway, the Shuttle Landing Facility, a solar farm) covered with ground copied
+from beside it by `packages/data-pipeline/src/buildLaunchImagery.ts`. Florida and the sea
+off it (`launch-coast.jpg`, and the sea round the Cape): MODIS Terra Corrected
+Reflectance of 16 July 2019 from NASA's Global Imagery Browse Services (GIBS), part of NASA's
+EOSDIS - "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse
+Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)." Public domain. The Atlantic
+and the coasts farther out (`launch-ocean.jpg`): NASA Earth Observatory's Blue Marble: Next
+Generation for July (Reto Stöckli, NASA Earth Observatory; Stöckli et al. 2005), cloud free, through
+the same GIBS service - public domain. MODIS's mosaic of one day is put together from passes some
+100 minutes apart and shows their seams that far out; the app's own cloud layers lie over the Blue
+Marble instead.
+
+The sky, its clouds (the weather at launch from the Mission Report), the pad's mound and flame
+trench, the exhaust's clouds and the launcher's arms swinging back are our own, drawn at run time.
 
 ## Tonemapping
 

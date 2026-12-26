@@ -6,6 +6,7 @@ import type { ChapterFact } from './lessonTypes'
 import { LessonMedia } from './lessonMedia'
 import { MenuPopover } from './menuPopover'
 import { msg } from '../i18n/i18n'
+import { showFurther } from '../library/further'
 
 type Find = <T extends HTMLElement>(selector: string) => T
 
@@ -15,6 +16,7 @@ interface PanelElements {
   text: HTMLElement
   facts: HTMLElement
   note: HTMLElement
+  further: HTMLElement
   body: HTMLElement
   foldButton: HTMLButtonElement
   count: HTMLElement
@@ -30,6 +32,7 @@ function findPanelElements(find: Find): PanelElements {
     text: find('#lesson-chapter-text'),
     facts: find('#lesson-chapter-facts'),
     note: find('#lesson-note'),
+    further: find('#lesson-further'),
     body: find('#lesson-panel-body'),
     foldButton: find('#lesson-text-toggle'),
     count: find('#lesson-chapter-count'),
@@ -91,12 +94,18 @@ export class LessonPanel {
     this.renderFacts(chapter.facts ?? [])
     this.originalButton.hidden = !chapter.original
     this.media.show(chapter)
-    this.el.note.textContent = lesson.note ?? ''
-    this.el.note.hidden = !lesson.note
+    this.showNote(lesson.note)
     this.el.panel.dataset.chapterId = chapter.id
     this.el.panel.dataset.chapterKind = chapter.kind
     this.renderChapterList(lesson.chapters.map((entry) => entry.title), index)
+    // In the last chapter: where to go on from here.
+    showFurther(this.el.further, player.hasNextChapter ? null : `lesson:${lesson.id}`)
     this.sortMenu.show(lesson.sortings, sortingId)
+  }
+
+  private showNote(note: string | undefined): void {
+    this.el.note.textContent = note ?? ''
+    this.el.note.hidden = !note
   }
 
   private setFolded(folded: boolean): void {

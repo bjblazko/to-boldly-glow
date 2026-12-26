@@ -29,7 +29,7 @@ export interface CreditGroup {
 const TEXT = msg.credits
 const CC_BY_4 = 'https://creativecommons.org/licenses/by/4.0/'
 
-const SOLAR_SYSTEM_SCOPE_FILES = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].map((id) => `textures/${id}.jpg`)
+const SOLAR_SYSTEM_SCOPE_FILES = ['sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].map((id) => `textures/${id}.jpg`)
 
 export const CREDIT_GROUPS: CreditGroup[] = [
   {
@@ -94,7 +94,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         use: TEXT.uses.cgiMoonKit,
         license: TEXT.licenses.publicDomain,
         home: 'https://svs.gsfc.nasa.gov/4720',
-        files: ['textures/moon.jpg', 'textures/moon_bump.jpg', 'data/apollo11/moon-region.jpg', 'data/apollo11/moon-region-heights.bin', 'data/apollo11/moon-region-relief.jpg', 'data/apollo11/moon-region.json'],
+        files: ['textures/moon.jpg', 'textures/moon_bump.jpg', 'textures/moon-8k.jpg', 'textures/moon_bump-4k.jpg', 'data/apollo11/moon-region.jpg', 'data/apollo11/moon-region-heights.bin', 'data/apollo11/moon-region-relief.jpg', 'data/apollo11/moon-region.json'],
       },
       {
         name: 'NASA / JPL / USGS',
@@ -143,7 +143,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         files: ['models/saturnV/', 'models/launcher/saturnV-paint.jpg', 'models/launcher/saturnV-palette.png'],
       },
       {
-        name: 'NASA (HQ, MSFC, KSC, JSC), Apollo photos (NASA Image and Video Library: 6901000, KSC-69P-372, 9903405, 6758331, 6861994, 0100806, 372772main_GPN-2000-001212_full, S69-40758, S69-38317, as11-40-5927, as11-44-6581, as11-40-5863, as11-44-6642, 6902077, as11-37-5458, 6902073, as11-44-6626, 8903695, S69-21365, s67-19620, KSC-69PC-399, S69-35316, KSC-72PC-0610, KSC-69P-168, KSC-64-3716, S69-39961)',
+        name: 'NASA (HQ, MSFC, KSC, JSC), Apollo photos (NASA Image and Video Library: 6901000, KSC-69P-372, 9903405, 6758331, 6861994, 0100806, 372772main_GPN-2000-001212_full, S69-40758, S69-38317, as11-40-5927, as11-44-6581, as11-40-5863, as11-44-6642, 6902077, as11-37-5458, 6902073, as11-44-6626, 8903695, S69-21365, s67-19620, KSC-69PC-399, S69-35316, KSC-72PC-0610, KSC-69P-168, KSC-64-3716, S69-39961, S69-39963, S69-39958, 6902078, as11-36-5355, as11-36-5390, as11-44-6552, as11-37-5437, as11-40-5878, as11-40-5903, as11-40-5875, as11-40-5948, as11-37-5445, as11-44-6667, 6902072)',
         use: TEXT.uses.saturnVPhotos,
         license: TEXT.licenses.publicDomain,
         home: 'https://images.nasa.gov/',
@@ -151,7 +151,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         files: ['images/apollo/'],
       },
       {
-        name: 'NASA, Apollo 11 recordings (NASA Historical Sounds; Johnson Space Center’s Apollo 11 audio, Internet Archive “Apollo11Audio”: tape 155-AAA, Onboard Audio Highlight Clip 5)',
+        name: 'NASA, Apollo 11 recordings (NASA Historical Sounds; Johnson Space Center’s Apollo 11 audio, Internet Archive “Apollo11Audio”: tapes 155-AAA, 550-AAG, 175-AAA and 313-AAA, Onboard Audio Highlight Clip 5) and a Saturn V’s launch (JSC, Internet Archive “NasaAudioHighlightReels”: Launch-Sound_Saturn-V)',
         use: TEXT.uses.apollo11Audio,
         license: TEXT.licenses.publicDomain,
         home: 'https://archive.org/details/Apollo11Audio',
@@ -159,12 +159,17 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         files: ['audio/apollo11/'],
       },
       {
+        name: 'KevinSonger (Freesound), “Crimson Mallow & Black Needlerush Marsh Wildlife Audio, 15 hours from dusk to late morning, SMNWR”',
+        ...{ use: TEXT.uses.marsh, license: 'CC BY 4.0', home: 'https://freesound.org/s/687335/', text: CC_BY_4 },
+        ...{ changes: TEXT.changes.marsh, files: ['audio/apollo11/sound/marsh.webm', 'audio/apollo11/sound/marsh.mp3'] },
+      },
+      {
         name: 'North American Rockwell for NASA, “Apollo Spacecraft News Reference” (1968)',
         use: TEXT.uses.csmModel,
         license: TEXT.licenses.publicDomain,
         home: 'https://archive.org/details/apollo-spacecraft-news-reference-1968',
         changes: TEXT.changes.csmModel,
-        files: ['models/columbia/csm.bin', 'models/columbia/csm.json', 'models/columbia/csm-palette.png', 'models/columbia/sm-paint.jpg'],
+        files: ['models/columbia/csm.bin', 'models/columbia/csm.json', 'models/columbia/csm-used.bin', 'models/columbia/csm-used.json', 'models/columbia/csm-used.edges.bin', 'models/columbia/csm-palette.png', 'models/columbia/sm-paint.jpg'],
       },
       {
         name: 'Smithsonian National Air and Space Museum, “Command Module Apollo 11: Interior” (3D scan)',
@@ -189,7 +194,7 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         home: 'https://github.com/orbiternassp/NASSP',
         text: 'licenses/nassp.txt',
         changes: TEXT.changes.nassp,
-        files: ['models/eagle/lm.bin', 'models/eagle/lm.json', 'models/eagle/cockpit.bin', 'models/eagle/cockpit.json', 'models/eagle/nassp/', 'models/launcher/launcher.bin', 'models/launcher/launcher.json', 'models/launcher/crawler.bin', 'models/launcher/crawler.json', 'models/launcher/nassp/', 'models/columbia/cockpit.bin', 'models/columbia/cockpit.json', 'models/columbia/nassp/'],
+        files: ['models/eagle/lm.bin', 'models/eagle/lm.json', 'models/eagle/lm-used.bin', 'models/eagle/lm-used.json', 'models/eagle/lm-used.edges.bin', 'models/eagle/cockpit.bin', 'models/eagle/cockpit.json', 'models/eagle/cockpit-used.bin', 'models/eagle/cockpit-used.json', 'models/eagle/cockpit-used.edges.bin', 'models/eagle/nassp/', 'models/launcher/launcher.bin', 'models/launcher/launcher.json', 'models/launcher/crawler.bin', 'models/launcher/crawler.json', 'models/launcher/nassp/', 'models/columbia/cockpit.bin', 'models/columbia/cockpit.json', 'models/columbia/cockpit-used.bin', 'models/columbia/cockpit-used.json', 'models/columbia/cockpit-used.edges.bin', 'models/columbia/nassp/'],
       },
       {
         name: 'NASA/JPL Horizons (Giorgini & JPL Solar System Dynamics Group)',
@@ -205,6 +210,37 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         home: 'https://archive.org/details/apollo-by-the-numbers',
         changes: TEXT.changes.apollo11Trajectory,
         files: ['data/apollo11/translunar.bin', 'data/apollo11/lunar.bin', 'data/apollo11/eagle.bin', 'data/apollo11/transearth.bin'],
+      },
+      {
+        name: 'The Boeing Company for NASA MSFC, “Saturn V Launch Vehicle AS-506 Postflight Trajectory” (D5-15560-6, 1969)',
+        use: TEXT.uses.as506Trajectory,
+        license: TEXT.licenses.facts,
+        home: 'https://ntrs.nasa.gov/citations/19920075301',
+        changes: TEXT.changes.as506Trajectory,
+        files: ['data/apollo11/ascent.bin'],
+      },
+      {
+        name: 'USDA Farm Service Agency, National Agriculture Imagery Program (NAIP), via the USGS National Map',
+        use: TEXT.uses.naip,
+        license: TEXT.licenses.publicDomain,
+        home: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip',
+        changes: TEXT.changes.launchImagery,
+        files: ['data/apollo11/launch-pad.jpg', 'data/apollo11/launch-cape.jpg', 'data/apollo11/launch-region.jpg', 'data/apollo11/launch-imagery.json'],
+      },
+      {
+        name: 'NASA Global Imagery Browse Services (GIBS), MODIS Terra Corrected Reflectance, 16 July 2019 (NASA EOSDIS)',
+        use: TEXT.uses.modis,
+        license: TEXT.licenses.publicDomain,
+        home: 'https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api',
+        files: ['data/apollo11/launch-coast.jpg', 'data/apollo11/launch-cape.jpg'],
+      },
+      {
+        name: 'NASA Earth Observatory, Blue Marble: Next Generation, July (Reto Stöckli; via NASA GIBS)',
+        use: TEXT.uses.blueMarble,
+        license: TEXT.licenses.publicDomain,
+        home: 'https://earthobservatory.nasa.gov/features/BlueMarble',
+        changes: TEXT.changes.blueMarble,
+        files: ['textures/earth.jpg', 'textures/earth-8k.jpg', 'data/apollo11/launch-ocean.jpg'],
       },
       {
         name: 'NASA/GSFC, GRAIL lunar gravity field GRGM660PRIM (Lemoine et al. 2013, NASA Planetary Data System)',

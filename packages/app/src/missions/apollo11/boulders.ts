@@ -1,40 +1,82 @@
 import type { ModelData } from '../../spacecraft/modelFile'
 import { random, type Boulder } from './craterField'
 
-// The boulders round Tranquility Base (craterField.ts's boulderField) as one model: each an
-// irregular, faceted rock - an icosahedron split once, each corner pushed in or out by its own
-// random numbers, squat rather than round - turned, set on the ground a little sunk into it, and
-// wearing the ground's photo where it lies (the shader's regolith grain on it too). In metres in the
-// Moon's own axes, from the site, as the ground and the terrain.
+// The boulders round Tranquility Base (craterField.ts's boulderField) as one model. Each a broken
+// rock (no water ever wore them): a finely split sphere cut by several planes - its broken faces,
+// with hard edges - its corners roughened, squat, shaded facet by facet; sunk a third into the
+// ground. It wears the ground's photo where each of its corners is (the shader's regolith grain on it too). In
+// metres in the Moon's own axes, from the site, as the ground and the terrain.
 
 type V3 = [number, number, number]
 
 const DEG = Math.PI / 180
+// How much of a rock's height is in the ground.
+const SUNK = 0.3
+// Floats per vertex: place, normal, uv, assembly.
+const STRIDE = 9
 
-// The icosahedron's faces, each split into four: 80 triangles of unit vectors.
-function rockFaces(): V3[][] {
-  const t = (1 + Math.sqrt(5)) / 2
-  const p: V3[] = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]]
-  const faces = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]
-  const unit = (v: number[]): V3 => {
-    const l = Math.hypot(v[0], v[1], v[2])
-    return [v[0] / l, v[1] / l, v[2] / l]
-  }
-  const mid = (a: V3, b: V3) => unit([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2])
-  return faces.flatMap(([i, j, k]) => {
-    const [a, b, c] = [unit(p[i]), unit(p[j]), unit(p[k])]
-    const [ab, bc, ca] = [mid(a, b), mid(b, c), mid(c, a)]
-    return [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]
-  })
+interface Sphere {
+  points: V3[]
+  faces: [number, number, number][]
 }
 
-const FACES = rockFaces()
+const unit = (v: readonly number[]): V3 => {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1
+  return [v[0] / l, v[1] / l, v[2] / l]
+}
 
-// A rock's corner: pushed in or out by its own numbers (the same corner the same in every face).
-function corner(v: V3, seed: number): V3 {
+// The icosahedron split `levels` times: shared corners, faces as their indices.
+function sphere(levels: number): Sphere {
+  const t = (1 + Math.sqrt(5)) / 2
+  const points: V3[] = ([[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]] as V3[]).map(unit)
+  let faces: [number, number, number][] = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]
+  for (let level = 0; level < levels; level++) {
+    const middles = new Map<string, number>()
+    const middle = (a: number, b: number) => {
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`
+      if (!middles.has(key)) middles.set(key, points.push(unit(points[a].map((value, k) => value + points[b][k]))) - 1)
+      return middles.get(key)!
+    }
+    faces = faces.flatMap(([a, b, c]) => {
+      const [ab, bc, ca] = [middle(a, b), middle(b, c), middle(c, a)]
+      return [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]] as [number, number, number][]
+    })
+  }
+  return { points, faces }
+}
+
+// Big rocks finely, small ones coarsely (they are a few pixels).
+const SPHERES = [sphere(1), sphere(2)]
+
+// A rock's own shape: its axes stretched, cut by a few planes (its broken faces, their edges worn
+// round by the fine mesh), a few broad lumps and dents.
+interface Shape {
+  seed: number
+  axes: V3
+  cuts: { towards: V3; at: number }[]
+  lumps: { towards: V3; by: number; width: number }[]
+}
+
+function shapeOf(seed: number): Shape {
+  const next = random(seed)
+  const axes: V3 = [0.85 + next() * 0.4, 0.6 + next() * 0.35, 0.8 + next() * 0.4]
+  const cuts = Array.from({ length: 10 }, () => ({ towards: unit([next() - 0.5, (next() - 0.2) * 0.9, next() - 0.5]), at: 0.5 + next() * 0.35 }))
+  const lumps = Array.from({ length: 5 }, () => ({ towards: unit([next() - 0.5, next() - 0.5, next() - 0.5]), by: -0.1 + next() * 0.18, width: 3 + next() * 6 }))
+  return { seed, axes, cuts, lumps }
+}
+
+// A point of the rock (its own frame, unit size) in a direction.
+function surface(v: V3, shape: Shape): V3 {
+  let r = 1
+  for (const cut of shape.cuts) {
+    const along = v[0] * cut.towards[0] + v[1] * cut.towards[1] + v[2] * cut.towards[2]
+    if (along > cut.at) r = Math.min(r, cut.at / along)
+  }
+  for (const lump of shape.lumps) r += lump.by * Math.max(0, v[0] * lump.towards[0] + v[1] * lump.towards[1] + v[2] * lump.towards[2]) ** lump.width
+  // Rough: each corner a little in or out by its own number (the same corner the same everywhere).
   const key = Math.round(v[0] * 1000) * 73856093 ^ Math.round(v[1] * 1000) * 19349663 ^ Math.round(v[2] * 1000) * 83492791
-  const bump = 0.72 + random(seed ^ key)() * 0.5
-  return [v[0] * bump, v[1] * bump * 0.8, v[2] * bump]
+  r *= 0.95 + random(shape.seed ^ key)() * 0.1
+  return [v[0] * r * shape.axes[0], v[1] * r * shape.axes[1], v[2] * r * shape.axes[2]]
 }
 
 export interface BoulderGround {
@@ -46,8 +88,14 @@ export interface BoulderGround {
   bounds: { north: number; south: number; west: number; east: number }
 }
 
+interface Axes {
+  east: V3
+  north: V3
+  up: V3
+}
+
 // The site's own axes in the Moon's: east, north, up.
-function siteAxes(ground: BoulderGround): { east: V3; north: V3; up: V3 } {
+function siteAxes(ground: BoulderGround): Axes {
   const [la, lo] = [ground.latitude * DEG, ground.longitude * DEG]
   const up: V3 = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]
   const east: V3 = [-Math.sin(lo), Math.cos(lo), 0]
@@ -63,52 +111,78 @@ function photoUv(ground: BoulderGround, east: number, north: number): [number, n
   return [(longitude - bounds.west) / (bounds.east - bounds.west), (bounds.north - latitude) / (bounds.north - bounds.south)]
 }
 
-// One boulder's facets (place, normal, uv, assembly per corner), or none off the ground.
-function boulderFacets(boulder: Boulder, ground: BoulderGround, axes: { east: V3; north: V3; up: V3 }): number[] {
-  const height = ground.heightAt(boulder.east, boulder.north)
-  if (height === null) return []
-  const uv = photoUv(ground, boulder.east, boulder.north)
-  const [c, s] = [Math.cos(boulder.turn), Math.sin(boulder.turn)]
-  // A rock's point (its own frame: x east, y up, z south - right-handed, so its facets face out).
-  const place = (v: V3): number[] => {
-    const [x, y, z] = [(v[0] * c - v[2] * s) * boulder.size, v[1] * boulder.size, (v[0] * s + v[2] * c) * boulder.size]
-    const [e, n, h] = [boulder.east + x, boulder.north - z, height + y - boulder.size * 0.18]
-    return [0, 1, 2].map((k) => axes.east[k] * e + axes.north[k] * n + axes.up[k] * h)
-  }
-  return FACES.flatMap((face) => {
-    const [a, b, d] = face.map((v) => place(corner(v, boulder.seed)))
-    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
-    const w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]
-    const normal = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
-    const length = Math.hypot(normal[0], normal[1], normal[2]) || 1
-    return [a, b, d].flatMap((p) => [p[0], p[1], p[2], normal[0] / length, normal[1] / length, normal[2] / length, uv[0], uv[1], 0])
-  })
+// A boulder's vertices and triangles (indices from 0), in the Moon's axes.
+interface Piece {
+  vertices: number[]
+  indices: number[]
 }
 
-// The boulders as more of a model (the terrain): their facets added after its own, drawn with the
-// same photo - so they cast their shadows on it, in its own shadow map.
-export function withBoulders(model: ModelData, boulders: readonly Boulder[], ground: BoulderGround): ModelData {
+// From the site's frame (m east, north, up) to the Moon's axes.
+const inMoon = (axes: Axes, [e, n, h]: readonly number[]): number[] => [0, 1, 2].map((k) => axes.east[k] * e + axes.north[k] * n + axes.up[k] * h)
+
+// One boulder's facets (place, normal, uv, assembly per corner; flat shaded, hard edges), or
+// nothing off the ground. Each corner wears the ground's photo where it is, so the rock's foot is
+// the ground's own colour; the facets near the ground shaded part as the ground (its normal toward
+// up), so it does not stand out from it as a thing put down.
+function boulderPiece(boulder: Boulder, ground: BoulderGround, axes: Axes): Piece | null {
+  const height = ground.heightAt(boulder.east, boulder.north)
+  if (height === null) return null
+  const shape = shapeOf(boulder.seed)
+  // Sunk so SUNK of its height is below the ground.
+  const base = height + shape.axes[1] * boulder.size * (1 - 2 * SUNK)
+  const { points: unitPoints, faces } = SPHERES[boulder.size > 0.4 ? 1 : 0]
+  const [c, s] = [Math.cos(boulder.turn), Math.sin(boulder.turn)]
+  const points = unitPoints.map((v): V3 => {
+    const [x, y, z] = surface(v, shape)
+    return [boulder.east + (x * c - z * s) * boulder.size, boulder.north - (x * s + z * c) * boulder.size, base + y * boulder.size]
+  })
+  const uvs = points.map(([e, n]) => photoUv(ground, e, n))
+  // Faces wound east, north, up: right-handed, so they face out.
+  const vertices = faces.flatMap(([a, b, d]) => {
+    const [u, w] = [[0, 1, 2].map((k) => points[b][k] - points[a][k]), [0, 1, 2].map((k) => points[d][k] - points[a][k])]
+    const facet = unit([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]])
+    const above = (points[a][2] + points[b][2] + points[d][2]) / 3 - height
+    const groundward = 0.45 * (1 - Math.min(1, Math.max(0, above / (0.3 * boulder.size))))
+    const normal = inMoon(axes, unit([facet[0] * (1 - groundward), facet[1] * (1 - groundward), facet[2] * (1 - groundward) + groundward]))
+    return [a, b, d].flatMap((i) => [...inMoon(axes, points[i]), ...normal, uvs[i][0], uvs[i][1], 0])
+  })
+  return { vertices, indices: Array.from({ length: faces.length * 3 }, (_, i) => i) }
+}
+
+function pieces(boulders: readonly Boulder[], ground: BoulderGround): Piece {
   const axes = siteAxes(ground)
-  const extra = Float32Array.from(boulders.flatMap((boulder) => boulderFacets(boulder, ground, axes)))
-  const [base, count] = [model.description.vertexCount, extra.length / 9]
-  const vertices = new Float32Array(model.vertices.length + extra.length)
+  const all: Piece = { vertices: [], indices: [] }
+  for (const boulder of boulders) {
+    const piece = boulderPiece(boulder, ground, axes)
+    if (!piece) continue
+    const first = all.vertices.length / STRIDE
+    for (const v of piece.vertices) all.vertices.push(v)
+    for (const i of piece.indices) all.indices.push(first + i)
+  }
+  return all
+}
+
+// The boulders as more of a model (the terrain): added after its own, drawn with the same photo -
+// so they cast their shadows on it, in its own shadow map.
+export function withBoulders(model: ModelData, boulders: readonly Boulder[], ground: BoulderGround): ModelData {
+  const extra = pieces(boulders, ground)
+  const base = model.description.vertexCount
+  const vertices = new Float32Array(model.vertices.length + extra.vertices.length)
   vertices.set(model.vertices)
-  vertices.set(extra, model.vertices.length)
-  const indices = new Uint32Array(model.indices.length + count)
+  vertices.set(extra.vertices, model.vertices.length)
+  const indices = new Uint32Array(model.indices.length + extra.indices.length)
   indices.set(model.indices)
-  for (let i = 0; i < count; i++) indices[model.indices.length + i] = base + i
+  indices.set(extra.indices.map((i) => base + i), model.indices.length)
   const draws = [{ ...model.description.draws[0], indexCount: indices.length }]
-  return { description: { ...model.description, vertexCount: base + count, indexCount: indices.length, draws }, vertices, indices }
+  return { description: { ...model.description, vertexCount: base + extra.vertices.length / STRIDE, indexCount: indices.length, draws }, vertices, indices }
 }
 
 export function bouldersModel(boulders: readonly Boulder[], ground: BoulderGround, texture = 'tranquility-albedo.jpg'): ModelData {
-  const axes = siteAxes(ground)
-  const vertices = boulders.flatMap((boulder) => boulderFacets(boulder, ground, axes))
-  const count = vertices.length / 9
+  const { vertices, indices } = pieces(boulders, ground)
   const extent = 600
   return {
-    description: { vertexCount: count, indexCount: count, indexFormat: 'uint32', assemblies: [{ id: 'rocks', explode: [0, 0, 0] }], draws: [{ texture, firstIndex: 0, indexCount: count }], anchors: {}, bounds: { min: [-extent, -extent, -extent], max: [extent, extent, extent] } },
+    description: { vertexCount: vertices.length / STRIDE, indexCount: indices.length, indexFormat: 'uint32', assemblies: [{ id: 'rocks', explode: [0, 0, 0] }], draws: [{ texture, firstIndex: 0, indexCount: indices.length }], anchors: {}, bounds: { min: [-extent, -extent, -extent], max: [extent, extent, extent] } },
     vertices: new Float32Array(vertices),
-    indices: Uint32Array.from({ length: count }, (_, i) => i),
+    indices: Uint32Array.from(indices),
   }
 }

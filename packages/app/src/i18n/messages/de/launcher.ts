@@ -58,7 +58,7 @@ export const launcher: Messages['lessons']['launcher'] = {
     platform: {
       title: 'Die Startplattform',
       text:
-        'Der Unterbau ist eine Stahlplattform, zwei Stockwerke hoch, 49 mal 40 Meter, mit einer 14 Meter ' +
+        'Der Unterbau ist eine Stahlplattform, zwei Stockwerke hoch, 49 mal 41 Meter, mit einer 14 Meter ' +
         'breiten quadratischen Öffnung in der Mitte für den Feuerstrahl der Triebwerke. In ihr prüften Räume ' +
         'voller Rechner und Geräte, verbunden mit dem Startkontrollzentrum, die Rakete bis zum Abheben. Im ' +
         'Vehicle Assembly Building wurde die Saturn V Stufe für Stufe auf ihr gestapelt.',

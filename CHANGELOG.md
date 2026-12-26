@@ -7,6 +7,78 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0-beta.1] - 2026-12-26
+
+A test version: complete to use, still being polished.
+
+### Added
+
+- Apollo 11 tour from the launch: two new stations before Earth orbit. Liftoff - pad 39A on the
+  morning of 16 July 1969 (aerial photographs of the pad and the Cape with what was built after
+  1969 taken out, Florida and the Atlantic from MODIS, a sky with the day's cloud layers), the
+  mobile launcher with its arms swinging back, the F-1s lighting, fire and steam rolling out of the
+  flame trench, the Saturn V rising past its tower, rolling onto its course and leaning out over
+  the ocean, filmed from the deck, the tower's top, the press site and the beach. Up to orbit - the
+  climb as measured (the AS-506 postflight trajectory), the first stage falling away seen from the
+  second, the ring between them dropping off past the J-2s with Earth below, the escape tower
+  pulled away, the second staging, the third stage's cutoff in orbit. The tour now runs about 30
+  minutes.
+- Apollo 11 tour: rendezvous as flown - the terminal phase initiation an intercept burn, Eagle
+  coming up to Columbia from below, its front at Columbia; the last approach slowed to 15 times
+  real time with shots of its own.
+- Apollo 11 as a film: the tour's cinema cut beside the tour on the start page, some 20 minutes, with
+  subtitles that can be switched off.
+- Apollo 11 tour: sound - the marsh before the launch, the Saturn V's roar, the cabins, thrusters and
+  latches, and the radio from the time on the mission clock (NASA's recordings); a switch for it in the
+  settings.
+- Apollo 11 tour: the moonwalk told in three stations, the astronauts at their work, moving as their
+  suits let them.
+- Start page: a drawing for every lesson and tour, three layouts to choose from in the settings
+  (classic, by subject, journey); "Explore further" at the end of each lesson and mission tour.
+
+### Changed
+
+- The launch tower lesson: the Saturn V on the launcher as the lesson's own now (the S-IVB's closed
+  aft end, the interstage with the S-II); the Saturn V's ring between the first and second stages
+  a part of its own, the S-IC's top and the S-II's base closed.
+
+- Used look (Eagle's cockpit, Columbia's cockpit and outside): its hard edges rounded off in the light (no geometry added), paint rubbed in patches along outer edges, dirt along folds, a little mottling all over; edges between faces narrower than 12 mm left sharp (a lever's facets) - a variant built beside the model (`*-used.*`, the pipeline's wornEdges.ts), chosen at build time (`VITE_MODEL_LOOK=clean` for the models as they were).
+- Apollo 11 tour and lesson: Columbia and Eagle docked nose to tunnel rim, no longer nearly a metre apart (Eagle was docked at the antenna on its roof); Columbia standing on the adapter, not 1.2 m above it.
+- Apollo 11 tour and lesson: the adapter comes apart at the separation - its four panels swing out about their feet and are thrown off at some 8 km/h, tumbling, its ring left on the third stage (a small model of its own, built from the Saturn V's dimensions and paint) - instead of dissolving into a dotted screen.
+- Apollo 11 tour: Columbia's and Eagle's thrusters puff as they start and stop a move or a turn (transposition and docking, pulling Eagle out, the undocking) - drawn for the look, larger than life, from the quads where they sit.
+- Apollo 11 tour: Columbia no longer jumps up and down beside Eagle at the undocking - Eagle's own path took up with a slope from one neighbour alone, missing the orbit's bend by up to 6 m for the first seconds; a path's ends now bend as it does (a parabola through three evenly spaced points).
+- Apollo 11 tour, transposition and docking: the adapter's panels gone at once at the separation, at a cut, instead of dissolving into a dotted screen; Columbia's turn round and its way back in to Eagle slowed to twelve times real time (40 s instead of a few seconds). A station's windows can now run at a rate of their own.
+- Eagle's footpads in gold foil all over (NASSP mapped half of each onto the black patch of its foil sheet, a hard line through every pad); the close-up of a footpad aims at the forward one, close, not at the empty space between two legs.
+- Apollo 11 tour: a cut to a craft from nearly the same angle and at nearly the same size is turned round it at least 50° apart (judged along the craft's length, as round hulls look the same from either side); the coast's opening move is answered by a reverse shot.
+- Apollo 11 tour: Earth orbit and the burn to the Moon shot as a film - cameras placed by the Sun,
+  the light raking along the stack or coming against it, the edges toward the Sun alight, the
+  Saturn V's white paint with a sheen and its stages in relief (stringers down the skirts, the weld
+  seams, the tunnel along the third stage, the adapter's panels); Earth's light from below turned
+  down, so the shadow side models the hull instead of filling it flat.
+- Apollo 11 tour, the burn out of Earth orbit: in Earth's shadow day for night (a dim key from the
+  Sun's side instead of a flat fill), and with the Sun nearly along the stack - which lit it an even
+  grey from every side - the light cheated off its length, across the camera's view, so light and
+  shade run down the stack; a camera placed by the Sun keeps its angle to it in space, the Sun far
+  out of the orbit's plane as it is there.
+- Apollo 11 tour: shots composed in the part of the picture the viewer sees - beside the panel,
+  above the bar (all of it with the interface hidden) - and a craft seen whole kept whole there:
+  moved toward the middle, or the camera backed off, instead of half out of the picture.
+- Apollo 11 tour: times as a reader counts them - "4 d 6 h 33 min after launch" on the station's
+  card, the running mission time to the second as the jog panel's big figure (the tour's own place
+  small beside it), the timeline's marks in hours and days - instead of NASA's ground elapsed time
+  (GET 102:33:00) next to an unexplained tour timecode.
+- Apollo 11 tour: the light on the craft never changes all at once within a shot - the cheated key
+  turns smoothly as the camera moves and the Sun moves (it flipped sides where the camera crossed
+  the Sun's side, as in the coast at about 24 h 30 min).
+- Apollo 11 tour, the coast out: the craft small over Earth no longer just stays - the camera moves
+  in to it on the same lens (a move, not a zoom) and ends beside it, its side in the raking light.
+- Apollo 11 tour, every station: a camera beside a craft takes the side the light rakes across it
+  from, no longer the one lit from the camera's side (flat) - and never one looking mostly at its
+  dark side while the other does not. Eagle coming in to dock, filling the picture past reading from
+  Columbia's window 11 m off, is seen from the side on a long lens.
+- Earth's map: NASA's Blue Marble instead of Solar System Scope's, up to 8192 x 4096 in the Apollo 11
+  tour; the Moon's sharper there too.
+
 ## [0.9.0] - 2026-12-09
 
 ### Added
@@ -682,7 +754,8 @@ background music, and a download that runs from the disk without a web server.
   across all workspace packages, including a critical arbitrary-file-read alert in vitest's UI
   server. All dev-only tooling, never shipped to users.
 
-[Unreleased]: https://github.com/bjblazko/to-boldly-glow/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/bjblazko/to-boldly-glow/compare/v0.10.0-beta.1...HEAD
+[0.10.0-beta.1]: https://github.com/bjblazko/to-boldly-glow/compare/v0.9.0...v0.10.0-beta.1
 [0.9.0]: https://github.com/bjblazko/to-boldly-glow/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/bjblazko/to-boldly-glow/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/bjblazko/to-boldly-glow/compare/v0.6.0...v0.7.0

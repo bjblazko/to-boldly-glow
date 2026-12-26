@@ -12,7 +12,8 @@ import { closeupFrame, closeupToSun, frameMatrix, framePoint, groundShadowMatrix
 import type { VehicleLabel } from './routeOverlay'
 
 // The outsides only: the vehicle lessons' first model of each.
-const MODELS: Record<ActorModel, VehicleModel> = { saturnV: SATURN_V.models[0], csm: COLUMBIA.models[0], lm: EAGLE.models[0] }
+// The adapter's panels: a model of their own beside the Saturn V's, on its textures.
+const MODELS: Record<ActorModel, VehicleModel> = { saturnV: SATURN_V.models[0], csm: COLUMBIA.models[0], lm: EAGLE.models[0], sla: { ...SATURN_V.models[0], name: 'slaPanels' } }
 const NO_HIGHLIGHT = { assembly: -1, strength: 0 }
 // Neither sunlit nor filled: black.
 const UNLIT = { sun: 0, fill: 0 }

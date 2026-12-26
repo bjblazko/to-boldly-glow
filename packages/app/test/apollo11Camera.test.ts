@@ -55,7 +55,11 @@ describe("the tour's shots on the craft", () => {
     const cast = craftAt(get)
     const actor = cast.columbia.find((a) => a.model === 'csm')!
     const model = mat4.multiply(mat4.create(), craftTurns(scene, cast).columbia!, actorMatrix(actor))
-    const eyeInModel = vec3.transformMat4(vec3.create(), (pinned.spec as { eye: [number, number, number] }).eye, model)
+    // Halfway through its slow move out to the side (eased: halfway there too).
+    const spec = pinned.spec as { eye: [number, number, number]; to?: { eye: [number, number, number] } }
+    const to = spec.to?.eye ?? spec.eye
+    const eye = vec3.lerp(vec3.create(), spec.eye, to, 0.5)
+    const eyeInModel = vec3.transformMat4(vec3.create(), eye, model)
     const columbiaKm = scene.craftKm('columbia')!
     const expected = [0, 1, 2].map((k) => columbiaKm[k] + eyeInModel[k] / 1000)
     const off = Math.hypot(...camera.framing.eyeKm.map((v, k) => v - expected[k])) * 1000

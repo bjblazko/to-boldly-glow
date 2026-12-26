@@ -1,5 +1,7 @@
 import { msg } from '../i18n/i18n'
 import { renderFact } from '../learn/lessonPanel'
+import type { EntryKey } from '../library/catalog'
+import { showFurther } from '../library/further'
 import { LessonMedia } from '../learn/lessonMedia'
 import type { ChapterChart, ChapterFact, ChapterPhoto } from '../learn/lessonTypes'
 
@@ -51,6 +53,7 @@ interface Elements {
   distance: HTMLElement
   text: HTMLElement
   facts: HTMLElement
+  further: HTMLElement
   timeline: HTMLElement
   play: HTMLButtonElement
 }
@@ -65,6 +68,7 @@ function findElements(find: Find): Elements {
     distance: find('#mission-card-distance'),
     text: find('#mission-card-text'),
     facts: find('#mission-card-facts'),
+    further: find('#mission-further'),
     timeline: find('#mission-timeline'),
     play: find('#mission-play'),
   }
@@ -120,6 +124,9 @@ export class MissionTourUi {
     this.el.facts.replaceChildren(...(card.facts ?? []).map(renderFact))
     this.el.facts.hidden = !card.facts?.length
     this.media.show(card)
+    // At the last station: where to go on from here.
+    const last = index === this.outline.stations.length - 1
+    showFurther(this.el.further, last ? (`tour:${this.outline.id}` as EntryKey) : null)
   }
 
   // `status`: the line under the title (the distance from the Sun, the craft's height).

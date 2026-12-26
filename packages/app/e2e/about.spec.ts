@@ -10,7 +10,7 @@ test('More opens the About dialog with the maker, the links and the licenses', a
   await expect(dialog).toBeVisible()
   await expect(dialog).toContainText('Timo Böwing')
   await expect(dialog.getByRole('link', { name: 'Project page' })).toHaveAttribute('href', 'https://huepattl.de/products/to-boldly-glow')
-  await expect(dialog.getByRole('link', { name: 'Source code on GitHub' })).toHaveAttribute('href', /^https:\/\/github\.com\/bjblazko\/to-boldly-glow\/tree\/v\d+\.\d+\.\d+$/)
+  await expect(dialog.getByRole('link', { name: 'Source code on GitHub' })).toHaveAttribute('href', /^https:\/\/github\.com\/bjblazko\/to-boldly-glow\/tree\/v\d+\.\d+\.\d+(-[a-z]+\.\d+)?$/)
   await expect(dialog.getByRole('link', { name: 'Imprint' })).toBeVisible()
   await expect(dialog.locator('.hud-credits li', { hasText: 'gl-matrix' })).toBeVisible()
 
@@ -51,5 +51,5 @@ test('the palette opens the About dialog', async ({ page }) => {
 test('the About dialog shows the app’s version', async ({ page }) => {
   await openApp(page)
   await page.locator('#beta-chip').click()
-  await expect(page.locator('#about-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
+  await expect(page.locator('#about-version')).toHaveText(/^Version \d+\.\d+\.\d+(-[a-z]+\.\d+)?$/)
 })

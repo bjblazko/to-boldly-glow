@@ -21,6 +21,9 @@ const OUT = path.join(APP, 'scripts/storyboard/out')
 const VIEWPORT = { width: 1280, height: 720 }
 // How finely the tour is sampled to find its cuts (s of tour time).
 const STEP = 0.5
+// Frames on the sheet for each shot (STORYBOARD_MOMENTS=8 npm run storyboard launch: a closer look at
+// the moves within the shots).
+const MOMENTS = Math.max(2, Number(process.env.STORYBOARD_MOMENTS ?? 3))
 
 interface Measured extends StoryboardFrame {
   // Where the subject's middle is in the picture (-1..1 across and up, ignoring the lens shift that
@@ -87,7 +90,7 @@ async function findShots(page: Page, stations: string[]): Promise<Shot[]> {
 async function shoot(page: Page, shots: Shot[]): Promise<void> {
   for (const [index, shot] of shots.entries()) {
     const span = shot.to - shot.from
-    const moments = span < 1 ? [shot.from] : [shot.from + 0.1, shot.from + span / 2, shot.to]
+    const moments = span < 1 ? [shot.from] : Array.from({ length: MOMENTS }, (_, i) => (i === 0 ? shot.from + 0.1 : shot.from + (span * i) / (MOMENTS - 1)))
     for (const [i, position] of moments.entries()) {
       const frame = await frameAt(page, position)
       if (!frame) continue

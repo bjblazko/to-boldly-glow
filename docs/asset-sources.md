@@ -44,6 +44,9 @@ advice. Re-check a source's terms when you actually take a file from it, and rec
 | Sketchfab, CGTrader, Free3D, TurboSquid | Community models, also of real spacecraft | Per model: CC0/CC BY ok; CC ...-ND/NC and "royalty free" store licenses (usually forbid redistributing the model file itself) not | **Only CC0/CC BY**, and only if the uploader is the author (NASA re-uploads by third parties: take the NASA original instead) |
 | Wikimedia Commons | Images, some models | Per file; `{{PD-USGov-NASA}}` ok, others per tag | **Yes**, per file - as already done for the moon textures |
 | Celestrak | TLEs for Earth satellites | Free to republish (roadmap "ISS" entry) | **Yes** |
+| [USDA NAIP](https://naip-usdaonline.hub.arcgis.com/) via the USGS National Map image service | Aerial photographs of the US, about 0.6 m a pixel (pad 39A and the Cape) | US government work, public domain; credit the USDA Farm Service Agency | **Yes**; fetched at build time only, retouched where later buildings stand |
+| [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) | Satellite imagery by day (MODIS, VIIRS) | NASA data, no restriction; acknowledgement requested ("imagery provided by services from NASA's GIBS, part of NASA's ESDIS") | **Yes**; fetched at build time only |
+| NASA NTRS (and its scans on archive.org) | Technical reports, e.g. the AS-506 postflight trajectory | Reports by NASA or its contractors for NASA; the numbers are facts | **Yes**, take the numbers, cite the report; don't ship the scans |
 
 ## Voyager, concretely
 

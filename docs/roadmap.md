@@ -92,7 +92,10 @@ from the Mission Report / Apollo Flight Journal state vectors, the real Moon, ev
    LROC's terms; credit NASA/GSFC/Arizona State University, Henriksen et al. 2017).
 10. Launch and ascent (exhaust, staging), pad 39A and the ground scene. Wanted (the owner,
     2026-11-23): the S-II's interstage ring dropping away some 30 s after the second stage lit,
-    as the onboard film shows it (looking aft past the J-2s, Earth below).
+    as the onboard film shows it (looking aft past the J-2s, Earth below). Built 2026-12-18 on
+    `earth-orbit-look` (spec `superpowers/specs/2026-12-17-apollo11-launch-design.md`): the
+    stations "launch" and "ascent". Open: the exhaust as a raymarched flame and smoke (now soft
+    puffs and the vacuum plume brightened), the plume ballooning high up, narration recordings.
 11. The full "Apollo 11" tour: the whole mission at true scale on the reconstructed path, with the
     vehicles, the original audio and the photos.
 **Later**: more of the Saturn V's inside (the tanks' ribs, the thrust structures), wanted by the

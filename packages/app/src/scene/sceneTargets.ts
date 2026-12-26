@@ -12,6 +12,8 @@ const HDR_BACKGROUND: GPUColorDict = { r: 0.02 ** 2.2, g: 0.02 ** 2.2, b: 0.05 *
 // Where the scene pass draws: into bloom's HDR targets when bloom is available (it then composites
 // onto the swapchain), otherwise into a multisampled target resolved straight to the swapchain.
 export class SceneTargets {
+  private depth: { texture: GPUTexture; view: GPUTextureView } | null = null
+
   private constructor(
     private readonly gpu: GpuContext,
     private readonly canvas: HTMLCanvasElement,
@@ -41,12 +43,10 @@ export class SceneTargets {
     this.bloom?.resize(this.canvas, this.targets.depthTexture.createView())
   }
 
-  beginScenePass(encoder: GPUCommandEncoder): GPURenderPassEncoder {
-    const color = this.bloom
-      ? this.bloom.sceneAttachment()
-      : { view: this.targets.multisampleColorTexture.createView(), resolveTarget: this.swapchainView() }
+  // `more`: a soft pass follows, drawing on into the same (multisampled) picture.
+  beginScenePass(encoder: GPUCommandEncoder, more = false): GPURenderPassEncoder {
     return encoder.beginRenderPass({
-      colorAttachments: [{ ...color, clearValue: this.bloom ? HDR_BACKGROUND : DIRECT_BACKGROUND, loadOp: 'clear', storeOp: 'discard' }],
+      colorAttachments: [{ ...this.sceneColor(), clearValue: this.bloom ? HDR_BACKGROUND : DIRECT_BACKGROUND, loadOp: 'clear', storeOp: more ? 'store' : 'discard' }],
       depthStencilAttachment: {
         view: this.targets.depthTexture.createView(),
         depthClearValue: 1.0,
@@ -54,6 +54,26 @@ export class SceneTargets {
         depthStoreOp: 'store',
       },
     })
+  }
+
+  // The soft things (smoke) after the scene: on into its picture, its depth read only - and bound
+  // as a texture (depthView) for them to read.
+  beginSoftPass(encoder: GPUCommandEncoder): GPURenderPassEncoder {
+    return encoder.beginRenderPass({
+      label: 'soft pass',
+      colorAttachments: [{ ...this.sceneColor(), loadOp: 'load', storeOp: 'discard' }],
+      depthStencilAttachment: { view: this.depthView(), depthReadOnly: true },
+    })
+  }
+
+  // The scene's depth (multisampled), one view for as long as the targets last.
+  depthView(): GPUTextureView {
+    if (this.depth?.texture !== this.targets.depthTexture) this.depth = { texture: this.targets.depthTexture, view: this.targets.depthTexture.createView() }
+    return this.depth.view
+  }
+
+  private sceneColor(): { view: GPUTextureView; resolveTarget: GPUTextureView } {
+    return this.bloom ? this.bloom.sceneAttachment() : { view: this.targets.multisampleColorTexture.createView(), resolveTarget: this.swapchainView() }
   }
 
   // Camera effects draw onto the resolved scene image (see gpu/cameraEffectPipeline.ts) - before
@@ -65,8 +85,15 @@ export class SceneTargets {
 
   // After the scene and camera-effects passes: bloom's composite is then the only write to the
   // swapchain. Without bloom there is no HDR image, so nothing to tonemap either.
-  present(encoder: GPUCommandEncoder, finish: { look: FilmLook; seed: number; camera: FilmCamera }): void {
+  present(encoder: GPUCommandEncoder, finish: { look: FilmLook; seed: number; camera: FilmCamera; exposed?: boolean }): void {
     this.bloom?.composite(encoder, this.swapchainView(), finish)
+  }
+
+  // The scene's picture into a film frame's exposure (bloom.ts's expose); false without bloom (no
+  // HDR picture: no film frames either).
+  expose(encoder: GPUCommandEncoder, weight: number): boolean {
+    this.bloom?.expose(encoder, weight)
+    return this.bloom !== null
   }
 
   private swapchainView(): GPUTextureView {

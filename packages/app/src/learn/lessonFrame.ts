@@ -64,6 +64,18 @@ export function besideColumnShift(width: number, height: number): LensShift {
   return { x: region.left + region.right - 1, y: 1 - (region.top + region.bottom) }
 }
 
+// A mission tour's room on the screen: the lens shift that centres its picture beside the side
+// column and above the bar (none without a column), and what of the picture the viewer sees there,
+// in the picture's own -1..1 before the shift (composition.ts's Visible) - all of it, unshifted,
+// with the interface hidden.
+export function tourRoom(width: number, height: number, hidden: boolean, barHeightPx = barHeight()): { lensShift: LensShift; visible: { centre: [number, number]; half: [number, number] } } {
+  if (hidden) return { lensShift: NO_LENS_SHIFT, visible: { centre: [0, 0], half: [1, 1] } }
+  const region = sceneRegion(width, height, barHeightPx)
+  const middle: [number, number] = [region.left + region.right - 1, 1 - (region.top + region.bottom)]
+  const lensShift = hasSidePanel(width, height) ? { x: middle[0], y: middle[1] } : NO_LENS_SHIFT
+  return { lensShift, visible: { centre: [middle[0] - lensShift.x, middle[1] - lensShift.y], half: [region.right - region.left, region.bottom - region.top] } }
+}
+
 export interface Framing {
   radius: number
   lensShift: LensShift

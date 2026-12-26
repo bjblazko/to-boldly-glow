@@ -1,6 +1,6 @@
 {
   "name": "@toboldlyglow/data-pipeline",
-  "version": "0.9.0",
+  "version": "0.10.0-beta.1",
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",
@@ -27,6 +27,7 @@
     "build-apollo11-trajectory": "tsx src/buildApollo11Trajectory.ts",
     "fetch-eagle-photos": "tsx src/fetchEaglePhotos.ts",
     "fetch-apollo11-audio": "tsx src/fetchApollo11Audio.ts",
+    "fetch-apollo11-sounds": "tsx src/fetchApollo11Sounds.ts",
     "fetch-launcher-photos": "tsx src/fetchLauncherPhotos.ts",
     "fetch-apollo11-photos": "tsx src/fetchApollo11Photos.ts",
     "fetch-columbia-photos": "tsx src/fetchColumbiaPhotos.ts",
@@ -34,7 +35,10 @@
     "build-regolith": "tsx src/buildRegolith.ts",
     "build-moon-maps": "tsx src/buildMoonMaps.ts",
     "build-eva": "tsx src/buildEva.ts",
-    "build-dsky": "tsx src/buildDsky.ts"
+    "build-dsky": "tsx src/buildDsky.ts",
+    "fetch-launch-imagery": "tsx src/fetchLaunchImagery.ts",
+    "build-launch-imagery": "tsx src/buildLaunchImagery.ts",
+    "build-earth-map": "tsx src/buildEarthMap.ts"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

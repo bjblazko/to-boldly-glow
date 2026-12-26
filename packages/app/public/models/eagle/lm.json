@@ -1,5 +1,5 @@
 {
- "vertexCount": 49801,
+ "vertexCount": 56381,
  "indexCount": 132966,
  "indexFormat": "uint16",
  "draws": [
@@ -21,12 +21,12 @@
   {
    "texture": "nassp/goldfoil.jpg",
    "firstIndex": 42246,
-   "indexCount": 3624
+   "indexCount": 12840
   },
   {
    "texture": "nassp/lmdcs.jpg",
-   "firstIndex": 45870,
-   "indexCount": 25497
+   "firstIndex": 55086,
+   "indexCount": 16281
   },
   {
    "texture": "nassp/quads.jpg",
