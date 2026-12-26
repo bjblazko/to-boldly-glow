@@ -67,6 +67,12 @@ describe('the licenses and thanks list', () => {
     expect(credits.find((entry) => entry.name === 'To Boldly Glow')?.license).toBe('GPL-3.0-or-later')
   })
 
+  it('names that license, and this version’s source, in the download’s README', () => {
+    const readme = readFileSync(join(APP, 'scripts/offlineReadme.txt'), 'utf8')
+    expect(readme).toContain('GNU General Public License, version 3 or later')
+    expect(readme).toContain('/tree/v{version}')
+  })
+
   it('names a license and a website for every entry', () => {
     expect(credits.filter((credit) => !credit.license || !credit.home.startsWith('https://'))).toEqual([])
   })

@@ -3,7 +3,7 @@
 // Opened from the disk (file://), a browser runs no module script from a file and fetches no file,
 // and Chrome loads no font from one. So the code and its styles (fonts included) go inline into
 // index.html; everything the app fetches - textures, the star catalog, the narration manifest, the
-// engine's WebAssembly, the Voyager model and its mission data - goes into inline/*.js, classic scripts the page loads first, and a small
+// engine's WebAssembly, the models, the mission data, the Apollo 11 tour's sounds - goes into inline/*.js, classic scripts the page loads first, and a small
 // stand-in for fetch() serves them from there. The narration's audio stays as files: an <audio>
 // element plays them from the disk. The app's own code is the same as online.
 //
@@ -22,7 +22,9 @@ const OUT = path.join(APP, 'dist-offline')
 const DIST = path.join(OUT, NAME)
 
 // What the app fetches, by folder or file (relative to index.html); all else stays a plain file.
-const FETCHED = [/^textures\//, /^sky\//, /^stars\//, /^models\//, /^data\//, /^narration\/manifest\.json$/, /^assets\/.*\.wasm$/]
+const FETCHED = [/^textures\//, /^sky\//, /^stars\//, /^models\//, /^data\//, /^audio\//, /^narration\/manifest\.json$/, /^assets\/.*\.wasm$/]
+// Fetched for the tour's sound and played by an <audio> element in the lesson too: also a file.
+const ALSO_PLAYED = /^audio\/apollo11\/[^/]+$/
 // Where the inlined files' scripts go (not data/: that is the app's own mission data).
 const INLINE_DIR = 'inline'
 const MIME = { woff2: 'font/woff2', woff: 'font/woff', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml' }
@@ -59,10 +61,10 @@ const dataScripts = fetched.map((file) => {
   // The code asked for its assets relative to itself in assets/; inline, relative to the page.
   const asked = file.replace(/^assets\//, '')
   writeFileSync(path.join(DIST, script), `__tbgFiles[${JSON.stringify(asked)}]=${JSON.stringify(base64)}\n`)
-  rmSync(path.join(DIST, file))
+  if (!ALSO_PLAYED.test(file)) rmSync(path.join(DIST, file))
   return script
 })
-for (const dir of ['textures', 'sky', 'stars', 'models', 'data']) rmSync(path.join(DIST, dir), { recursive: true, force: true })
+for (const dir of ['textures', 'sky', 'stars', 'models', 'data', 'audio/apollo11/sound']) rmSync(path.join(DIST, dir), { recursive: true, force: true })
 
 let html = readFileSync(path.join(DIST, 'index.html'), 'utf8')
 html = html.replace(/<link rel="modulepreload"[^>]*>\n?/g, '')
