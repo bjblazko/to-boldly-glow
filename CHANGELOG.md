@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0-beta.1] - 2026-12-26
+
+A test version: complete to use, still being polished.
+
 ### Added
 
 - Apollo 11 tour from the launch: two new stations before Earth orbit. Liftoff - pad 39A on the
@@ -22,6 +26,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Apollo 11 tour: rendezvous as flown - the terminal phase initiation an intercept burn, Eagle
   coming up to Columbia from below, its front at Columbia; the last approach slowed to 15 times
   real time with shots of its own.
+- Apollo 11 as a film: the tour's cinema cut beside the tour on the start page, some 20 minutes, with
+  subtitles that can be switched off.
+- Apollo 11 tour: sound - the marsh before the launch, the Saturn V's roar, the cabins, thrusters and
+  latches, and the radio from the time on the mission clock (NASA's recordings); a switch for it in the
+  settings.
+- Apollo 11 tour: the moonwalk told in three stations, the astronauts at their work, moving as their
+  suits let them.
+- Start page: a drawing for every lesson and tour, three layouts to choose from in the settings
+  (classic, by subject, journey); "Explore further" at the end of each lesson and mission tour.
 
 ### Changed
 
@@ -63,6 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from, no longer the one lit from the camera's side (flat) - and never one looking mostly at its
   dark side while the other does not. Eagle coming in to dock, filling the picture past reading from
   Columbia's window 11 m off, is seen from the side on a long lens.
+- Earth's map: NASA's Blue Marble instead of Solar System Scope's, up to 8192 x 4096 in the Apollo 11
+  tour; the Moon's sharper there too.
 
 ## [0.9.0] - 2026-12-09
 
@@ -739,7 +754,8 @@ background music, and a download that runs from the disk without a web server.
   across all workspace packages, including a critical arbitrary-file-read alert in vitest's UI
   server. All dev-only tooling, never shipped to users.
 
-[Unreleased]: https://github.com/bjblazko/to-boldly-glow/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/bjblazko/to-boldly-glow/compare/v0.10.0-beta.1...HEAD
+[0.10.0-beta.1]: https://github.com/bjblazko/to-boldly-glow/compare/v0.9.0...v0.10.0-beta.1
 [0.9.0]: https://github.com/bjblazko/to-boldly-glow/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/bjblazko/to-boldly-glow/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/bjblazko/to-boldly-glow/compare/v0.6.0...v0.7.0
