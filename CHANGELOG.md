@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- "Licenses and thanks" names Dave Hoskins' "Hash without Sine" (MIT), which the shaders of the Sun, the
+  aurora and the launch's clouds follow, and links its license text.
+
 ## [0.10.0-beta.2] - 2026-12-26
 
 ### Fixed

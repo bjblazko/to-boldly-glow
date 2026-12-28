@@ -59,6 +59,7 @@ fn limbDarkening(mu: f32) -> vec3f {
   return vec3f(1.0) - LIMB_U * (1.0 - m) - LIMB_V * (1.0 - m * m);
 }
 
+// After Dave Hoskins, "Hash without Sine" (MIT, shadertoy.com/view/4djSRW).
 fn hash33(p: vec3f) -> vec3f {
   var q = fract(p * vec3f(0.1031, 0.1030, 0.0973));
   q += dot(q, q.yxz + 33.33);

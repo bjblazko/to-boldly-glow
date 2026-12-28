@@ -4,27 +4,7 @@
 // form, with file lists and sources.
 
 import { msg } from '../i18n/i18n'
-
-export interface Credit {
-  name: string
-  // One line: what it does in this app.
-  use: string
-  license: string
-  home: string
-  // The shipped license text (`licenses/…`, next to the app) or, for a license not shipped, its URL.
-  text?: string
-  // How we changed it, where a license asks to say so (CC BY).
-  changes?: string
-  // The npm package this entry covers, if it is one.
-  package?: string
-  // Files in public/ this entry covers (exact paths, or a folder ending in /).
-  files?: string[]
-}
-
-export interface CreditGroup {
-  title: string
-  credits: Credit[]
-}
+import type { CreditGroup } from './credit'
 
 const TEXT = msg.credits
 const CC_BY_4 = 'https://creativecommons.org/licenses/by/4.0/'
@@ -74,6 +54,14 @@ export const CREDIT_GROUPS: CreditGroup[] = [
         home: 'https://github.com/IBM/plex',
         text: 'licenses/ibm-plex-mono.txt',
         package: '@fontsource/ibm-plex-mono',
+      },
+      {
+        name: 'Hash without Sine (Dave Hoskins)',
+        use: TEXT.uses.hashWithoutSine,
+        license: 'MIT',
+        home: 'https://www.shadertoy.com/view/4djSRW',
+        text: 'licenses/hash-without-sine.txt',
+        changes: TEXT.changes.hashWithoutSine,
       },
     ],
   },

@@ -1,10 +1,10 @@
 import { copyFileSync } from 'node:fs'
-import { CREDIT_GROUPS } from '../../app/src/about/credits'
 import { messagesFor } from '../../app/src/i18n/i18n'
 import type { Messages } from '../../app/src/i18n/messages/en'
+import { exportCredits } from './exportCredits'
 import { moonTexts } from './moonTexts'
 import { smallTexts } from './smallTexts'
-import { ASSETS, copy, copySpoken, ROOT, saveJson } from './assets'
+import { ASSETS, copySpoken, ROOT, saveJson } from './assets'
 
 // What is written and said at each place: the web app's lesson and tour texts and Lyra's clips, in
 // both languages. `texts.json`: language -> key -> { title, text, clip }.
@@ -58,26 +58,10 @@ function writeClips(clips: Iterable<string>): void {
   for (const clip of new Set(clips)) for (const locale of ['de', 'en']) copySpoken(clip, locale)
 }
 
-const NASSP = 'licenses/nassp.txt'
 const FONTS = [
   ['@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2', 'inter.woff2'],
   ['@fontsource-variable/inter-tight/files/inter-tight-latin-ext-wght-normal.woff2', 'inter-more.woff2'],
 ]
-
-// The licenses page: the web app's list without its own building blocks, and what only this app has.
-function writeCredits(): void {
-  const webOnly = ['gl-matrix', 'AssemblyScript', 'Rolldown', 'IBM Plex Mono', 'KevinSonger']
-  const credits = CREDIT_GROUPS.flatMap(({ credits: list }) => list)
-    .filter(({ name }) => !webOnly.some((other) => name.startsWith(other)))
-    .map(({ name, license, home, changes }) => ({ name: name.length > 130 ? `${name.slice(0, 127)}…` : name, license, home, changes: changes ?? '' }))
-  saveJson('credits.json', [
-    ...credits,
-    { name: 'Godot Engine', license: 'MIT', home: 'https://godotengine.org/license', changes: '' },
-    { name: 'Godot OpenXR Vendors plugin', license: 'MIT', home: 'https://github.com/GodotVR/godot_openxr_vendors', changes: '' },
-    { name: 'Khronos OpenXR loader', license: 'Apache-2.0', home: 'https://github.com/KhronosGroup/OpenXR-SDK', changes: '' },
-  ])
-  for (const file of [NASSP, 'licenses/to-boldly-glow.txt', 'licenses/inter-tight.txt', 'licenses/astronomia.txt']) copy(file, file)
-}
 
 // What the models' parts and the drawings' marks are called.
 // The sky's drawings: with '{}' where a number goes.
@@ -105,5 +89,5 @@ export function exportTexts(): void {
   saveJson('labels.json', Object.fromEntries((['de', 'en'] as const).map((locale) => [locale, labelsIn(locale)])))
   writeClips([...Object.values(texts.de).flatMap(({ clip }) => clip || []), ...MORE_CLIPS])
   for (const [from, to] of FONTS) copyFileSync(`${ROOT}node_modules/${from}`, `${ASSETS}fonts/${to}`)
-  writeCredits()
+  exportCredits()
 }

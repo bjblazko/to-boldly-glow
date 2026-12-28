@@ -28,6 +28,8 @@ func take() -> void:
 		await _around()
 	if "below" in only:
 		await _below()
+	if "licenses" in only:
+		await _licenses()
 	for one in only:
 		if one.begins_with("takes:"):
 			await _takes(one.trim_prefix("takes:"))
@@ -146,6 +148,16 @@ func _film(asked: String) -> void:
 		print("TBG film %d step %d share %.2f telling %s" % [i, _main._guide.step, _main._guide.share(), _main._teller.telling()])
 		if i == 4 and parts.size() > 3:
 			_main._go_on(1)
+
+
+func _licenses() -> void:
+	await _main.enter("observatory")
+	var close := func() -> void: pass
+	Licenses.show_page(_main._desk, close)
+	await _picture("licenses-list")
+	for at: Array in [[0, 0], [2, 1], [LicenseTexts.all().size() - 1, 0]]:
+		Licenses.show_text(_main._desk, close, at[0], at[1])
+		await _picture("licenses-text-%d-%d" % at)
 
 
 # Planets from the day side to the night side: their surface, air, aurora, the covered Sun.

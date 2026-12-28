@@ -514,6 +514,13 @@ service at run time.
 - [gl-matrix](https://glmatrix.net/) — MIT License (matrix/vector math for the WebGPU renderer:
   perspective/lookAt matrices, vector normalization)
 
+## Shader code
+
+- ["Hash without Sine"](https://www.shadertoy.com/view/4djSRW) — © 2014 David Hoskins, MIT License.
+  The small random functions in the shaders of the Sun, its corona, the aurora and the launch's
+  clouds (`sunShader.ts`, `coronaShader.ts`, `auroraShader.ts`, `launchCumulusWgsl.ts`; in the VR app
+  `aurora.gdshader`) follow it, rewritten in WGSL and Godot's shader language.
+
 ## Built into the app by the build
 
 - [AssemblyScript](https://www.assemblyscript.org/) — Apache License 2.0. Compiles the orbit
@@ -528,6 +535,15 @@ Every license text the built app needs travels with it in `packages/app/public/l
 from the exact installed versions; the About dialog (the info button at the top right) links them.
 `packages/app/test/credits.test.ts` fails when a runtime package or a file in `public/` has no
 entry in `packages/app/src/about/credits.ts`, or a shipped text differs from the installed one.
+
+## Only in the VR app (`packages/vr`)
+
+[Godot Engine](https://godotengine.org/license) — MIT License, with its third-party parts; the
+[Godot OpenXR Vendors plugin](https://github.com/GodotVR/godot_openxr_vendors) — MIT License; the
+[Khronos OpenXR loader](https://github.com/KhronosGroup/OpenXR-SDK) — Apache License 2.0, in it
+[JsonCpp](https://github.com/open-source-parsers/jsoncpp) and [jnipp](https://github.com/mitchdowd/jnipp) —
+MIT License; AndroidX, Kotlin and kotlinx.coroutines — Apache License 2.0. Their texts are in
+`packages/vr/licenses/` (Godot's own come out of the engine) and can be read in the app: settings, "Licenses".
 
 ## Build tooling
 - [gltf-transform](https://gltf-transform.dev/) — MIT License, and [draco3dgltf](https://github.com/google/draco) — Apache License 2.0 (decoding NASA's Voyager model in the data pipeline; not shipped)

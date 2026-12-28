@@ -67,5 +67,8 @@ The app writes how fast it runs to `user://speed.log`, anew at each start.
 
 ## Before giving the APK to anyone
 
-A legal check first. The menu's "Licenses" lists the projects; whether all license texts that have to
-come along do (GPL, NASSP, Godot and its third parties, the plugin, the OpenXR loader) is not checked yet.
+A legal check first. Settings, "Licenses" lists the projects and shows every license text: the web app's,
+those in `licenses/` (the plugin, the OpenXR loader and what is in it, the Android libraries) and, out of the
+engine itself, Godot's with its third parties. After an update of Godot or the plugin compare `licenses/` and
+`src/exportCredits.ts` with what is in the APK (`lib/`, `META-INF/`). The GPL also asks for the source of
+the very version given away: a tag, and a link to it beside the download.

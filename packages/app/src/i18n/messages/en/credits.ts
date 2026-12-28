@@ -15,6 +15,7 @@ export const credits = {
     rolldown: 'A few lines of its module runtime, from bundling the app',
     interTight: 'The typeface of the controls and labels',
     ibmPlexMono: 'The typeface of numbers and readouts',
+    hashWithoutSine: 'Random numbers in the shaders: for the Sun, the aurora and the clouds at the launch',
     solarSystemScope: 'Surface maps of the Sun and the planets but Earth, and Saturn’s rings',
     nasaMoonMaps: 'Maps of Io, Europa, Ganymede, Callisto and Titan',
     cgiMoonKit: 'The Moon’s map and heights (LRO: LROC WAC colour, LOLA heights), whole and round Tranquility Base',
@@ -43,6 +44,7 @@ export const credits = {
     nassp: 'Eagle’s outside and cockpit, the mobile launcher with its tower and arms, and the crawler: their 3D models and textures',
   },
   changes: {
+    hashWithoutSine: 'Carried over into the app’s shader language.',
     as506Trajectory: 'Transcribed from the report’s table at chosen times; smoothed between them, the rocket’s attitude derived from the accelerations it felt, turned with Earth and joined to our parking orbit.',
     launchImagery: 'Taken out of the 2019–2023 photographs: what was built after 1969 (SpaceX’s tower and the Starship site at the pad, the hangar on the crawlerway, the Shuttle Landing Facility, a solar farm), covered with ground copied from beside it; the ocean beyond the survey filled from MODIS.',
     solarSystemScope: 'Resized and renamed; the gas giants’ relief maps are derived from their color maps.',

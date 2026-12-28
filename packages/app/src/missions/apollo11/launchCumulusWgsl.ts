@@ -27,6 +27,7 @@ const ALTOCUMULUS = Heap(4570.0, 4950.0, 1100.0, 0.2, 180.0, 24);
 const SIGMA: f32 = 0.0065;
 const REACH: f32 = 55000.0;
 
+// After Dave Hoskins, "Hash without Sine" (MIT, shadertoy.com/view/4djSRW).
 fn hash(p: vec2f) -> f32 {
   let q = fract(p * vec2f(0.1031, 0.1030));
   let r = q + dot(q, q.yx + 33.33);
@@ -56,6 +57,7 @@ fn fbmOf(p: vec2f, octaves: i32) -> f32 {
   return sum;
 }
 
+// After Dave Hoskins, "Hash without Sine" (MIT, shadertoy.com/view/4djSRW).
 fn hash3(p: vec3f) -> f32 {
   var q = fract(p * vec3f(0.1031, 0.1030, 0.0973));
   q += dot(q, q.yzx + 33.33);

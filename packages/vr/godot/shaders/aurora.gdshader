@@ -12,6 +12,7 @@ const vec3 MAGNETIC = vec3(0.04781, -0.15257, 0.98714);
 const int SHEETS = 5;
 const float EDGES[6] = {0.0145, 0.018, 0.023, 0.03, 0.043, 0.065};
 
+// After Dave Hoskins, "Hash without Sine" (MIT, shadertoy.com/view/4djSRW).
 float hash(vec2 p) {
 	vec2 q = fract(p * vec2(0.1031, 0.1030));
 	q += dot(q, q.yx + 33.33);
