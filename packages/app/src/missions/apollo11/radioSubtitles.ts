@@ -13,9 +13,9 @@ interface Line {
   de: string
 }
 
-const COUNTDOWN_GET = -8.3
+export const COUNTDOWN_GET = -8.3
 
-const LINES: Record<string, Line[]> = {
+export const LINES: Record<string, Line[]> = {
   countdown: [
     { from: 0, to: 2.2, en: 'Ignition sequence start.', de: 'Zündsequenz läuft.' },
     { from: 2.4, to: 8.3, en: 'Six, five, four, three, two, one, zero.', de: 'Sechs, fünf, vier, drei, zwei, eins, null.' },

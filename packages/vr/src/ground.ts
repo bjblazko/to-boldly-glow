@@ -113,16 +113,39 @@ export interface Mesh {
   indices: number[]
 }
 
-const SPOKES = 264
 const SECTORS = 12
-// Rings: every 20 cm where one walks, then ever wider, out past the horizon (2.4 km away).
+// How many corners a ring has round the site: some 20 cm apart where one walks, none closer - slivers
+// cost the headset as much as large triangles -, and fewer again far out. Each a whole multiple or
+// half of the next (`strip`), and of the sectors.
+const SPOKES = [{ to: 2, count: 72 }, { to: 4.5, count: 144 }, { to: 60, count: 288 }, { to: Infinity, count: 144 }]
+const spokesAt = (r: number) => SPOKES.find(({ to }) => r <= to)!.count
+
+// Rings: every 20 cm where one walks, then ever wider, out past the horizon (2.4 km away). Seen from a
+// man's height the far ones lie closer together than the picture's points: drawing them costs a lot
+// and shows nothing.
+const WIDER = [{ to: 15, share: 0.022 }, { to: 60, share: 0.032 }, { to: Infinity, share: 0.06 }]
 export function ringRadii(): number[] {
   const radii = [0]
   while (radii[radii.length - 1] < 4200) {
     const r = radii[radii.length - 1]
-    radii.push(r + Math.max(0.2, r * 0.022))
+    radii.push(r + Math.max(0.2, r * WIDER.find(({ to }) => r <= to)!.share))
   }
   return radii
+}
+
+// The triangles between a ring's corners (from `a` on, `inner` steps) and the next one's (from `b`),
+// which has as many, twice or half as many; counter-clockwise from above (spokes run clockwise, from
+// north to east).
+export function strip(a: number, inner: number, b: number, outer: number): number[] {
+  const steps = Math.min(inner, outer)
+  const [ia, ib] = [inner / steps, outer / steps]
+  return Array.from({ length: steps }, (_, s) => {
+    const [a0, b0] = [a + s * ia, b + s * ib]
+    const [a1, b1] = [a0 + ia, b0 + ib]
+    if (ib === 2) return [a0, b0 + 1, b0, a0, a1, b0 + 1, a1, b1, b0 + 1]
+    if (ia === 2) return [a0, a0 + 1, b0, a0 + 1, b1, b0, a0 + 1, a1, b1]
+    return [a0, a1, b1, a0, b1, b0]
+  }).flat()
 }
 
 // The ground as a wheel round the site, cut into sectors (so what is behind is not drawn). Colour:
@@ -131,39 +154,24 @@ export function groundSectors(tile: TerrainTile, heightAt: HeightAt, toSun: Vec3
   const radii = ringRadii()
   const { bounds } = tile
   const metres = (MOON_RADIUS * Math.PI) / 180
-  const vertex = (ring: number, spoke: number) => {
-    const [r, angle] = [radii[ring], (spoke / SPOKES) * Math.PI * 2]
+  const addVertex = (mesh: Mesh, r: number, angle: number) => {
     const [east, north] = [Math.sin(angle) * r, Math.cos(angle) * r]
-    const cell = Math.max(0.1, r * 0.012)
     const longitude = SITE.longitude + east / metres / Math.cos((SITE.latitude * Math.PI) / 180)
     const latitude = SITE.latitude + north / metres
-    return {
-      position: place(east, north, heightAt(east, north)),
-      normal: normalAt(heightAt, [east, north], cell),
-      uv: [(longitude - bounds.west) / (bounds.east - bounds.west), (bounds.north - latitude) / (bounds.north - bounds.south)],
-      sun: sunShows(heightAt, toSun, [east, north]),
-    }
+    const sun = sunShows(heightAt, toSun, [east, north])
+    mesh.positions.push(...place(east, north, heightAt(east, north)))
+    mesh.normals.push(...normalAt(heightAt, [east, north], Math.max(0.1, r * 0.012)))
+    mesh.uvs.push((longitude - bounds.west) / (bounds.east - bounds.west), (bounds.north - latitude) / (bounds.north - bounds.south))
+    mesh.colors.push(sun, sun, sun, 1)
   }
-  const across = SPOKES / SECTORS
   return Array.from({ length: SECTORS }, (_, sector) => {
     const mesh: Mesh = { positions: [], normals: [], uvs: [], colors: [], indices: [] }
-    for (let ring = 0; ring < radii.length; ring++) {
-      for (let s = 0; s <= across; s++) {
-        const { position, normal, uv, sun } = vertex(ring, sector * across + s)
-        mesh.positions.push(...position)
-        mesh.normals.push(...normal)
-        mesh.uvs.push(...uv)
-        mesh.colors.push(sun, sun, sun, 1)
-      }
-    }
-    for (let ring = 0; ring + 1 < radii.length; ring++) {
-      for (let s = 0; s < across; s++) {
-        const a = ring * (across + 1) + s
-        const b = a + across + 1
-        // Counter-clockwise from above (spokes run clockwise, from north to east).
-        if (ring > 0) mesh.indices.push(a, a + 1, b + 1)
-        mesh.indices.push(a, b + 1, b)
-      }
+    let before = { from: 0, steps: 0 }
+    for (const r of radii) {
+      const ring = { from: mesh.positions.length / 3, steps: spokesAt(r) / SECTORS }
+      for (let s = 0; s <= ring.steps; s++) addVertex(mesh, r, ((sector + s / ring.steps) / SECTORS) * Math.PI * 2)
+      if (before.steps > 0) mesh.indices.push(...strip(before.from, before.steps, ring.from, ring.steps))
+      before = ring
     }
     return mesh
   })

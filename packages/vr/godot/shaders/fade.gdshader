@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, depth_test_disabled, cull_disabled, shadows_disabled;
 
-// A black veil before the eyes, for the moment one is moved.
+// A black veil before the eyes for the moment one is moved.
 uniform float amount = 0.0;
 
 void vertex() {

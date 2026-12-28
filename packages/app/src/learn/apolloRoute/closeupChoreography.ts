@@ -180,9 +180,12 @@ export function actorMatrix(actor: ActorPose): mat4 {
   return mat4.translate(m, m, vec3.negate(vec3.create(), actor.pivot))
 }
 
+// How far a part moves for each unit its model is taken apart by (its own frame).
+export const partOffset = (model: ActorModel, assembly: string): Vec3 => EXPLODES[model]?.[assembly] ?? [0, 0, 0]
+
 // A point of an assembly (model frame, metres), moved as the actor is taken apart and placed.
 export function actorPoint(actor: ActorPose, point: ArrayLike<number>, assembly: string): Vec3 {
-  const offset = EXPLODES[actor.model]?.[assembly] ?? [0, 0, 0]
+  const offset = partOffset(actor.model, assembly)
   const moved = vec3.fromValues(point[0] + offset[0] * actor.explode, point[1] + offset[1] * actor.explode, point[2] + offset[2] * actor.explode)
   const result = vec3.transformMat4(vec3.create(), moved, actorMatrix(actor))
   return [result[0], result[1], result[2]]

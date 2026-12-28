@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="To Boldly Glow VR"
-config/version="0.0.1"
+config/version="0.1.0"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
@@ -13,7 +13,13 @@ boot_splash/show_image=false
 [display]
 
 window/size/viewport_width=1280
-window/size/viewport_height=1280
+window/size/viewport_height=960
+window/handheld/orientation=4
+window/stretch/aspect="expand"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
 
 [physics]
 
@@ -30,16 +36,26 @@ anti_aliasing/quality/msaa_3d=2
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/size.mobile=2048
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
-lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+; None: the soft ones are noise, and where the headset draws the edges of the view coarser that
+; noise turns into flickering squares.
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=0
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 
 [xr]
 
 openxr/enabled=true
 openxr/reference_space=2
-openxr/foveation_level=2
-openxr/foveation_dynamic=true
+openxr/foveation_level=1
+; Always the same: left to itself the headset would switch it on and off as it gets warm.
+openxr/foveation_dynamic=false
 ; The Pico Neo 3's runtime crashes when asked about it (it has no eye cameras).
 openxr/foveation_eye_tracked=false
 openxr/startup_alert=false
 shaders/enabled=true
+
+[shader_globals]
+
+fire={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
