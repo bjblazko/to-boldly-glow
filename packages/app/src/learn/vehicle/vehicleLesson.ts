@@ -12,6 +12,7 @@ import type { Chapter } from '../lessonTypes'
 import type { StagedLessonScene, StagedOverlayFrame } from '../stagedLessonScene'
 import { spacecraftLayout } from '../voyager/spacecraftStage'
 import type { VoyagerLabels } from '../voyager/voyagerLabels'
+import type { CabinFrames } from './cabinFrames'
 import type { FilmLook } from '../../bloom/filmLook'
 import { BlueprintRoom } from './blueprintRoom'
 import { LampGlow } from './lampGlow'
@@ -44,6 +45,7 @@ export class VehicleLesson implements StagedLessonScene {
     private readonly gpu: { models: ModelContext },
     private readonly labels: VoyagerLabels,
     private readonly vehicles: Record<VehicleId, VehicleConfig>,
+    private readonly frames: CabinFrames,
   ) {}
 
   handles(kind: Chapter['kind']): boolean {
@@ -100,10 +102,12 @@ export class VehicleLesson implements StagedLessonScene {
     this.placeParts(shown.scenes, stage, viewpoint)
     if (stage.heights) this.placeHeights(shown, stage.vehicle, viewpoint)
     this.labels.finish()
+    this.placeFrames(stage, viewpoint)
   }
 
   hideOverlays(): void {
     this.labels.hideAll()
+    this.frames.show([], null)
   }
 
   // The nearest point of the vehicle under a double click: a ray from the camera through it.
@@ -170,6 +174,12 @@ export class VehicleLesson implements StagedLessonScene {
       const scene = scenes.find((candidate) => candidate.has(part))
       if (scene?.isShown(part)) this.labels.place(`${stage.vehicle}-${part}`, { text: config.partName(part), point: scene.anchor(part) }, viewpoint)
     }
+  }
+
+  // Around the controls the chapter is about.
+  private placeFrames(stage: VehicleStage, viewpoint: Viewpoint): void {
+    const { frame } = this.vehicles[stage.vehicle]
+    this.frames.show(frame ? (stage.frames ?? []).map(frame) : [], viewpoint)
   }
 
   // The heights marked on the walls, labelled in the corner between them.

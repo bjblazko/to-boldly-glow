@@ -74,6 +74,7 @@ function moons() {
       orbit: moon.compactOrbitVisualRadius,
       orbitKm: moon.orbitDistanceKm,
       days: moon.siderealOrbitPeriodDays * moonOrbitDirectionSign(parent),
+      atEpoch: moon.orbitAngleAtEpochDegrees ?? 0,
       color: moon.color,
       grey: moon.grayscaleTexture ?? false,
       map: file(moon.textureUrl),

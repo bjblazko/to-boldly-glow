@@ -8,12 +8,25 @@ const EAGLE_CLEAR := 2.3
 const EAGLE_FLOOR := 3.66
 # The first boot's print (GET, s): before it the ground is untouched.
 const FIRST_PRINT := 393860.0
-# The place in the cockpit from which the landing's alarm is seen, and where Earth then was: before the
-# windows, a little to the Commander's side (in Eagle's frame).
-const COCKPIT := 8
-# And the one at the Commander's window, for the liftoff.
-const WINDOW := 9
-const EARTH_AHEAD := Vector3(0.3, 0.02, 1.0)
+# The place at the Commander's window: for the landing and the liftoff.
+const WINDOW := 8
+# The place made for the stop of the tour on board one is at.
+const AT_STOP := 9
+# She began to brake with her windows down, for Armstrong to time the landmarks going by, and then turned
+# over (GET, s). On her back only Earth would have stood before the windows: here she is upright then,
+# a little forward even, for the Moon to be seen (degrees). How low over how large a Moon she is (m),
+# where (degrees east) at the alarm, and how fast it goes by (degrees a second). Looking straight down
+# she is higher, for the map to show its craters, and it goes by as much faster.
+const TURNS_OVER := 369420.0
+const LOOKS_DOWN := 62.0
+const BENDS := 7.0
+const LOW := 11.0
+const HIGH := 170.0
+const MOON := 1300.0
+const ALARM := 369492.0
+const ALARM_EAST := 34.0
+const GOES_BY := 0.075
+const GOES_BY_BELOW := 0.4
 const MESSAGES := ["radioSurface", "radioDesolation", "radioPresident"]
 
 var about: Dictionary
@@ -24,6 +37,9 @@ var _walkers := Moonwalkers.new()
 var _ground_look := ShaderMaterial.new()
 var _cabin: Node3D
 var _dsky: Dsky
+var _stop: CabinStop
+# Far below while she brakes.
+var _low_moon: Node3D
 var _land := Node3D.new()
 var _rock_look: ShaderMaterial
 var _sun: DirectionalLight3D
@@ -39,8 +55,8 @@ func _init() -> void:
 	gravity = 1.62
 	ambience = ""
 	places = [
-		# Between where Eagle comes from (east) and where she sets down.
-		{"at": Vector3(-14.0, 0, -24.0), "facing": 118.0, "text": "tour-landing"},
+		# North of where Eagle sets down: she comes from the left, the Sun well aside of her.
+		{"at": Vector3(8.0, 0, -26.0), "facing": 178.0, "text": "tour-landing"},
 		{"at": Vector3(-13.6, 0, -9.0), "facing": 138.0, "text": "tour-flag"},
 		{"at": Vector3(-8.6, 0, 2.6), "facing": 47.0, "text": "tour-firstStep"},
 		{"at": Vector3(7.0, 0, -5.5), "facing": 235.0, "text": "eagle-whole"},
@@ -48,8 +64,10 @@ func _init() -> void:
 		_cabin_place(Vector3(0.5, 1.62, 0.9), "eagle-panels"),
 		{"at": Vector3(-10.0, 0, 30.5), "facing": 18.0, "text": "tour-experiments", "guided": true},
 		{"at": Vector3(-9.5, 0, 3.6), "facing": 43.0, "text": "tour-moonwalk", "guided": true},
-		_cabin_place(Vector3(0.26, 1.4, 0.68), "tour-landing").merged({"guided": true}),
-		_cabin_place(Vector3(0.58, 1.5, 0.92), "eagle-panels").merged({"guided": true, "facing": 262.0}, true),
+		# Where the scales on the window's two panes cover each other: there the eye belongs to read them
+		# (worked out from the model; before it the scale is seen twice).
+		_cabin_place(Vector3(0.58, 1.598, 1.396), "eagle-panels").merged({"guided": true, "facing": 262.0}, true),
+		_cabin_place(Vector3(0.0, 1.6, 0.55), "eagle-inside").merged({"guided": true}),
 	]
 
 
@@ -57,7 +75,7 @@ func _init() -> void:
 func _cabin_place(eyes: Vector3, text: String) -> Dictionary:
 	var stands := Basis(Vector3.UP, about.eagleYaw)
 	var at := stands * Vector3(eyes.x, eyes.y + EAGLE_FLOOR, eyes.z)
-	return {"at": at, "facing": 270.0, "text": text, "moves": Moves.FLOAT, "pace": 0.5, "room": AABB(Vector3(-1.4, 4.4, -0.75), Vector3(1.7, 1.15, 1.5))}
+	return {"at": at, "facing": 270.0, "text": text, "moves": Moves.FLOAT, "pace": 0.5, "room": AABB(Vector3(-1.45, 4.4, -0.75), Vector3(1.75, 1.15, 1.5))}
 
 
 func _ready() -> void:
@@ -147,11 +165,19 @@ func _open_cabin() -> void:
 func arrive(index: int) -> void:
 	_radio.stop()
 	_fly_aboard(false)
+	if _stop:
+		_stop.queue_free()
+		_stop = null
+	if stage().has("stop"):
+		_stop = CabinStop.new(stage().stop)
+		places[AT_STOP].merge(_stop.place(Basis(Vector3.UP, about.eagleYaw)), true)
 	var inside := places[index].has("room")
 	if inside and not _cabin:
 		_open_cabin()
 	if _cabin:
 		_cabin.visible = inside
+	if _stop:
+		_cabin.add_child(_stop)
 	# From inside, the outer skin would stand in the windows.
 	for mesh in _ascent_meshes():
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if inside else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -160,10 +186,13 @@ func arrive(index: int) -> void:
 # From the ground into the cockpit and back, as the take has it.
 func _on_take() -> void:
 	var inside: bool = takes.take.get("inside", false)
-	if inside == _aboard:
+	if not inside and not _aboard:
 		return
-	var up := takes.get_now > EagleFlight.LANDED
-	place = (WINDOW if up else COCKPIT) if inside else 0
+	if inside and _aboard:
+		# The same seat, but maybe much lower now.
+		_fly_aboard(true)
+		return
+	place = WINDOW if inside else 0
 	arrive(place)
 	_fly_aboard(inside)
 	placed.emit()
@@ -172,23 +201,44 @@ func _on_take() -> void:
 func _fly_aboard(on: bool) -> void:
 	_aboard = on
 	_drop_ground(Transform3D.IDENTITY)
-	var braking := on and takes.get_now < EagleFlight.LANDED
+	var braking := on and not _flight.is_near(takes.get_now)
 	_land.visible = not braking
 	_walkers.visible = not braking
-	if braking:
-		_brake()
-	elif _dsky:
-		_dsky.visible = false
-
-
-# On the way down, Earth before the windows, no ground near.
-func _brake() -> void:
-	var ahead := (Basis(Vector3.UP, about.eagleYaw) * EARTH_AHEAD).normalized()
-	heavens.basis = Basis(Quaternion(Skies.vector(about.toEarth).normalized(), ahead))
-	if not _dsky:
+	if on and takes.get_now < EagleFlight.LANDED and not _dsky:
 		_dsky = Dsky.new()
 		_eagle.add_child(_dsky)
-	_dsky.visible = true
+	if _dsky:
+		_dsky.visible = on and takes.get_now < EagleFlight.LANDED
+	if braking:
+		_brake()
+	if _low_moon:
+		_low_moon.visible = braking
+
+
+# How the world lies round her cockpit on the way down.
+func _lies() -> Basis:
+	if takes.get_now < TURNS_OVER:
+		return Basis(Vector3.BACK, deg_to_rad(-LOOKS_DOWN)) * Basis(Vector3.UP, PI)
+	return Basis(Vector3.BACK, deg_to_rad(-BENDS))
+
+
+# On the way down, the Moon going by below.
+func _brake() -> void:
+	var lies := _lies()
+	_drop_ground(Transform3D(lies, Vector3.ZERO))
+	if not _low_moon:
+		_low_moon = Bodies.make("moon", MOON, Vector3.UP)
+		add_child(_low_moon)
+	_low_moon.position = places[WINDOW].at + lies * Vector3(0, -MOON - (HIGH if takes.get_now < TURNS_OVER else LOW), 0)
+	Bodies.light(_low_moon, lies * Skies.vector(about.toSun))
+	(_low_moon.get_node("ball") as MeshInstance3D).material_override.set_shader_parameter("brightness", 1.7)
+
+
+# The Moon's ball with its longitude `east` (degrees) right under one who flies west.
+func _roll_moon(east: float) -> void:
+	var at := deg_to_rad(east)
+	var stands := Basis(Vector3(-sin(at), cos(at), 0), Vector3(cos(at), sin(at), 0), Vector3.FORWARD)
+	(_low_moon.get_node("ball") as Node3D).basis = _lies() * stands.scaled(Vector3.ONE * MOON)
 
 
 # The ground - with all on it, the sky and the Sun's light - as it lies under a cockpit that stays.
@@ -238,8 +288,14 @@ func _process(_delta: float) -> void:
 		_drop_ground(_flight.rise_aboard(takes.get_now))
 		_walkers.show_at(takes)
 		_walkers.topple(_flight.blown)
+	elif _aboard and _flight.is_near(takes.get_now):
+		_drop_ground(_flight.come_down_aboard(takes.get_now))
+		_walkers.show_at(takes)
+		_show_prints(false)
+		_dsky.show_at(takes.get_now)
 	elif _aboard:
 		_flight.rest()
+		_roll_moon(ALARM_EAST - (takes.get_now - ALARM) * (GOES_BY_BELOW if takes.get_now < TURNS_OVER else GOES_BY))
 		_dsky.show_at(takes.get_now)
 	elif not takes.take.is_empty():
 		_flight.show_at(takes.get_now)

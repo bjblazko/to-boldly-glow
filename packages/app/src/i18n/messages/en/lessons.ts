@@ -1,6 +1,8 @@
 import { voyagerLesson } from './voyager'
 import { columbia } from './columbia'
+import { columbiaCabin } from './columbiaCabin'
 import { eagle } from './eagle'
+import { eagleCabin } from './eagleCabin'
 import { launcher } from './launcher'
 import { apollo11 } from './apollo11'
 import { saturnV } from './saturnV'
@@ -169,7 +171,7 @@ export const lessons = {
       'new-moon': {
         title: 'New Moon: Sun, Moon and Earth in a Row',
         text:
-          'The Moon goes around Earth every 29.5 days. At new moon it passes between the Sun and ' +
+          'New moon comes round every 29.5 days. Then the Moon passes between the Sun and ' +
           'Earth - and if the three line up exactly, the Moon blocks the sunlight and its shadow falls ' +
           'on Earth: a solar eclipse. The shadow has two parts. Inside the umbra (between the red ' +
           "lines) the Moon hides all of the Sun; it narrows to a point just behind Earth's surface, " +
@@ -251,7 +253,7 @@ export const lessons = {
         'The Sun and all 8 planets side by side, at their true relative sizes. ' +
         "The Sun alone holds about 99.8% of the Solar System's mass - it dwarfs even Jupiter, the " +
         'largest planet, which in turn dwarfs Earth. This lineup shows size only, not distance: ' +
-        "the planets' real spacing (light-hours to light-days apart) would spread them far outside " +
+        "the planets' real spacing (light-minutes to light-hours apart) would spread them far outside " +
         'any single view. They start in their order out from the Sun; Sort lines them up by size, ' +
         'mass, temperature and more. The following pages fly to each planet in turn, with its own numbers.',
     },
@@ -260,7 +262,9 @@ export const lessons = {
   voyagerDeepDive,
   saturnV,
   columbia,
+  columbiaCabin,
   eagle,
+  eagleCabin,
   launcher,
   apollo11,
 }

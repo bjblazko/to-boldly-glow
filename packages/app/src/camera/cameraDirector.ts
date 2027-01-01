@@ -14,6 +14,7 @@ import type { LensShift } from './viewpoint'
 // The orbit camera's pose, saved while a lesson borrows the camera.
 export interface CameraSnapshot extends OrbitPose {
   mode: CameraMode
+  followed: SolarSystemEntity | null
 }
 
 export interface CameraDirectorEvents {
@@ -118,6 +119,12 @@ export class CameraDirector {
     this.events.onFollowChange(entity)
   }
 
+  // Beside the entity at once, following it.
+  placeAt(entity: SolarSystemEntity, ephemeris: Ephemeris, scaleBlend: number): void {
+    this.followEntity(entity, ephemeris, scaleBlend)
+    this.follow.arrive()
+  }
+
   stopFollowing(): void {
     this.follow.stopFollowing()
     this.events.onFollowChange(null)
@@ -127,8 +134,9 @@ export class CameraDirector {
   // tour, not free-fly, not a follow that would drag the target back to the followed body.
   takeOverForLesson(): CameraSnapshot {
     this.stopTour()
+    const followed = this.follow.followed
+    const snapshot: CameraSnapshot = { mode: this.input.mode, followed, ...borrowOrbitPose(this.orbit) }
     this.stopFollowing()
-    const snapshot: CameraSnapshot = { mode: this.input.mode, ...borrowOrbitPose(this.orbit) }
     this.setMode('orbit')
     return snapshot
   }
@@ -136,6 +144,9 @@ export class CameraDirector {
   restoreAfterLesson(snapshot: CameraSnapshot): void {
     restoreOrbitPose(this.orbit, snapshot)
     this.setMode(snapshot.mode, { syncFlyPose: false })
+    if (!snapshot.followed) return
+    this.follow.resume(snapshot.followed)
+    this.events.onFollowChange(snapshot.followed)
   }
 
   // Stops the glide the user's last input left behind (see CameraInputController.stopMotion).

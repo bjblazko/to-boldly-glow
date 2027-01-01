@@ -44,6 +44,14 @@ export function eyeLookingAt(eye: Vec3, at: Vec3): Pick<VehicleFrame, 'target' |
   return { target: at, radius, azimuth: Math.atan2(along(right), along(forward0)), elevation: Math.asin(along(UP)) }
 }
 
+// A shot of something close by in a cabin, from an eye: what is around it need not fit, or the camera
+// would back off through the wall.
+export function closeLook(cabin: Omit<VehicleFrame, 'radius'>, eye: Vec3, at: Vec3): VehicleFrame {
+  const look = eyeLookingAt(eye, at)
+  const around = Math.min(cabin.reach, look.radius * 0.2)
+  return { ...cabin, ...look, reach: around, halfWidth: around }
+}
+
 export function vehicleShot(key: string, frame: VehicleFrame): LessonShot {
   const { height, radius, reach, halfWidth, target = [0, height, 0], azimuth = VEHICLE_AZIMUTH, elevation = 0.12 } = frame
   return {

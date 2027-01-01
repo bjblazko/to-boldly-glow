@@ -144,8 +144,8 @@ seen from Earth, scrubbable via the shared time controller.
 view, not new data.
 **Done**: a staged "Why does the Moon have phases?" lesson - the orbit from above with the phase as
 seen from Earth, why the phases aren't Earth's shadow, the same face, and the crescent (with
-earthshine), quarters and full Moon from the ground. **Next**: supermoons (perigee), and the real
-Moon's phase for the explore view's date, which needs its real orbit (see the eclipses entry).
+earthshine), quarters and full Moon from the ground. In the explore view the Moon's phase is right for
+the date to about half a day (its mean longitude, on a circle). **Next**: supermoons (perigee).
 
 ## Solar & lunar eclipses
 **What**: Visualize and explain solar/lunar eclipse geometry (umbra/penumbra, why eclipses don't

@@ -22,6 +22,8 @@ var _yaw := 0.0
 var _way: Array
 var _flame := Skies.glow(Color(1.0, 0.72, 0.45), FLAME, 1.2)
 var _dust := MeshInstance3D.new()
+# Where on the ground the dust is blown from.
+var _under := Vector3.ZERO
 var _dust_look := ShaderMaterial.new()
 
 
@@ -37,7 +39,6 @@ func _init(model: Node3D, yaw: float) -> void:
 	_dust_look.shader = load("res://shaders/dust.gdshader")
 	disc.material = _dust_look
 	_dust.mesh = disc
-	_dust.position.y = 0.35
 	_dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_dust)
 
@@ -53,6 +54,22 @@ func rest() -> void:
 	eagle.transform = Transform3D(Basis(Vector3.UP, _yaw), Vector3.ZERO)
 	_flame.visible = false
 	_dust.visible = false
+
+
+# Coming down as seen from her own cabin: she stays, and the ground comes up. Returns where it is.
+func come_down_aboard(get_now: float) -> Transform3D:
+	_come_down(get_now)
+	var under := eagle.transform.affine_inverse()
+	var dusty := _dust.visible
+	rest()
+	_dust.visible = dusty
+	_lay_dust(eagle.transform * under)
+	return eagle.transform * under
+
+
+# Whether she is on the way whose every half second is known.
+func is_near(get_now: float) -> bool:
+	return get_now >= _way[0][0]
 
 
 # Lifting off as seen from her own cabin: she stays, and the ground falls away. Returns where it is.
@@ -94,6 +111,14 @@ func _blow(strength: float, now: float) -> void:
 	_dust.visible = strength > 0.01
 	_dust_look.set_shader_parameter("strength", strength)
 	_dust_look.set_shader_parameter("now", fmod(now, 1000.0))
+	_under = Vector3(eagle.position.x, 0.35, eagle.position.z)
+	_lay_dust(Transform3D.IDENTITY)
+
+
+# On the ground under her, wherever that lies.
+func _lay_dust(ground: Transform3D) -> void:
+	_dust.transform = ground * Transform3D(Basis.IDENTITY, _under)
+	_dust_look.set_shader_parameter("home", _dust.transform.affine_inverse())
 
 
 # Straight up for ten seconds, then tipping over to the west; the engine a third stronger than the

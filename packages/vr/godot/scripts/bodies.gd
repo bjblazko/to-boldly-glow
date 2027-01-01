@@ -65,7 +65,7 @@ static func _moon_axes(moon: Dictionary, day: float) -> Basis:
 
 
 static func moon_way(moon: Dictionary, day: float) -> Vector3:
-	var angle := fmod(day / moon.days, 1.0) * TAU
+	var angle := deg_to_rad(moon.atEpoch) + fmod(day / moon.days, 1.0) * TAU
 	return Skies.vector(moon.along) * cos(angle) + Skies.vector(moon.across) * sin(angle)
 
 

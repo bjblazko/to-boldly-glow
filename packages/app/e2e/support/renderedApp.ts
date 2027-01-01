@@ -11,9 +11,10 @@ export async function openRenderedApp(page: Page, start: Date = DEFAULT_START): 
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await installOffscreenSwapchain(page)
-  await page.clock.install({ time: start })
+  // Set a little earlier: the clock runs until it is paused, and cannot be paused in its past.
+  await page.clock.install({ time: new Date(start.getTime() - 60_000) })
   await page.clock.pauseAt(start)
-  await page.goto('/?tour=off')
+  await page.goto('/?tour=off&scale=compact')
   await page.waitForFunction(() => document.querySelector<HTMLElement>('#scene')?.dataset.starCount)
   for (let attempt = 0; attempt < 40; attempt++) {
     await page.clock.runFor(17)

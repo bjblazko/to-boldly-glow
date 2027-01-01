@@ -21,7 +21,7 @@ export interface BodyDefinition {
   name: string
   /** Approximate/illustrative color, not photometrically calibrated. */
   color: [number, number, number]
-  /** True equatorial radius, kilometers. Source: NASA Planetary Fact Sheet. */
+  /** True mean radius, kilometers. Source: NASA Planetary Fact Sheet. */
   radiusKm: number
   /** Hand-picked radius (scene units) at the fully-"compact" end of the scale toggle. */
   compactVisualRadius: number
@@ -50,6 +50,12 @@ export interface BodyDefinition {
    * see the design spec §3), so this field keeps carrying that fact explicitly.
    */
   siderealRotationHours: number
+  /**
+   * The prime meridian's angle from the vernal equinox at J2000, degrees, where it is modeled (Earth:
+   * its rotation angle, IAU 2000, so that day and night lie where they really do). Without it a body
+   * turns at its real rate from an arbitrary start.
+   */
+  primeMeridianAtEpochDegrees?: number
   /**
    * North pole right ascension and declination, degrees, J2000 equatorial (ICRF) frame, as
    * published by the IAU Working Group on Cartographic Coordinates and Rotational Elements
@@ -150,7 +156,9 @@ export const PLANETS: BodyDefinition[] = [
     position: { longitude: earthHeliocentricL, latitude: earthHeliocentricB, distance: earthHeliocentricR },
     textureUrl: 'textures/earth.jpg',
     nightLightsUrl: 'textures/earth_night.png',
-    siderealRotationHours: 23.9345,
+    // Against the stars (not the moving equinox), as the whole scene is.
+    siderealRotationHours: 23.9344719,
+    primeMeridianAtEpochDegrees: 280.4606,
     poleRightAscensionDegrees: 0,
     poleDeclinationDegrees: 90,
     // Earth's nitrogen/oxygen atmosphere scatters blue light at the limb (the same Rayleigh

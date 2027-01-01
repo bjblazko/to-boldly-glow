@@ -24,6 +24,8 @@ func take() -> void:
 	for id: String in Worlds.ALL:
 		if id in only or only.is_empty() and id not in ["lab", "hangar", "route", "flightpath"]:
 			await _world(id)
+	if "menu" in only:
+		await _menu()
 	if "around" in only:
 		await _around()
 	if "below" in only:
@@ -61,9 +63,25 @@ func _world(id: String) -> void:
 			_main._player.head.rotation.x = from[2]
 			await _picture("observatory-" + from[0])
 		_main._player.head.rotation.x = 0.0
-		for page: String in Menu.PAGES:
-			_main._desk.open_menu(page)
-			await _picture("menu-" + page)
+		await _menu()
+
+
+# The menu's pages (`--only=menu`), the start page some seconds on: its planets move.
+func _menu() -> void:
+	if _main._name != "observatory":
+		await _main.enter("observatory")
+	for page: String in Menu.PAGES:
+		_main._desk.open_menu(page)
+		# As on the headset.
+		var grip := Handle.new(_main._desk.menu)
+		_main._desk.menu.add_child(grip)
+		_main._desk.menu.grip = grip
+		await _seconds(2.0)
+		await _picture("menu-" + page)
+	await _seconds(4.0)
+	_main._desk.open_menu("start")
+	await _seconds(6.0)
+	await _picture("menu-start-later")
 
 
 func _launch() -> void:
@@ -86,6 +104,11 @@ func _seconds(count: float) -> void:
 
 func _picture(name: String) -> void:
 	await _seconds(0.25)
+	# For showing them (`-- --clean`): without the touch controls and the panels.
+	if "--clean" in OS.get_cmdline_user_args():
+		_main._flat.visible = false
+		_main._desk.clear()
+		await _seconds(0.1)
 	await RenderingServer.frame_post_draw
 	_main.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_folder, name])
 
@@ -119,6 +142,10 @@ func _takes(id: String) -> void:
 		for share: float in [0.1, 0.5, 0.95]:
 			takes.get_now = lerpf(takes.take.from, takes.take.to, share)
 			await _picture("take-%s-%d-%02d" % [id, i, int(share * 100)])
+			if takes.take.get("inside"):
+				_main._player.head.rotation.x = deg_to_rad(-40.0)
+				await _picture("take-%s-%d-%02d-down" % [id, i, int(share * 100)])
+				_main._player.head.rotation.x = 0.0
 
 
 # Straight down on Earth from low orbit: ice, sea, land.

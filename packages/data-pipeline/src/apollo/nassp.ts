@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url'
 // (not committed); the build turns them into Eagle's model files.
 
 export const NASSP_COMMIT = 'ddba501d2e274367b8660d7050dee7b9f4153865'
-export const NASSP_HOME = 'https://github.com/orbiternassp/NASSP'
 
 const CACHE = join(dirname(fileURLToPath(import.meta.url)), '../../cache/nassp', NASSP_COMMIT)
 

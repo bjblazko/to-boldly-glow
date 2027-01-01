@@ -7,13 +7,14 @@ const CRAFT := {
 	"tranquility": ["small-eagle", 10.0, Vector3(0, 3.4, 0), 1.0],
 	"pad": ["small-saturn", 112.0, Vector3(0, 55.0, 0), 1.15],
 	"orbit": ["small-columbia", 12.0, Vector3(0, 5.6, 0), 1.0],
-	"voyager": ["small-voyager", 13.0, Vector3(0, 2.6, 2.0), 1.1],
+	"voyager": ["small-voyager", 13.0, Vector3(0, 1.6, 1.0), 1.75],
+	"launcher": ["small-launcher", 141.0, Vector3(0, 66.0, 8.0), 1.05],
 }
 # A body, and its radius to the model's size.
 const BODIES := {"planets": ["jupiter", 0.4], "observatory": ["sun", 0.3], "sizes": ["earth", 0.38]}
-# The tours and the ways to choose from show what one of these shows, or a body.
-const SAME := {"voyager1": "voyager", "apollo11Tour": "pad", "apollo11Film": "tranquility", "lessons": "tranquility"}
-const ALSO := {"grand": ["saturn", 0.24], "tours": ["saturn", 0.24], "voyager2": ["neptune", 0.38], "explore": ["earth", 0.4]}
+# The menu's subjects and models by their names (the web app's library/themes.ts).
+const SAME := {"saturnV": "pad", "columbia": "orbit", "eagle": "tranquility"}
+const ALSO := {"saturn": ["saturn", 0.24], "earth": ["earth", 0.38]}
 
 
 # `size`: how big it is across (m).

@@ -39,7 +39,12 @@ export interface LessonDisplaySnapshot {
 // only distract from them.
 const HIDDEN_IN_LESSONS = ['orbitPaths', 'smallBodyOrbits', 'bodyLabels', 'flares', 'clouds', 'asteroids', 'comets'] as const
 
+// The grand tour shows the planets alone: no lines, no names - unless one switches them on on the way.
+const HIDDEN_ON_TOUR = ['orbitPaths', 'smallBodyOrbits', 'bodyLabels'] as const
+
 export class DisplaySettings {
+  // What was on when the grand tour set off.
+  private onBeforeTour: (typeof HIDDEN_ON_TOUR)[number][] = []
   readonly starfield: DisplaySwitch
   readonly milkyWay: DisplaySwitch
   readonly asteroids: DisplaySwitch
@@ -68,6 +73,13 @@ export class DisplaySettings {
     this.smallBodyOrbits = displaySwitch('#small-body-orbits-toggle', 'smallBodyOrbits')
     this.bodyLabels = displaySwitch('#body-labels-toggle', 'labelsVisible')
     this.clouds = displaySwitch('#clouds-toggle', 'clouds')
+  }
+
+  // The grand tour sets off (true) or ends (false): what it switched off comes back, and what was
+  // switched on meanwhile stays.
+  clearForTour(flying: boolean): void {
+    if (flying) this.onBeforeTour = HIDDEN_ON_TOUR.filter((key) => this[key].on)
+    for (const key of flying ? HIDDEN_ON_TOUR : this.onBeforeTour) this[key].set(!flying)
   }
 
   // Returns what to restore afterward.

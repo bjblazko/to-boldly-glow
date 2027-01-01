@@ -22,9 +22,8 @@ export function scaledMoonOrbitRadiusUnits(
   return geometricBlend(realistic, compactOrbitVisualRadius, blend)
 }
 
-// Progress angle around the orbit, measured from an arbitrary epoch reference (this app doesn't
-// model real orbital phase at J2000 for moons any more precisely than this). Driven by real
-// elapsed time; a negative period produces motion in the opposite direction. The orbital PLANE's
+// Progress angle around the orbit since J2000 (where on it a moon was then:
+// MoonDefinition.orbitAngleAtEpochDegrees). Driven by real elapsed time; a negative period produces motion in the opposite direction. The orbital PLANE's
 // orientation is handled separately by moonOrbitPlaneTiltMatrix, and which way a real moon goes
 // around that plane by moonOrbitDirectionSign - see moonOrbitAngleForParent, which combines them.
 export function moonOrbitAngleRadians(daysSinceEpoch: number, siderealOrbitPeriodDays: number): number {
@@ -44,7 +43,8 @@ export function moonOrbitDirectionSign(parent: BodyDefinition): number {
 }
 
 export function moonOrbitAngleForParent(daysSinceEpoch: number, moon: MoonDefinition, parent: BodyDefinition): number {
-  return moonOrbitDirectionSign(parent) * moonOrbitAngleRadians(daysSinceEpoch, moon.siderealOrbitPeriodDays)
+  const atEpoch = ((moon.orbitAngleAtEpochDegrees ?? 0) * Math.PI) / 180
+  return atEpoch + moonOrbitDirectionSign(parent) * moonOrbitAngleRadians(daysSinceEpoch, moon.siderealOrbitPeriodDays)
 }
 
 // Tidally locked moons keep one face toward their parent as they orbit. With spin applied around

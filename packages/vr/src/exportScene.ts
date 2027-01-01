@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { apollo11Trajectory } from '../../app/src/missions/apollo11/apollo11Trajectory'
 import { Apollo11Scene } from '../../app/src/missions/apollo11/apollo11Scene'
 import { ASSETS, bytes, emptyAssets } from './assets'
-import { exportCraft } from './exportCraft'
+import { exportCraft, exportSmall } from './exportCraft'
 import { exportCorona } from './exportCorona'
 import { exportFlare } from './exportFlare'
 import { exportLaunch } from './exportLaunch'
@@ -42,6 +42,8 @@ const PARTS: Record<string, () => void | Promise<void>> = {
   small: exportSmallBodies,
   corona: exportCorona,
   craft: exportCraft,
+  // The small craft in the menu.
+  menu: exportSmall,
 }
 
 // `npm run export-scene -- orbit guides`: only these are written anew; without names, everything.

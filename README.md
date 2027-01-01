@@ -1,6 +1,6 @@
 # To Boldly Glow
 
-![To Boldly Glow: Earth's night side with its city lights and aurora, the Sun rising behind it, Venus, Mercury and the Moon beside it, with the planets' orbits and names(docs/images/hero.jpg)
+![To Boldly Glow: Earth's night side with its city lights and aurora, the Sun rising behind it, Venus, Mercury and the Moon beside it, with the planets' orbits and names](docs/images/hero.jpg)
 
 To Boldly Glow is a free, open-source, browser-based planetarium and solar-system visualizer. It
 renders the Sun, all 8 planets, and 9 major moons in 3D using real orbital mechanics (VSOP87
@@ -45,7 +45,8 @@ planets. Run time forwards or backwards, from real time up to a year per second.
 
 ### True scale, or one you can take in
 
-**Realistic** shows the true sizes and distances - mostly empty space, as it is. **Compact** pulls
+**Realistic**, where the app starts (beside Earth), shows the true sizes and distances - mostly empty
+space, as it is. **Compact** pulls
 everything close enough to see at a glance. The switch eases between them, and a note says when
 what you see is not to scale.
 
@@ -74,10 +75,10 @@ everything.
 
 ### Tours, with a narrator
 
-The **start page** (the bar's Start, and by itself on a first visit) holds everything there is to
-start. The narrated **grand tour** flies from the Sun out to Neptune and home to Earth in about
+The app opens with the Solar System in motion and a button into the grand tour; the **menu** (the
+bar's Start) holds every tour, film and lesson by subject. The narrated **grand tour** flies from the Sun out to Neptune and home to Earth in about
 eight minutes, with a narrator - Lyra or Orion - telling what makes each world special, and
-optional subtitles. It flies at warp between the planets, at either scale. Two **Voyager tours**
+optional subtitles. It flies at warp between the planets, at true scale and in real time. Two **Voyager tours**
 follow Voyager 1 and Voyager 2 along their real paths, station by station: each planet flyby at
 true scale, with NASA's photos, out to the heliopause and to where they are today. The **Apollo 11
 tour** flies the whole mission at true scale, launch to splashdown, as a film: Earth orbit, the
@@ -87,7 +88,7 @@ and from inside the cabins, out of their windows, each moment at its mission tim
 
 | | |
 | --- | --- |
-| ![The start page: explore on your own, the grand tour with its language and narrator, the Voyager tours and the lessons](docs/images/start.jpg) | ![The grand tour approaching the Sun, with the narrator's subtitle](docs/images/grand-tour.jpg) |
+| ![The start screen: the logo, the Solar System with its planets on their way, and the button into the grand tour](docs/images/start.jpg) | ![The grand tour approaching the Sun, with the narrator's subtitle](docs/images/grand-tour.jpg) |
 | ![The Voyager 2 tour at Neptune: the flyby at true scale, the station's card with Triton, the stations in the bar](docs/images/voyager-tour.jpg) | ![The Apollo 11 tour on the Moon: Armstrong and Aldrin at Eagle during the moonwalk, the mission's stations in the bar](docs/images/apollo11-tour.jpg) |
 
 ### Lessons that show, and read themselves out
@@ -201,9 +202,12 @@ To run it from the source instead, or to work on it:
   **Time**, **View** and **More**. In a lesson or a tour the same bar becomes its player, with
   **Leave** or **End tour**. Only one panel is open at a time; a press on the scene or Escape closes
   it.
-- **Start** — the start page: explore on your own, the narrated **grand tour** (with its language
-  and narrator), the two **Voyager tours** and the lessons with a search. It opens by itself on a
-  first visit; nothing flies before a click, so the narrator is always heard.
+- **The start screen** — what the app opens with: into the narrated **grand tour** (its language and
+  narrator picked in the corner), to Apollo 11, to exploring, or to everything. Nothing flies before a
+  click, so the narrator is always heard. Only here does time run fast by itself, and only here are the
+  planets drawn too large and too close together without being asked.
+- **Start** — the menu, by subject: the planets, Apollo 11, Voyager, and Earth, Moon and Sun, each with
+  its guided tours, films and lessons, what to expect of them and how long they take.
 - **Search** — `Ctrl+K` (`Cmd+K` on a Mac) or the bar's Search finds bodies, tours, lessons and
   settings in one list; a planet's name finds its moons too. Picking a body flies the camera to it
   and follows it; a "Following: …" chip above the bar lets go of it again.
@@ -236,7 +240,7 @@ To run it from the source instead, or to work on it:
   **Audio**: the narrator's voice (Lyra or Orion) and whether it speaks, subtitles, and the music
   (off, Drift, Nova or Pixel) with its volume. Below them: show the controls, About (imprint,
   privacy, licenses) and hiding the interface (`H`).
-- **Lessons** — on the start page, by topic, with a search; each remembers where you left it:
+- **Lessons** — in the menu, by subject; each remembers where you left it:
   **Get to know the planets** (the Sun and planets side by side at true scale, sorted by distance,
   size, mass, temperature and more, then each planet close up with its facts), **Why does Earth
   have seasons?** (Earth's tilted axis through a year, and why the Arctic has weeks of daylight and

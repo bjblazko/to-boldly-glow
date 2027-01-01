@@ -89,7 +89,7 @@ async function film(page: Page, base: string, recording: Recording, portrait: bo
     await scene.act(page, seconds)
     await wait(Math.max(0, seconds * 1000 - (Date.now() - started)))
     recording.stop()
-    console.log(`  ${scene.caption}`)
+    console.log(`  ${scene.caption || 'start screen'}`)
   }
   await endCard(page, portrait)
   await recording.start(END_BARS * BAR)

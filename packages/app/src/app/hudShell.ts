@@ -5,19 +5,15 @@ import type { DockUI } from '../hud/dockUI'
 import { InterfaceVisibility } from '../hud/interfaceVisibility'
 import { bindLanguageSwitch } from '../hud/languageSwitch'
 import { bindSettingsTabs, SettingsPanel } from '../hud/settingsPanel'
-import { StartPage } from '../hud/startPage'
 import { msg } from '../i18n/i18n'
 import type { LearnUi } from '../learn/learnUi'
-import { LessonLibrary } from '../learn/lessonLibrary'
-import { bindStartLayoutSwitch } from '../library/startLayout'
 import type { LessonProgress } from '../learn/lessonProgress'
-import { LESSON_TOPICS } from '../learn/lessons/lessonCatalog'
 import { bindVoiceSwitch } from '../narration/narratorVoice'
-import { renderTourCards } from '../tours/tourLibrary'
+import type { StartStage } from '../start/startStage'
 import { requireElement } from './dom'
 import type { createExplorer } from './explorer'
 import { gatherPaletteItems } from './paletteItems'
-import { markStartPageSeen, startPageSeen, startPageWanted } from './startupTour'
+import { Opening, startScreenWanted } from './opening'
 import { parseDeepLink, resolveDeepLink } from './deepLink'
 import type { Tours } from './tours'
 
@@ -28,17 +24,19 @@ export interface HudParts {
   progress: LessonProgress
   dock: DockUI
   tours: Tours
+  stage: StartStage
+  stageChanged: ((active: boolean) => void)[]
   bar: BarContextView
 }
 
-// Everything around the bar: the start page with its tours and lessons, Leave, More (settings,
-// About, the controls, hiding the interface), the beta chip and the search-everything palette.
-// Returns what the first frame does: open the start page on a first visit.
+// Everything around the bar: the start screen and the menu with the tours and lessons, Leave, More
+// (settings, About, the controls, hiding the interface), the beta chip and the search-everything
+// palette. Returns what comes before the first frame: the lesson or tour linked to, or the start screen.
 export function createHud(explorer: Explorer, parts: HudParts): { firstFrame: () => void } {
   const more = createMore()
   const ui = new InterfaceVisibility(document.body, { hide: requireElement('#hide-ui-btn'), show: requireElement('#show-ui-btn'), returnFocus: requireElement('#settings-btn') })
   const about = createAbout()
-  const start = createStartPage(explorer, parts, () => more.setOpen(false))
+  const opening = openingOf(explorer, parts, () => more.setOpen(false))
   bindLeave(parts)
   // Choosing something in More closes it.
   for (const id of ['#controls-help', '#about-btn', '#hide-ui-btn']) requireElement(id).addEventListener('click', () => more.setOpen(false))
@@ -59,49 +57,29 @@ export function createHud(explorer: Explorer, parts: HudParts): { firstFrame: ()
   window.addEventListener('hashchange', followLink)
   return {
     firstFrame: () => {
-      if (followLink()) return
-      if (!startPageWanted(window.location.search, startPageSeen())) return
-      markStartPageSeen()
-      start.open()
+      if (!followLink() && startScreenWanted(window.location.search)) opening.open()
     },
   }
 }
 
-function createStartPage(explorer: Explorer, { learnUi, progress, dock, tours }: HudParts, closeMore: () => void): StartPage {
-  const lessons = new LessonLibrary({ topics: requireElement('#library-topics'), search: requireElement<HTMLInputElement>('#library-search'), page: requireElement('#start-page') }, LESSON_TOPICS, progress, {
-    onPick: (lesson) => start.pick(() => {
-      tours.stopAll()
-      learnUi.openLesson(lesson)
-    }),
-    onTour: (tour) => start.pick(() => tours.start(tour)),
+// The start screen and the menu.
+function openingOf(explorer: Explorer, { stage, stageChanged, learnUi, progress, dock, tours }: HudParts, closeMore: () => void): Opening {
+  return new Opening({
+    stage,
+    stageChanged,
+    learnUi,
+    progress,
+    tours,
+    exploreOnOwn: () => {
+      explorer.beginAtEarth()
+      explorer.display.orbitPaths.set(true)
+      explorer.display.bodyLabels.set(true)
+    },
+    closeOthers: () => {
+      dock.closeActivePanel()
+      closeMore()
+    },
   })
-  const start: StartPage = new StartPage(
-    {
-      dialog: requireElement('#start-page'),
-      opener: requireElement<HTMLButtonElement>('#start-btn'),
-      close: requireElement<HTMLButtonElement>('#start-close'),
-      grand: requireElement<HTMLButtonElement>('#start-grand'),
-      explore: requireElement<HTMLButtonElement>('#start-explore'),
-      language: requireElement('#start-language'),
-      voice: requireElement('#start-voice'),
-    },
-    {
-      startGrandTour: () => tours.start('grand'),
-      exploreOnOwn: () => {
-        tours.stopAll()
-        learnUi.explore()
-        explorer.display.orbitPaths.set(true)
-        explorer.display.bodyLabels.set(true)
-      },
-      opening: () => {
-        dock.closeActivePanel()
-        closeMore()
-        lessons.reset()
-      },
-    },
-  )
-  renderTourCards(requireElement('#tour-library-list'), (tour) => start.pick(() => tours.start(tour)))
-  return start
 }
 
 // The bar's Leave: out of the lesson, or the end of the tour - its label says which.
@@ -122,7 +100,6 @@ function createMore(): SettingsPanel {
   bindSettingsTabs(requireElement('#settings-tabs'))
   bindLanguageSwitch(requireElement('#language-switch'))
   bindVoiceSwitch(requireElement('#settings-voice'))
-  bindStartLayoutSwitch(requireElement('#start-layout-switch'))
   return panel
 }
 

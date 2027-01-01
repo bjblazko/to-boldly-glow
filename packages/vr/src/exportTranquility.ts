@@ -10,7 +10,7 @@ import { writeCrew, writeItems, writeLanding, writeRadio } from './exportMoonwal
 import { GlbScene, partsOf } from './glb'
 import { groundHeight, groundSectors, smallCraters, sunShows, type HeightAt } from './ground'
 import { footprintSlopes, PRINTS, regolithSlopes } from './groundTextures'
-import { LANDING, MOONWALK, RISING, TOUCHDOWN } from './takes'
+import { DOWN, LANDING, MOONWALK, RISING, TOUCHDOWN } from './takes'
 import type { Fewer } from './simplify'
 import { fromMoon, MOMENT, SITE, skyAt, yaw } from './siteFrame'
 
@@ -159,7 +159,7 @@ export async function exportTranquility(scene: Apollo11Scene): Promise<void> {
     walk: WALK,
     prints: PRINTS,
     // What goes on when no tour says: the flag and the salute, over and over; or, asked for, these.
-    takes: { always: MOONWALK.flag.slice(0, 2), landing: [TOUCHDOWN], liftoff: [RISING] },
+    takes: { always: MOONWALK.flag.slice(0, 2), landing: DOWN, liftoff: [RISING] },
     eagleYaw: yaw(270),
   }
   saveJson('site.json', site)

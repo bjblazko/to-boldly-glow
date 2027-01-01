@@ -4,16 +4,15 @@ export const ui: Messages['ui'] = {
   beta: 'Beta',
   // After the beta note while the scale is Compact.
   betaCompact: ' · kompakter Maßstab',
-  // The start page: everything there is to start (the bar's Start button, and a first visit).
+  // What the app opens with, over the moving solar system.
   start: {
-    title: 'Willkommen an Bord',
-    close: 'Schließen',
-    grandText: 'Von der Sonne hinaus bis zum Neptun und zurück zur Erde – und eine Stimme erzählt dir, was jede dieser Welten besonders macht.',
-    grandStart: 'Tour starten',
-    grandHint: 'Mit Ton · etwa 8 Minuten',
-    tours: 'Weitere Touren',
-    lessons: 'Lektionen',
+    label: 'Willkommen',
+    invitation: 'Acht Planeten, ein Stern, eine Stimme, die dir alles zeigt.',
+    grand: 'Auf große Tour gehen',
+    grandHint: 'Mit Ton · etwa 13 Minuten · jederzeit aussteigen',
+    apollo: 'Apollo 11 erleben',
     explore: 'Selbst erkunden',
+    everything: 'Alle Touren und Lektionen',
   },
   // The one bar at the bottom.
   bar: {
@@ -40,7 +39,7 @@ export const ui: Messages['ui'] = {
   tours: {
     grand: {
       title: 'Die große Tour',
-      meta: 'Erzählt · etwa 8 Minuten · von der Sonne bis zum Neptun und zurück zur Erde',
+      meta: 'Erzählt · etwa 13 Minuten · von der Sonne bis zum Neptun und zurück zur Erde',
     },
   },
   top: {
@@ -195,8 +194,6 @@ export const ui: Messages['ui'] = {
   lesson: {
     original: 'Originalton hören',
     sortHeading: 'Planeten aufreihen nach',
-    searchPlaceholder: 'Lektionen suchen…',
-    noMatch: 'Keine passende Lektion',
     chapterCount: (count) => `${count} Kapitel`,
     done: 'Fertig',
     continueAt: (chapter) => `Weiter bei Kapitel ${chapter}`,
@@ -226,7 +223,7 @@ export const ui: Messages['ui'] = {
     betaBefore: 'Dies ist eine ',
     beta: 'Beta-Version',
     betaAfter: '.',
-    scale: 'Der kompakte Maßstab, mit dem die App startet, macht die Planeten größer und rückt sie näher zusammen, damit man sie gemeinsam sieht: Größen und Abstände sind nicht maßstabsgetreu. Umstellen auf „Realistisch“ unter „Ansicht“.',
+    scale: 'Das Sonnensystem ist im echten Maßstab und in Echtzeit zu sehen. Nur der Startbildschirm und der kompakte Maßstab unter „Ansicht“ zeichnen die Planeten größer und näher beieinander, damit man sie gemeinsam sieht: Größen und Abstände sind dort nicht maßstabsgetreu.',
     madeBy: 'Gemacht von Timo Böwing.',
     version: (number: string) => `Version ${number}`,
     projectPage: 'Projektseite',

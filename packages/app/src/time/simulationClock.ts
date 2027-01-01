@@ -66,6 +66,13 @@ export class SimulationClock {
     this.simulatedMs += realDeltaSeconds * 1000 * this.timeScale
   }
 
+  // The present, in real time.
+  returnToNow(): void {
+    this.simulatedMs = Date.now()
+    this.timeScale = 1
+    this.paused = false
+  }
+
   getCurrentDate(): Date {
     return new Date(this.simulatedMs)
   }

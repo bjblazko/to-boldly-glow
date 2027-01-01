@@ -45,7 +45,7 @@ function add(scene: GlbScene, from: ModelData, { without = [], apart = [], store
   const ids = from.description.assemblies.map(({ id }) => id)
   const body = partsOf(from, (a) => !without.includes(ids[a]) && !apart.includes(ids[a]))
   if (storey) storeys(body, storey).forEach((parts, i) => scene.add(`body${i}`, parts))
-  else scene.add('body', body)
+  else scene.add('body', seen(body))
   for (const id of apart) scene.add(id, seen(partsOf(from, (a) => ids[a] === id)))
 }
 
@@ -110,10 +110,15 @@ const SMALL: Export[] = [
   { model: 'voyager/voyager', file: 'small-voyager', prefix: 'voy-', less: { ratio: 0.5, error: 0.01 } },
   { model: 'saturnV/saturnV', file: 'small-saturn', prefix: 'sat-', without: ['sivbInside', 'siiInside', 'sicInside', 'lm', 'person'], less: { ratio: 0.4, error: 0.004 } },
   { model: 'columbia/csm', file: 'small-columbia', prefix: 'csm-', without: ['smInside', 'person'] },
+  { model: 'launcher/launcher', file: 'small-launcher', prefix: 'pad-', without: ['rocket', 'person', 'slidewire'], less: { ratio: 0.12, error: 0.02 }, least: { long: 10, thick: 1.1 } },
 ]
 
+export async function exportSmall(): Promise<void> {
+  for (const one of SMALL) await write(one)
+}
+
 export async function exportCraft(): Promise<void> {
-  for (const one of [...EXPORTS, ...SMALL]) await write(one)
+  for (const one of EXPORTS) await write(one)
   saveJson('vehicles.json', vehicles)
   await writePad()
   copy('models/voyager/record-cover.jpg', 'textures/record-cover.jpg')

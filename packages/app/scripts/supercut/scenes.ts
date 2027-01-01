@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
-import { boot, drag, followBody, glide, lessonSceneOnly, realisticScale, sceneOnly, setSwitch, sunBehindTarget, timeRate, wait, zoom } from './stage'
+import { APOLLO11_STATIONS } from '../../src/missions/apollo11/apollo11Stations'
+import '../../src/missions/apollo11/storyboardHook'
+import { boot, drag, followBody, glide, lessonSceneOnly, realisticScale, sceneOnly, setSwitch, sunBehindTarget, timeRate, tourSceneOnly, wait, zoom } from './stage'
 
 // One shot of the film: set up off camera (`prepare`), then filmed for `bars` bars of the music
 // while `act` runs.
@@ -41,38 +43,51 @@ function portrait(page: Page): boolean {
   return height > width
 }
 
-// A lesson opened, once its camera has framed the first shot (only then may it be turned), with
-// the interface hidden; its buttons are pressed from the page then.
-async function lesson(page: Page, base: string, id: string): Promise<void> {
+// A lesson at a chapter, once its camera has framed the first shot (only then may it be turned),
+// with the interface hidden; its buttons are pressed from the page then.
+async function lesson(page: Page, base: string, id: string, chapter: string): Promise<void> {
   await boot(page, base)
-  await page.locator('#learn-mode-btn').click()
-  await page.locator(`.hud-lesson-card[data-lesson-id="${id}"]`).click()
-  await wait(5000)
+  await page.goto(`${base}/?tour=off&lang=en#lesson/${id}/${chapter}`)
+  await page.locator(`#lesson-panel[data-chapter-id="${chapter}"]`).waitFor({ timeout: 60_000 })
+  await wait(6000)
   await lessonSceneOnly(page)
 }
 
+// The Apollo 11 tour held at `seconds` into a station (its storyboard hook, dev server only), the
+// interface hidden; `play` lets it run.
+async function apollo(page: Page, base: string, station: string, seconds: number): Promise<void> {
+  await boot(page, base)
+  await page.goto(`${base}/?tour=off&lang=en#tour/apollo11/${station}`)
+  await page.waitForFunction(() => globalThis.__apollo11Storyboard?.frame(), null, { timeout: 60_000 })
+  await tourSceneOnly(page)
+  const index = APOLLO11_STATIONS.findIndex(({ id }) => id === station)
+  await page.evaluate(([index, seconds]) => {
+    const board = globalThis.__apollo11Storyboard!
+    board.seek(board.stationStarts[index] + seconds)
+  }, [index, seconds] as const)
+  await wait(2500)
+}
+
 const press = (page: Page, selector: string) => page.evaluate((selector) => document.querySelector<HTMLElement>(selector)!.click(), selector)
+const play = (page: Page) => press(page, '#mission-play')
 
 export const SCENES: Scene[] = [
   {
-    // The planets running round the Sun, a day a second, the camera drifting in towards it.
-    caption: 'The Solar System, live in your browser',
-    bars: 2,
+    // What the app opens with: the logo over the planets on their way.
+    caption: '',
+    bars: 3,
     prepare: async (page, base) => {
-      await boot(page, base)
-      await setSwitch(page, '#orbit-paths-toggle', true)
-      await setSwitch(page, '#body-labels-toggle', true)
-      await zoom(page, 6)
-      await drag(page, [0, -90])
-      await timeRate(page, 3)
-      await sceneOnly(page)
+      await page.goto(`${base}/?lang=en`)
+      await page.locator('#start-screen:not([hidden])').waitFor({ timeout: 60_000 })
+      await page.addStyleTag({ content: '.hud-beta-note { display: none !important; }' })
+      await wait(3000)
     },
-    act: (page, seconds) => glide(page, [90, 20], seconds * 1000 - 400, portrait(page) ? -200 : -500),
+    act: async () => {},
   },
   {
     // From Earth's day side round to its night side, the Sun rising behind it - at true scale; in
     // the narrow portrait frame at Compact scale, where Earth stays in the middle of it.
-    caption: 'Light, shadow and glow',
+    caption: 'Where everything is today, true to scale',
     bars: 3,
     prepare: (page, base) =>
       portrait(page)
@@ -82,31 +97,17 @@ export const SCENES: Scene[] = [
   },
   {
     caption: 'Every world on its real orbit',
-    bars: 3,
+    bars: 2,
     prepare: (page, base) => sunlit(page, base, 'Saturn', { offset: [480, -110] }),
     act: (page, seconds) => glide(page, [-140, -30], seconds * 1000 - 400, portrait(page) ? 0 : -100),
   },
   {
-    // The seasons lesson at the June solstice: Earth's tilted axis leaning toward the Sun.
+    // The planets side by side, seen from beside the Sun, lining up anew by size.
     caption: 'Lessons that show how it works',
     bars: 3,
     prepare: async (page, base) => {
-      await lesson(page, base, 'seasons')
-      for (let i = 0; i < 3; i++) {
-        await press(page, '#lesson-next-chapter')
-        await wait(3000)
-      }
-      await wait(3000)
-    },
-    act: (page, seconds) => glide(page, [70, -15], seconds * 1000 - 400, portrait(page) ? 0 : -120),
-  },
-  {
-    // The planets side by side, seen from beside the Sun, lining up anew by size.
-    caption: 'The planets, side by side at true scale',
-    bars: 3,
-    prepare: async (page, base) => {
-      await lesson(page, base, 'planetSizes')
-      await drag(page, [-300, -60])
+      await lesson(page, base, 'planetSizes', 'lineup')
+      await drag(page, [-60, -50])
       await wait(800)
     },
     act: async (page, seconds) => {
@@ -118,19 +119,36 @@ export const SCENES: Scene[] = [
     },
   },
   {
-    // The grand tour setting off from Earth: past the Moon and Venus, on to the Sun.
-    caption: 'A narrated grand tour',
+    // Past the tower in the first seconds of the climb.
+    caption: 'New: Apollo 11, as a tour and as a film',
     bars: 3,
-    captionOnTop: true,
+    prepare: (page, base) => apollo(page, base, 'launch', 75),
+    act: play,
+  },
+  { caption: 'In real time, on the documented path', bars: 2, prepare: (page, base) => apollo(page, base, 'ascent', 12), act: play },
+  { caption: 'Down to the Sea of Tranquility', bars: 2, prepare: (page, base) => apollo(page, base, 'landing', 241), act: play },
+  { caption: 'One small step', bars: 2, prepare: (page, base) => apollo(page, base, 'flag', 61), act: play },
+  {
+    // On board Eagle, from one framed control to the next.
+    caption: 'New: every control on board, explained',
+    bars: 3,
+    prepare: (page, base) => lesson(page, base, 'eagleCabin', 'attitudeBall'),
+    act: async (page) => {
+      await wait(1900)
+      await press(page, '#lesson-next-chapter')
+    },
+  },
+  {
+    // Voyager 2 past Neptune.
+    caption: 'With Voyager, past the last of the planets',
+    bars: 3,
     prepare: async (page, base) => {
       await boot(page, base)
-      await followBody(page, 'Earth')
-      await zoom(page, 2)
-      await page.locator('#tours-mode-btn').click()
-      await wait(500)
+      await page.goto(`${base}/?tour=off&lang=en#tour/voyager2/neptune`)
+      await page.locator('#mission-card:visible').waitFor({ timeout: 60_000 })
+      await tourSceneOnly(page)
+      await wait(2500)
     },
-    act: async (page) => {
-      await page.locator('#tour-library [data-tour-id="grand"]').click()
-    },
+    act: async () => {},
   },
 ]

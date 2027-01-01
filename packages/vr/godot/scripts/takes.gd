@@ -49,10 +49,10 @@ func start(list: Array, quiet := 0.0, looped := false) -> float:
 	held = false
 	_begin(0)
 	if quiet > 0.0:
-		get_now = maxf(take.from, take.to - quiet * _rate())
+		get_now = take.from if take.get("opens") else maxf(take.from, take.to - quiet * _rate())
 	running = true
 	under_way = true
-	var after := 0.0
+	var after := maxf(0.0, (take.to - get_now) / _rate() - quiet) if quiet > 0.0 else 0.0
 	for one: Dictionary in list.slice(1 if quiet > 0.0 else 0):
 		after += (one.to - one.from) / one.get("rate", 1.0)
 	return after

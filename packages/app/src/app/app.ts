@@ -8,6 +8,7 @@ import { initWebGpu, onDeviceLost, type GpuContext } from '../gpu/device'
 import { TextureLoader } from '../gpu/textureLoader'
 import { DisplaySettings } from '../hud/displaySettings'
 import { DockUI } from '../hud/dockUI'
+import { COMPACT, REALISTIC } from '../hud/scaleModeSwitch'
 import { FpsMeter } from '../hud/fpsMeter'
 import { LearnModeController } from '../learn/learnModeController'
 import { LearnUi } from '../learn/learnUi'
@@ -29,6 +30,7 @@ import { COLUMBIA } from '../learn/apollo/columbiaVehicle'
 import { EAGLE } from '../learn/apollo/eagleVehicle'
 import { LAUNCHER } from '../learn/apollo/launcherVehicle'
 import { SATURN_V } from '../learn/apollo/saturnVVehicle'
+import { CabinFrames } from '../learn/vehicle/cabinFrames'
 import { VehicleLesson } from '../learn/vehicle/vehicleLesson'
 import { VoyagerLesson } from '../learn/voyager/voyagerLesson'
 import { createModelContext, type ModelContext } from '../spacecraft/modelRenderer'
@@ -38,6 +40,8 @@ import { loadSpacecraftTrajectories } from '../spacecraft/spacecraftCatalog'
 import { MissionNarration } from '../missions/missionNarration'
 import { createMissionTours, createTours, type MissionTours } from './tours'
 import { createHud } from './hudShell'
+import { compactWanted } from './opening'
+import { StartStage } from '../start/startStage'
 import { BarContextView } from '../hud/barContext'
 import { SeasonsLabels } from '../learn/seasons/seasonsLabels'
 import { LensFlare } from '../lensFlare/lensFlare'
@@ -70,7 +74,7 @@ import { bindMusicSettings } from '../music/musicSettings'
 type SceneFeatures = Omit<SceneParts, 'players'>
 
 // Everything the frame loop drives.
-type Explorer = ReturnType<typeof createExplorer> & { lessons: LessonSession; players: ScenePlayers; renderer: SceneRenderer; fps: FpsMeter; firstFrame: () => void }
+type Explorer = ReturnType<typeof createExplorer> & { lessons: LessonSession; players: ScenePlayers; renderer: SceneRenderer; fps: FpsMeter }
 
 export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
   fitCanvasToDisplaySize(canvas)
@@ -80,13 +84,18 @@ export async function startApp(canvas: HTMLCanvasElement): Promise<void> {
   const display = new DisplaySettings(canvas, (selector) => requireElement<HTMLInputElement>(selector))
   const music = new MusicEngine()
   const voice = voiceSignals((audible) => music.duck(audible), new VoiceStatus(requireElement('#voice-status')))
-  const explorer = createExplorer(canvas, display, features.orbitPaths, { narrationManifest, voice })
+  const explorer = createExplorer(canvas, display, features.orbitPaths, { narrationManifest, voice, compact: compactWanted(window.location.search) })
   const { lessons, players, firstFrame } = createPlayers(explorer, { device: gpu.device, linePipeline, models, bodies: features.bodies }, groundSky, { narrationManifest, voice })
   bindMusicSettings(requireElement('#music-switch'), requireElement<HTMLInputElement>('#music-volume'), music)
   const renderer = new SceneRenderer(gpu.device, targets, { ...features, players }, { display, linePipeline })
   watchLayout(canvas, targets, lessons)
   const fps = new FpsMeter(requireElement('#fps-display'), () => display.fps.on)
-  const app: Explorer = { ...explorer, lessons, players, renderer, fps, firstFrame }
+  run({ ...explorer, lessons, players, renderer, fps }, firstFrame)
+}
+
+function run(app: Explorer, beforeFirstFrame: () => void): void {
+  if (!compactWanted(window.location.search)) app.beginAtEarth()
+  beforeFirstFrame()
   runFrameLoop((time) => renderFrame(app, time))
 }
 
@@ -105,11 +114,27 @@ function watchLayout(canvas: HTMLCanvasElement, targets: SceneTargets, lessons: 
 function createPlayers(explorer: ReturnType<typeof createExplorer>, gpu: LessonGpu & { models: ModelContext; bodies: BodySharpener }, groundSky: GroundSky, sound: { narrationManifest: NarrationManifest | null; voice: VoiceSignals }) {
   const soundToggle = requireElement<HTMLInputElement>('#narration-sound-toggle')
   const missions = createMissionTours(explorer, gpu, new MissionNarration(sound.narrationManifest, soundToggle, sound.voice))
-  const { session: lessons, firstFrame } = createLessons(explorer, gpu, groundSky, { voice: new LessonNarration(sound.narrationManifest, soundToggle, { player: new AudioClipPlayer(sound.voice), view: new OriginalAudioCaption(requireElement) }), missions })
-  const exploring = () => !lessons.active && !missions.session.active && !missions.apollo11.active
+  const stage = createStartStage(explorer, gpu)
+  const { session: lessons, firstFrame } = createLessons(explorer, gpu, groundSky, {
+    stage,
+    voice: new LessonNarration(sound.narrationManifest, soundToggle, { player: new AudioClipPlayer(sound.voice), view: new OriginalAudioCaption(requireElement) }), missions })
+  const exploring = () => !stage.stage.active && !lessons.active && !missions.session.active && !missions.apollo11.active
   const now = () => ({ daysSinceEpoch: ephemerisAt(explorer.clock.getCurrentDate()).daysSinceEpoch, scaleBlend: explorer.scaleMode.blend })
   const spacecraft = new ExploreSpacecraft(gpu.models, { exploring, now })
-  return { lessons, firstFrame, players: new ScenePlayers([lessons, missions.session, missions.apollo11, spacecraft]) }
+  return { lessons, firstFrame, players: new ScenePlayers([stage.stage, lessons, missions.session, missions.apollo11, spacecraft]) }
+}
+
+// The start screen's scene, and who hears when it opens and closes.
+interface OpeningStage {
+  stage: StartStage
+  stageChanged: ((active: boolean) => void)[]
+}
+
+function createStartStage({ camera, lens, display, canvas }: ReturnType<typeof createExplorer>, gpu: LessonGpu): OpeningStage {
+  const stageChanged: OpeningStage['stageChanged'] = []
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const stage = new StartStage({ camera, lens, display, canvas, gpu, still: () => calm.matches, activeChanged: (active) => stageChanged.forEach((listener) => listener(active)) })
+  return { stage, stageChanged }
 }
 
 // The scene's GPU side, its load state mirrored onto the canvas for tests to wait on.
@@ -142,12 +167,12 @@ async function createSceneFeatures(device: GPUDevice, format: GPUTextureFormat, 
     Aurora.create(device, format, bodies.sphereMesh),
     LensFlare.create(device, format),
   ])
-  return { sky, starfield, corona, asteroids, comets, bodies, saturnRing, atmosphereShells, clouds, aurora, lensFlare, orbitPaths: OrbitPaths.create(device, linePipeline, 1) }
+  return { sky, starfield, corona, asteroids, comets, bodies, saturnRing, atmosphereShells, clouds, aurora, lensFlare, orbitPaths: OrbitPaths.create(device, linePipeline, compactWanted(window.location.search) ? COMPACT : REALISTIC) }
 }
 
 // The lessons, and the HUD around everything: the bar (its context following lessons and tours),
-// the start page, More and the search-everything palette.
-function createLessons(explorer: ReturnType<typeof createExplorer>, gpu: LessonGpu & { models: ModelContext }, groundSky: GroundSky, { voice, missions }: { voice: LessonVoice; missions: MissionTours }): { session: LessonSession; firstFrame: () => void } {
+// the start screen, the menu, More and the search-everything palette.
+function createLessons(explorer: ReturnType<typeof createExplorer>, gpu: LessonGpu & { models: ModelContext }, groundSky: GroundSky, { voice, missions, stage }: { voice: LessonVoice; missions: MissionTours; stage: OpeningStage }): { session: LessonSession; firstFrame: () => void } {
   const { camera, lens, canvas, display } = explorer
   const dock = new DockUI(document.querySelectorAll<HTMLButtonElement>('.hud-dock-btn[data-panel]'), requireElement('#hud-sheet'), document.querySelectorAll<HTMLElement>('.hud-sheet-panel'))
   const bar = new BarContextView(document.body)
@@ -168,14 +193,14 @@ function createLessons(explorer: ReturnType<typeof createExplorer>, gpu: LessonG
       viewControls: new LessonViewControls(requireElement('#lesson-view-reset'), { reset: () => session.resetView() }),
       progress,
       labels: new SeasonsLabels(requireElement),
-      stagedScenes: [new EclipseLesson(gpu, groundSky, new EclipseLabels(requireElement)), createPhasesLesson(gpu, groundSky), new VoyagerLesson(gpu, new VoyagerLabels(requireElement('#voyager-labels'), requireElement('#voyager-route-clock'))), new VehicleLesson(gpu, new VoyagerLabels(requireElement('#voyager-labels'), null), { saturnV: SATURN_V, columbia: COLUMBIA, eagle: EAGLE, launcher: LAUNCHER }), new ApolloRouteLesson(gpu, new VoyagerLabels(requireElement('#voyager-labels'), requireElement('#voyager-route-clock')))],
+      stagedScenes: [new EclipseLesson(gpu, groundSky, new EclipseLabels(requireElement)), createPhasesLesson(gpu, groundSky), new VoyagerLesson(gpu, new VoyagerLabels(requireElement('#voyager-labels'), requireElement('#voyager-route-clock'))), new VehicleLesson(gpu, new VoyagerLabels(requireElement('#voyager-labels'), null), { saturnV: SATURN_V, columbia: COLUMBIA, eagle: EAGLE, launcher: LAUNCHER }, new CabinFrames(requireElement('#voyager-labels'))), new ApolloRouteLesson(gpu, new VoyagerLabels(requireElement('#voyager-labels'), requireElement('#voyager-route-clock')))],
       voice,
     },
     gpu,
   )
   const learnUi = new LearnUi(session, progress)
-  const tours = createTours(explorer, { learnUi, missions })
-  const { firstFrame } = createHud(explorer, { learnUi, progress, dock, tours, bar })
+  const tours = createTours(explorer, { learnUi, missions, stage: stage.stage })
+  const { firstFrame } = createHud(explorer, { learnUi, progress, dock, tours, bar, ...stage })
   return { session, firstFrame }
 }
 
@@ -243,12 +268,10 @@ function showOrbitState({ canvas, camera }: Explorer): void {
   if (dataset.pivot !== pivot) dataset.pivot = pivot
 }
 
-// The first frame (everything is loaded by then: startApp awaits it all) is where tests start, and
-// where a first visit gets the start page.
+// The first frame (everything is loaded by then: startApp awaits it all) is where tests start.
 function markRendered(app: Explorer): void {
   if (app.canvas.dataset.rendered) return
   app.canvas.dataset.rendered = 'true'
-  app.firstFrame()
 }
 
 // Labels, and what free flight and picking work from in the next frame.

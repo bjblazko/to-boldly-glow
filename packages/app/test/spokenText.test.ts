@@ -19,6 +19,7 @@ describe('texts made fit to be spoken', () => {
 
   it('keeps a German genitive on an English name', () => {
     expect(spokenText('Columbias Triebwerk, Eagles Beine', 'de')).toBe('Kolambias Triebwerk, Igels Beine')
+    expect(spokenText('Aldrins Rucksack, „Abort“ und „Abort Stage“', 'de')).toBe('Oldrins Rucksack, „Äbort“ und „Äbort Stäidsch“')
   })
 
   it('leaves English names to the English voice', () => {

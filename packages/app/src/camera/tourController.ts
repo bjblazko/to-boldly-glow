@@ -7,7 +7,7 @@ import { InertialDirection } from './tour/inertialDirection'
 import { SPEED_LAG_SECONDS, SPEED_SETTLE_SECONDS, stepToward, Throttle, turnRateAround } from './tour/shipMotion'
 import { MAX_GAZE_TURN_RATE, ShipView, WORLD_UP } from './tour/shipView'
 import { ACCELERATION_SECONDS, engineAcceleration, loopRadiusAt, MIN_CRUISE_SPEED, planetPosition, planetVelocity, planLeg, WARP, type Leg, type LegPace } from './tour/tourLeg'
-import { arrivalSeconds, motionHandover } from './tour/warpFlight'
+import { arrivalSeconds, curveSpeed, motionHandover } from './tour/warpFlight'
 import { mayLeaveLoop } from './tour/loopExit'
 import { NearestItinerary } from './tour/tourItinerary'
 import type { TourRoute, TourStart } from './tour/tourRoute'
@@ -284,16 +284,16 @@ export class TourController {
   }
 
   private steerToward(leg: Leg, direction: vec3, { distance, fromLeft, deltaSeconds }: { distance: number; fromLeft: number; deltaSeconds: number }): void {
-    const acceleration = engineAcceleration(leg)
-    const thrustLimitedRate = (LATERAL_THRUST_RATIO * leg.turnAcceleration) / Math.max(this.speed, 1e-9)
-    this.steering.turnToward(direction, deltaSeconds, Math.min(MAX_TURN_RATE, thrustLimitedRate) * this.departureRamp(DEPARTURE_TURN_SHARE))
-    const alignment = (1 + vec3.dot(this.heading, direction)) / 2
+    const [acceleration, lateralThrust] = [engineAcceleration(leg), LATERAL_THRUST_RATIO * leg.turnAcceleration]
+    this.steering.turnToward(direction, deltaSeconds, Math.min(MAX_TURN_RATE, lateralThrust / Math.max(this.speed, 1e-9)) * this.departureRamp(DEPARTURE_TURN_SHARE))
+    const cosine = vec3.dot(this.heading, direction)
     const loopSpeed = leg.loopRadius * leg.loopAngularSpeed
     const brakingDistance = Math.max(distance - this.speed * SPEED_LAG_SECONDS, 0)
     const brakingSpeed = Math.sqrt(loopSpeed * loopSpeed + 2 * BRAKING_SHARE * acceleration * brakingDistance)
     const approachSpeed = loopSpeed + leg.logRate * (distance - SPEED_SETTLE_SECONDS * this.speed)
     const departingSpeed = leg.startSpeed + this.warp() * leg.logRate * fromLeft
-    this.throttle.update(Math.min(leg.cruiseSpeed, brakingSpeed, approachSpeed, departingSpeed) * alignment, { acceleration }, deltaSeconds)
+    const turningSpeed = Math.max(curveSpeed(distance, cosine, { lateralThrust, maxTurnRate: MAX_TURN_RATE }), loopSpeed)
+    this.throttle.update(Math.min(leg.cruiseSpeed, brakingSpeed, approachSpeed, departingSpeed, turningSpeed) * ((1 + cosine) / 2), { acceleration }, deltaSeconds)
   }
 
   // Circles world up through the (moving) planet from wherever the ship arrived, in the direction

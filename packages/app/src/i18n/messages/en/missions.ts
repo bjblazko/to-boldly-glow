@@ -62,7 +62,7 @@ export const missions = {
         caption: 'Saturn with its moons Tethys and Dione, seen by Voyager 1',
         facts: [
           { label: 'Closest', value: '184,000 km from Saturn’s centre' },
-          { label: 'Titan', value: 'air 1.5 times as dense as Earth’s' },
+          { label: 'Titan', value: 'air pressure 1.5 times Earth’s' },
         ],
       },
       'pale-blue-dot': {

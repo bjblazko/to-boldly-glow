@@ -279,7 +279,7 @@ test('on a wide screen the lesson panel is a column standing on the bar, their r
   await expect(page.locator('#lesson-panel-grip')).toBeHidden()
 })
 
-test('opening a lesson while following a body ends the follow, so it cannot drag the lesson camera away', async ({ page }) => {
+test('a lesson opened while following a body lets go of it, so it cannot drag the lesson camera away, and follows it again afterwards', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
 
@@ -293,7 +293,8 @@ test('opening a lesson while following a body ends the follow, so it cannot drag
   await expect(page.locator('#scene')).not.toHaveAttribute('data-following-id')
 
   await exitLesson(page)
-  await expect(page.locator('#follow-indicator')).toBeHidden()
+  await expect(page.locator('#follow-indicator')).toBeVisible()
+  await expect(page.locator('#scene')).toHaveAttribute('data-following-id', 'mars')
 
   expect(errors).toEqual([])
 })

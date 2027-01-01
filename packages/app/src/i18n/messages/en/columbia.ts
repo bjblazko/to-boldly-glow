@@ -48,8 +48,8 @@ export const columbia = {
       title: 'The Main Display Console',
       text:
         'Above the couches arches the main display console: switches, gauges and warning lights for every ' +
-        'system on board, and the keyboard of the guidance computer. The commander sat on the left, the ' +
-        'command module pilot in the middle, the lunar module pilot on the right.',
+        'system on board, and the keyboard of the guidance computer. At launch ' +
+        'Armstrong lay on the left, Aldrin in the middle, Collins on the right.',
     },
     seats: {
       title: 'Three Couches',

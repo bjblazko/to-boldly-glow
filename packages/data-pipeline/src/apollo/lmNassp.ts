@@ -55,6 +55,17 @@ export function toLmFrame(group: OrbiterGroup, lift: number): LmGroup {
   return toOurFrame(group, [0, lift - (group.label === 'BodyTop2' ? DECK_UNDERLAY_DROP : 0), 0])
 }
 
+// Where NASSP's LM places its meshes (src_lm/lemmesh.cpp): the ascent stage (and the cockpit, in
+// the same frame) 0.99 m up, the descent stage 1.25 m down. Ours stands on its footpads' soles: how
+// far each is lifted for that.
+const ASCENT_AT = 0.99
+const DESCENT_AT = -1.25
+export function stageLifts(descent: readonly OrbiterGroup[]): { ascent: number; descent: number } {
+  const pads = descent.filter(({ label }) => label.startsWith('Footpad'))
+  const soles = Math.min(...pads.flatMap(({ positions }) => Array.from(positions).filter((_, i) => i % 3 === 1)))
+  return { ascent: ASCENT_AT - DESCENT_AT - soles, descent: -soles }
+}
+
 // Folded, a leg's strut swings up about its top until it leans 8 degrees in past upright, its
 // footpad beside the ascent stage - inside the adapter it rode in.
 const FOLDED_PAST_UPRIGHT = (8 * Math.PI) / 180

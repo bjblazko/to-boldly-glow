@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import type { EntryKey } from '../../app/src/library/catalog'
 import type { StationText } from '../../app/src/i18n/messages/en/missions'
 import type { Chapter, Lesson } from '../../app/src/learn/lessonTypes'
 import { copy, copySpoken, picture, PUBLIC, saveJson } from './assets'
@@ -21,6 +22,7 @@ const { GRAND_TOUR } = await import('../../app/src/camera/tour/grandTour')
 const { ORDER_LINES } = await import('../../app/src/narration/scripts/orders')
 const { PLANETS } = await import('../../app/src/solarSystem/bodies')
 const { narrationFor } = await import('./narration')
+const { MODEL_OF, THEMES, wayOf } = await import('../../app/src/library/themes')
 
 interface Station extends Where {
   id: string
@@ -67,7 +69,8 @@ function original(file?: string): string | undefined {
 const heardIn = (where: Where) => where.stage?.takes !== undefined
 
 function lessonStation(lesson: Lesson, chapter: Chapter): Station {
-  const where = whereIs(lesson.id, chapter)
+  const { frames } = msg.lessons[lesson.id as 'eagleCabin'] as { frames?: Record<string, string> }
+  const where = whereIs(lesson.id, chapter, frames)
   return {
     ...where,
     id: chapter.id,
@@ -98,9 +101,9 @@ function orderStations(lesson: Lesson): Station[] {
   })
 }
 
-function lessonGuide(group: string, lesson: Lesson) {
+function lessonGuide(lesson: Lesson) {
   const stations = [...lesson.chapters.map((chapter) => lessonStation(lesson, chapter)), ...orderStations(lesson)]
-  return { id: lesson.id, kind: 'lesson', group, title: lesson.title, note: lesson.note ?? '', stations }
+  return { id: lesson.id, kind: 'lesson', title: lesson.title, note: lesson.note ?? '', stations }
 }
 
 const facts = (list?: { label: string; value: string }[]) => list?.map(({ label, value }) => [label, value])
@@ -147,14 +150,33 @@ function grandGuide() {
   return { id: 'grand', kind: 'tour', title: msg.ui.tours.grand.title, note: msg.ui.tours.grand.meta, stations }
 }
 
-// The headset's menu has two shelves: the sky, and the missions.
-const groupOf = (topic: string) => (topic === msg.lessons.topics.missions ? 'missions' : 'sky')
+// The grand tour jumps from planet to planet here, where the web app flies: 8 minutes instead of 13.
+function inHeadset(time: string): string {
+  return time.replace(/\b13 (?=minutes|Minuten)/, '8 ')
+}
+
+// The web app's start screen and menu, for the headset's: the same subjects, ways and words.
+function menu() {
+  const guideOf = (key: EntryKey) => (key === 'tour:apollo11' ? 'apollo11Tour' : key.split(':')[1])
+  const way = (key: EntryKey) => {
+    const { entry, label, text, time } = wayOf(key)
+    const guide = guideOf(key)
+    if (!guides.some(({ id }) => id === guide)) throw new Error(`the menu offers ${guide}, which is no guide`)
+    return { guide, kind: entry.kind, label, text, time: inHeadset(time), model: MODEL_OF[key] ?? '' }
+  }
+  const { title, lead, themes, upClose, apolloLead } = msg.library
+  const start = { ...msg.ui.start, grandHint: inHeadset(msg.ui.start.grandHint) }
+  return { start, title, lead, upClose, themes: THEMES.map(({ id, model, ways, models }) => ({ id, lead: id === 'apollo' ? apolloLead : '', title: themes[id], model, ways: ways.map(way), models: models.map(way) })) }
+}
+
 // A chapter's chart hangs where others have a photo.
 for (const chapter of LESSON_TOPICS.flatMap(({ lessons }) => lessons.flatMap(({ chapters }) => chapters))) {
   if (chapter.chart) charts.set(chapter.id, await writeChart(chapter.chart, locale, msg.voyager.charts))
 }
-const lessons = LESSON_TOPICS.flatMap((topic) => topic.lessons.map((lesson) => lessonGuide(groupOf(topic.title), lesson)))
-saveJson(`guides-${locale}.json`, [grandGuide(), voyagerGuide('voyager1'), voyagerGuide('voyager2'), apolloGuide(), filmGuide(), ...lessons])
+const lessons = LESSON_TOPICS.flatMap((topic) => topic.lessons.map((lesson) => lessonGuide(lesson)))
+const guides = [grandGuide(), voyagerGuide('voyager1'), voyagerGuide('voyager2'), apolloGuide(), filmGuide(), ...lessons]
+saveJson(`guides-${locale}.json`, guides)
+saveJson(`menu-${locale}.json`, menu())
 for (const path of clips) copySpoken(path, locale)
 for (const path of originals) copy(`audio/${path}.mp3`, `audio/${flat(path)}.mp3`)
 // The photos are the same in every language.

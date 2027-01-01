@@ -1,6 +1,6 @@
 {
   "name": "@toboldlyglow/data-pipeline",
-  "version": "0.10.0-beta.2",
+  "version": "0.10.0-beta.3",
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",
@@ -35,6 +35,7 @@
     "build-regolith": "tsx src/buildRegolith.ts",
     "build-moon-maps": "tsx src/buildMoonMaps.ts",
     "build-eva": "tsx src/buildEva.ts",
+    "build-cabin-boxes": "tsx src/buildCabinBoxes.ts",
     "build-dsky": "tsx src/buildDsky.ts",
     "fetch-launch-imagery": "tsx src/fetchLaunchImagery.ts",
     "build-launch-imagery": "tsx src/buildLaunchImagery.ts",

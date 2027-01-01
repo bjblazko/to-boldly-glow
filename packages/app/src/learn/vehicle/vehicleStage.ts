@@ -13,4 +13,6 @@ export interface VehicleStage extends ModelStage<string> {
   closingShot?: string
   labels?: string[]
   heights?: boolean
+  // Controls or equipment framed and named (the tours on board; see VehicleConfig.frame).
+  frames?: string[]
 }

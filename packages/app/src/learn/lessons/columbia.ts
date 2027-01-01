@@ -27,7 +27,7 @@ function photo(nasaId: string, caption: keyof typeof TEXT.captions, credit: stri
 const OUTSIDE: ColumbiaPart[] = ['cm', 'sm', 'smInside', 'sps', 'rcs', 'antenna', 'person']
 const TODAY: ColumbiaPart[] = ['hull', 'panels', 'seats', 'notes']
 const AS_FLOWN: ColumbiaPart[] = ['vcCabin', 'vcPanels', 'vcHatches', 'vcCouches']
-const INSIDE: ColumbiaStage = { shot: 'inside', cut: 1, still: true, gone: [...OUTSIDE, ...TODAY] }
+export const COLUMBIA_INSIDE: ColumbiaStage = { shot: 'inside', cut: 1, still: true, gone: [...OUTSIDE, ...TODAY] }
 const INSIDE_TODAY: ColumbiaStage = { shot: 'today', cut: 1, still: true, gone: [...OUTSIDE, ...AS_FLOWN] }
 
 const CHAPTERS: Chapter[] = [
@@ -43,9 +43,9 @@ const CHAPTERS: Chapter[] = [
     photo: photo('S69-40758', 'hornet', 'NASA/JSC'),
     facts: [fact('cmHeight', 'diameter'), fact('diameter', 'circumference')],
   }),
-  chapter('inside', { ...INSIDE, labels: ['vcPanels', 'vcCouches'] }, { facts: [fact('room', 'atmosphere')] }),
-  chapter('panels', { ...INSIDE, shot: 'panels', labels: ['vcPanels'] }, { photo: photo('S69-38317', 'simulator', 'NASA/JSC') }),
-  chapter('seats', { ...INSIDE, shot: 'seats', labels: ['vcCouches'] }),
+  chapter('inside', { ...COLUMBIA_INSIDE, labels: ['vcPanels', 'vcCouches'] }, { facts: [fact('room', 'atmosphere')] }),
+  chapter('panels', { ...COLUMBIA_INSIDE, shot: 'panels', labels: ['vcPanels'] }, { photo: photo('S69-38317', 'simulator', 'NASA/JSC') }),
+  chapter('seats', { ...COLUMBIA_INSIDE, shot: 'seats', labels: ['vcCouches'] }),
   chapter('today', { ...INSIDE_TODAY, labels: ['panels', 'seats'] }),
   chapter('notes', { ...INSIDE_TODAY, shot: 'notes', closingShot: 'centerCouch', labels: ['notes'] }),
 ]

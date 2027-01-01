@@ -1,4 +1,6 @@
 import type { Chapter } from '../../app/src/learn/lessonTypes'
+import type { VehicleStage } from '../../app/src/learn/vehicle/vehicleStage'
+import { cabinStop, type Labels } from './cabinStop'
 import { FLIGHT, LANDING, LAUNCH, LIFTOFF, TOUR, type Take } from './takes'
 
 // Which of the headset's worlds shows a lesson's chapter or a tour's station, at which of its places
@@ -14,6 +16,8 @@ export interface Where {
 const CABINS: Record<string, Record<string, Where>> = {
   columbia: { inside: { world: 'orbit', place: 1 }, panels: { world: 'orbit', place: 2 }, seats: { world: 'orbit', place: 1 }, today: { world: 'orbit', place: 3 }, notes: { world: 'orbit', place: 3 } },
   eagle: { inside: { world: 'tranquility', place: 4 }, panels: { world: 'tranquility', place: 5 } },
+  columbiaCabin: { welcome: { world: 'orbit', place: 1 } },
+  eagleCabin: { welcome: { world: 'tranquility', place: 4 } },
   launcher: {
     whole: { world: 'pad', place: 3 },
     tower: { world: 'pad', place: 4 },
@@ -36,7 +40,7 @@ const LANDS: Where = { world: 'tranquility', place: 0, stage: { takes: LANDING }
 const LIFTS_OFF: Where = { world: 'tranquility', place: 3, stage: { takes: LIFTOFF } }
 
 const CLOSEUPS: Record<string, Where> = {
-  transposition: FLIES(FLIGHT.docking, 'none', WIDE),
+  transposition: FLIES(TOUR.docking, 'none', WIDE),
   undocking: FLIES(FLIGHT.undocking, 'moon'),
   landing: LANDS,
   liftoff: LIFTS_OFF,
@@ -57,11 +61,22 @@ function skyChapter(chapter: Chapter): Where {
   return { world: 'lab', place: 0, stage: { kind: chapter.kind, season: chapter.seasonPhaseDegrees, ...chapter.phases, ...chapter.eclipse } }
 }
 
-export function whereIs(lesson: string, chapter: Chapter): Where {
+// Both worlds' places made for the stop one is at (cabin_stop.gd).
+const AT_STOP = 9
+
+function vehicleChapter(lesson: string, id: string, stage: VehicleStage, labels: Labels): Where {
+  if (stage.frames) return { world: stage.vehicle === 'eagle' ? 'tranquility' : 'orbit', place: AT_STOP, stage: { stop: cabinStop(stage.vehicle, id, labels) } }
+  return CABINS[lesson]?.[id] ?? { world: 'hangar', place: 0, stage: { ...stage } }
+}
+
+function routeChapter(stage: NonNullable<Chapter['apolloRoute']>): Where {
+  return stage.closeup ? CLOSEUPS[stage.closeup] : { world: 'flightpath', place: 0, stage: { ...stage } }
+}
+
+export function whereIs(lesson: string, chapter: Chapter, labels: Labels = {}): Where {
   if (chapter.voyager) return voyagerChapter(chapter)
-  if (chapter.vehicle) return CABINS[lesson]?.[chapter.id] ?? { world: 'hangar', place: 0, stage: { ...chapter.vehicle } }
-  if (chapter.apolloRoute?.closeup) return CLOSEUPS[chapter.apolloRoute.closeup]
-  if (chapter.apolloRoute) return { world: 'flightpath', place: 0, stage: { ...chapter.apolloRoute } }
+  if (chapter.vehicle) return vehicleChapter(lesson, chapter.id, chapter.vehicle, labels)
+  if (chapter.apolloRoute) return routeChapter(chapter.apolloRoute)
   return skyChapter(chapter)
 }
 

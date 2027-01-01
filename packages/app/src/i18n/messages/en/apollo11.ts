@@ -213,7 +213,7 @@ export const apollo11 = {
     loiBurn: { label: 'Braking burn', value: '5 min 58 s' },
     loiBrake: { label: 'Slowed by', value: '889 m/s' },
     orbitHeight: { label: 'Orbit', value: 'about 100 to 120 km up' },
-    descentTime: { label: 'Powered descent', value: '12 min 35 s' },
+    descentTime: { label: 'Powered descent', value: '12 min 36 s' },
     landing: { label: 'Landing', value: '20 July 1969, 20:17 UTC' },
     firstStep: { label: 'First step', value: '21 July 1969, 02:56 UTC' },
     onMoon: { label: 'On the Moon', value: '21 h 36 min' },

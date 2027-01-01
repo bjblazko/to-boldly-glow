@@ -223,7 +223,8 @@ func fly(index: int) -> void:
 
 
 func _process(delta: float) -> void:
-	_day += delta * 600.0 / 86400.0
+	_day += delta / 86400.0
+	_show_names(station.is_empty() or Words.tour_names)
 	# Behind a planet the Sun's corona shows in full.
 	Bodies.open_corona(_corona, 1.0 - player.flare.clear_of)
 	if _here:
@@ -232,6 +233,11 @@ func _process(delta: float) -> void:
 		_fly_on(delta)
 	elif _stayed >= 0.0 and not player.taken_over:
 		_go_round(delta)
+
+
+func _show_names(on: bool) -> void:
+	for one: Node3D in get_tree().get_nodes_in_group(PlanetSystem.NAMES):
+		one.visible = on
 
 
 # Where one is once `gone` (0 to 1) of the way is behind one: off to the side while passing the planet

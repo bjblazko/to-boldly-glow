@@ -1,0 +1,64 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Vorschläge: Start und Menü</title>
+<style>
+@font-face{font-family:Inter Tight;src:url(/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;background:#03040a;color:#eef3ff;font:16px/1.45 Inter Tight,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pick{position:fixed;z-index:9;left:12px;top:12px;display:flex;flex-direction:column;gap:6px;background:#000b;padding:10px;border:1px solid #fff3;font-size:13px}.pick button{background:#fff1;border:1px solid #fff3;padding:5px 10px;text-align:left}.pick [aria-pressed=true]{background:#fff;color:#111}
+.start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3.5vh 20px 5vh;text-align:center;pointer-events:none}.start *{pointer-events:auto}
+.brand img{width:min(17vh,150px)}.brand h1{margin:0;font-weight:300;font-size:clamp(34px,6vh,58px);letter-spacing:-.015em;line-height:1.1}.brand h1 b{font-weight:650}
+.go{display:flex;flex-direction:column;align-items:center;gap:14px}.tease{min-height:3em;font-size:19px;max-width:32em;text-shadow:0 1px 8px #000;margin:0}.tease b{display:block;font-size:22px}
+.main{border:0;padding:17px 34px;font-size:20px;font-weight:650;background:linear-gradient(100deg,#ff5fc4,#7b5cff 50%,#24d5ff);box-shadow:4px 4px 0 #0006,0 0 40px #7b5cff88}
+.more{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.more button{background:#141a33cc;border:1px solid #fff4;padding:9px 16px}.small{font-size:13px;color:#b9c4dd;margin:0}
+.menu{position:fixed;inset:4vh 20px 4vh 190px;max-width:1040px;background:#12152aee;border:1px solid #fff4;border-right:7px solid;border-bottom:7px solid;border-image:linear-gradient(120deg,#24d5ff,#7b5cff,#ff3fb4,#ffc94a) 1;padding:18px 26px;overflow:auto}
+.menu h2{margin:0 0 2px;font-size:24px}.menu header{display:flex;gap:14px;align-items:center;margin-bottom:10px}.menu header img{width:54px}.menu header p{margin:0;color:#b9c4dd}
+.theme{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center;border:1px solid #fff3;background:#ffffff0a;padding:14px;margin:12px 0}.theme .pic{display:flex;justify-content:center;height:130px}.pic img{max-width:100%;max-height:100%;object-fit:contain}
+.theme h3{margin:0 0 8px;font-size:20px}.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.way{background:#1b2140;border:1px solid #fff4;border-top:3px solid var(--c);padding:10px 12px;text-align:left}.way:hover{background:#28305c}.way b{display:block;color:var(--c);font-size:17px}.way span{display:block;font-size:14px;color:#d3dbee}.way i{font-style:normal;font-size:13px;color:#a5b0ca}
+.t{--c:#ffc94a}.f{--c:#ff7fce}.l{--c:#5fe0ff}.models{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.models button{display:flex;align-items:center;gap:8px;background:#1b2140;border:1px solid #fff3;padding:4px 12px 4px 6px;font-size:14px}.models img{height:40px;width:44px;object-fit:contain}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.col>p{margin:0 0 8px;color:#b9c4dd;font-size:14px}.col h3{margin:0;color:var(--c)}.cc{display:flex;gap:10px;align-items:center;width:100%;background:#1b2140;border:1px solid #fff3;padding:8px;margin-bottom:8px;text-align:left}.cc img{width:64px;height:50px;object-fit:contain}.cc span{display:block;font-size:13px;color:#a5b0ca}
+[hidden]{display:none!important}@media(max-width:760px){.theme,.ways,.cols{grid-template-columns:1fr}}
+</style>
+<canvas></canvas>
+<div class="pick"><b>Start</b><button data-s="1">1 Ruhiger Auftakt</button><button data-s="2">2 Die Route lockt</button><button data-s="3">3 Fliegt gleich los</button><b>Menü</b><button data-s="a">A Nach Thema</button><button data-s="b">B Nach Art</button></div>
+<section class="start"><div class="brand"><img src="../logo/mark.svg" alt=""><h1>To Boldly <b>Glow</b></h1></div>
+<div class="go"><p class="tease"></p><button class="main"></button><p class="small"></p><div class="more"><button>Apollo 11 erleben</button><button>Selbst erkunden</button><button data-s="a">Alle Touren und Lektionen</button></div></div></section>
+<section class="menu" id="a"><header><img src="../logo/mark.svg" alt=""><div><h2>Was möchtest du erleben?</h2><p>Such dir ein Thema aus – und dann, wie du es erleben möchtest.</p></div></header><div id="themes"></div></section>
+<section class="menu" id="b"><header><img src="../logo/mark.svg" alt=""><div><h2>Wie möchtest du reisen?</h2><p>Zuhören, zuschauen oder selbst verstehen.</p></div></header><div class="cols" id="cols"></div></section>
+<script>
+const $=q=>document.querySelector(q),way=(c,b,s,i)=>`<button class="way ${c}"><b>${b}</b><span>${s}</span><i>${i}</i></button>`
+const T=(s,i)=>way('t','Geführte Tour',s,i),F=(s,i)=>way('f','Film',s,i),L=(s,i)=>way('l','Lektion',s,i)
+const models=l=>`<div class="models">${l.map(([p,n])=>`<button><img src="${p}.webp" alt="">${n}</button>`).join('')}</div>`
+const theme=(p,h,w,m)=>`<div class="theme"><div class="pic"><img src="${p}.webp" alt=""></div><div><h3>${h}</h3><div class="ways">${w.join('')}</div>${m?models(m):''}</div></div>`
+$('#themes').innerHTML=[
+theme('grand','Die Planeten',[T('Eine Stimme fliegt mit dir von der Sonne bis Neptun','etwa 8 Minuten'),L('Lern die Planeten und ihre Größen kennen','9 Kapitel, dein Tempo')]),
+theme('pad','Apollo 11: zum Mond und zurück',[T('Eine Stimme erklärt dir jede Etappe, mit Fotos','etwa 45 Minuten'),F('Wie im Kino: nur Bilder und der Funk von 1969','etwa 20 Minuten'),L('Verstehe Schritt für Schritt, wie der Flug gelang','Kapitel, dein Tempo')],[['pad','Saturn V'],['orbit','Columbia'],['tranquility','Eagle']]),
+theme('voyager1','Voyager: hinaus zu den Sternen',[T('Voyager 1: Jupiter, Saturn, interstellarer Raum','etwa 4 Minuten'),T('Voyager 2: alle vier Riesenplaneten','etwa 5 Minuten'),L('Die Sonde und ihre Entdeckungen','2 Lektionen')]),
+theme('moon','Erde, Mond und Sonne',[L('Warum gibt es Jahreszeiten?','dein Tempo'),L('Warum wechselt der Mond seine Form?','dein Tempo'),L('Wie entsteht eine Sonnenfinsternis?','dein Tempo')])].join('')
+const cc=(p,h,s)=>`<button class="cc"><img src="${p}.webp" alt=""><div>${h}<span>${s}</span></div></button>`
+$('#cols').innerHTML=`<div class="col t"><h3>Geführte Touren</h3><p>Zurücklehnen, eine Stimme erzählt</p>${cc('grand','Die große Tour','8 Minuten')+cc('pad','Apollo 11: die ganze Reise','45 Minuten')+cc('voyager1','Voyager 1','4 Minuten')+cc('voyager2','Voyager 2','5 Minuten')}</div><div class="col f"><h3>Filme</h3><p>Nur Bild und Originalton</p>${cc('tranquility','Apollo 11: der Film','20 Minuten')}</div><div class="col l"><h3>Lektionen</h3><p>Schritt für Schritt, in deinem Tempo</p>${cc('sizes','Die Planeten','9 Kapitel')+cc('moon','Mondphasen','')+cc('pad','Saturn V','')+cc('orbit','Columbia','')+cc('tranquility','Eagle','')+cc('pad','Apollo 11: so ging es','')+cc('voyager1','Voyager','')}</div>`
+let mode=location.hash.slice(1)||'2',since=0
+function show(m){mode=m;location.hash=m;since=performance.now();const menu=m==='a'||m==='b';$('.start').hidden=menu;$('#a').hidden=m!=='a';$('#b').hidden=m!=='b'
+document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===m))
+$('.main').textContent=m==='2'?'▶  Mitfliegen':'▶  Auf große Tour gehen';$('.small').textContent='Mit Ton · etwa 8 Minuten · jederzeit aussteigen'}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s)show(s.dataset.s)})
+// name, distance, size, color, a year here (s), a line to whet the appetite
+const P=[['Merkur',62,4,'#b9aa98',7,'Tags 430 Grad, nachts minus 180'],['Venus',92,7,'#eacb8d',11,'Ein Tag dauert hier länger als ein Jahr'],['Erde',126,8,'#5aa9ff',15,'Dein Zuhause, von außen gesehen'],['Mars',160,6,'#e07a4e',21,'Mit dem höchsten Vulkan im Sonnensystem'],['Jupiter',222,21,'#d9b08a',34,'Ein Sturm, größer als die Erde'],['Saturn',298,17,'#e6d3a0',46,'Ringe, breiter als der Weg zum Mond, flacher als ein Haus'],['Uranus',366,12,'#9fe3e6',62,'Er rollt auf der Seite um die Sonne'],['Neptun',430,12,'#4e78ff',80,'Überschallwinde am Rand des Planetenreichs']]
+const c=$('canvas'),g=c.getContext('2d'),stars=Array.from({length:500},()=>[Math.random(),Math.random(),Math.random()])
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+function frame(ms){const d=devicePixelRatio,W=innerWidth,H=innerHeight;if(c.width!==W*d){c.width=W*d;c.height=H*d}else if(c.height!==H*d)c.height=H*d
+g.setTransform(d,0,0,d,0,0);g.fillStyle='#03040a';g.fillRect(0,0,W,H);for(const[x,y,b]of stars){g.fillStyle=`rgba(210,225,255,${b*.7})`;g.fillRect(x*W,y*H,1.3,1.3)}
+const t=still?3:ms/1000,k=Math.min(W/980,H/760),X=W/2,Y=H*.5,flat=.36,at=(r,a)=>[X+Math.cos(a)*r*k,Y+Math.sin(a)*r*k*flat]
+g.lineWidth=1.2;for(const p of P){g.strokeStyle='rgba(125,211,252,.33)';g.beginPath();g.ellipse(X,Y,p[1]*k,p[1]*k*flat,0,0,7);g.stroke()}
+const spots=P.map((p,i)=>({p,i,a:i*2.1+t*6.283/p[4]}))
+if(mode==='2'){const step=2.6,leg=(Math.max(0,ms-since)/1000/step)%P.length,n=Math.floor(leg),f=leg-n,pts=[[X,Y],...spots.map(s=>at(s.p[1],s.a))]
+g.setLineDash([2,8]);g.lineCap='round';g.lineWidth=2.5;g.strokeStyle='rgba(255,201,74,.55)';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.setLineDash([])
+const e=Math.min(1,f*1.8),u=e*e*(3-2*e),A=pts[n],B=pts[n+1],q=[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u],h=g.createRadialGradient(...q,0,...q,26);h.addColorStop(0,'#fff');h.addColorStop(.2,'#ffe9a8');h.addColorStop(1,'#ffc94a00');g.fillStyle=h;g.fillRect(q[0]-26,q[1]-26,52,52)
+const s=P[n];$('.tease').innerHTML=`<b>${s[0]}</b>${s[5]}`}
+else if(mode==='3'){const left=Math.max(0,12-Math.floor((ms-since)/1000));$('.tease').textContent=left?`Deine Reise durchs Sonnensystem beginnt in ${left} …`:'(hier flöge die Kamera jetzt los, ohne Ton)'}else $('.tease').textContent='Acht Planeten, ein Stern, eine Stimme, die dir alles zeigt.'
+const sun=()=>{const r=17*k,h=g.createRadialGradient(X,Y,0,X,Y,r*4.5);h.addColorStop(0,'#fff');h.addColorStop(.2,'#fff0c0');h.addColorStop(.3,'#ffb84daa');h.addColorStop(1,'#ff8a2a00');g.fillStyle=h;g.beginPath();g.arc(X,Y,r*4.5,0,7);g.fill()}
+let lit=false;for(const s of spots.sort((a,b)=>Math.sin(a.a)*a.p[1]-Math.sin(b.a)*b.p[1])){if(!lit&&Math.sin(s.a)>0){sun();lit=true}
+const[x,y]=at(s.p[1],s.a),r=s.p[2]*k*(1+.14*Math.sin(s.a)),v=Math.hypot(X-x,Y-y)||1,lx=x+(X-x)/v*r*.6,ly=y+(Y-y)/v*r*.6,h=g.createRadialGradient(lx,ly,r*.1,lx,ly,r*1.7);h.addColorStop(0,'#fff');h.addColorStop(.25,s.p[3]);h.addColorStop(1,'#05060f')
+const ring=(a,b)=>{g.strokeStyle='#d8c79acc';g.lineWidth=r*.38;g.beginPath();g.ellipse(x,y,r*1.95,r*.62,-.25,a,b);g.stroke()};if(s.p[0]==='Saturn')ring(Math.PI,2*Math.PI);g.fillStyle=h;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(s.p[0]==='Saturn')ring(0,Math.PI)
+g.fillStyle='rgba(225,235,255,.8)';g.font='13px Inter Tight';g.textAlign='center';g.fillText(s.p[0],x,y+r+17)}if(!lit)sun()
+requestAnimationFrame(frame)}
+show(mode);requestAnimationFrame(frame)
+</script></html>

@@ -93,8 +93,3 @@ export function inPadFrame(frame: PadFrame, earthKm: Vec3, pointKm: Vec3): Vec3 
   const dot = (axis: Vec3) => axis[0] * d[0] + axis[1] * d[1] + axis[2] * d[2]
   return [dot(frame.east), dot(frame.north), dot(frame.up)]
 }
-
-// A point given in the pad's frame (m: east, north, up over the ground there) among the stars (km).
-export function padPoint(frame: PadFrame, [east, north, up]: Vec3): Vec3 {
-  return [0, 1, 2].map((k) => frame.place[k] + (frame.east[k] * east + frame.north[k] * north + frame.up[k] * up) / 1000) as Vec3
-}

@@ -126,8 +126,7 @@ func _on_picked_small(id: String) -> void:
 
 
 func _process(delta: float) -> void:
-	# Earth turns under one, two hundred times as fast as she does.
-	_day += delta * 200.0 / 86400.0
+	_day += delta / 86400.0
 	Bodies.turn(_earth, _day)
 	places[0].pace = clampf(player.head.global_position.distance_to(HOLOGRAM) * PACE, SLOWEST, FASTEST)
 

@@ -4,6 +4,15 @@ import type { Leg } from './tourLeg'
 
 // The arithmetic of a leg flown in powers of ten (see planLeg), for the tour controller.
 
+// The fastest a ship may go to still curve onto its target: the circle that leaves along its heading
+// and meets the target has the radius distance / (2 sin(angle)), and flying it takes a turn rate of
+// speed / radius - which its lateral thrust and its steering must be able to give.
+export function curveSpeed(distance: number, cosine: number, { lateralThrust, maxTurnRate }: { lateralThrust: number; maxTurnRate: number }): number {
+  const sine = cosine > 0 ? Math.sqrt(Math.max(1 - cosine * cosine, 0)) : 1
+  const radius = distance / Math.max(2 * sine, 1e-6)
+  return Math.min(Math.sqrt(lateralThrust * radius), maxTurnRate * radius)
+}
+
 // Roughly how long the ship still needs to its stop: while it is still pulling away, the distance
 // from the stop it left doubling at the warped log rate until the approach takes over, where the
 // two speeds meet; then the distance left halving at the log rate - plus the speed's lag behind the

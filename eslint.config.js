@@ -16,7 +16,7 @@ const CODE_METRICS = {
 }
 
 export default defineConfig([
-  globalIgnores(['**/dist/**', '**/dist-offline/**', '**/build/**', '**/node_modules/**', '**/test-results/**', '**/.venv/**', 'packages/data-pipeline/narration/work/**']),
+  globalIgnores(['**/dist/**', '**/dist-offline/**', '**/build/**', '**/node_modules/**', '**/test-results/**', '**/.venv/**', 'packages/data-pipeline/narration/work/**', 'packages/vr/out/**']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -35,7 +35,7 @@ export default defineConfig([
     // The design mock-ups: a page script run in the browser and a render script run by Node.
     files: ['docs/design/**/*.{js,mjs}'],
     languageOptions: {
-      globals: { window: 'readonly', document: 'readonly', process: 'readonly', console: 'readonly' },
+      globals: { window: 'readonly', document: 'readonly', process: 'readonly', console: 'readonly', URL: 'readonly', Buffer: 'readonly' },
     },
   },
   {

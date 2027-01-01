@@ -7,7 +7,7 @@ test('on a wide screen a mission tour’s card is a column 380px wide standing o
   await page.setViewportSize({ width: 1440, height: 900 })
   await openApp(page)
   await page.locator('#start-btn').click()
-  await page.locator('.hud-lesson-card[data-tour-id="voyager2"]').click()
+  await page.locator('#main-menu [data-tour-id="voyager2"]').click()
   const card = page.locator('#mission-tour .hud-mission-card')
   await expect(card).toBeVisible()
   const column = (await card.boundingBox())!
@@ -22,7 +22,7 @@ test('pointing at a mission tour’s timeline shows every station’s name above
   await page.setViewportSize({ width: 1440, height: 900 })
   await openApp(page)
   await page.locator('#start-btn').click()
-  await page.locator('.hud-lesson-card[data-tour-id="voyager2"]').click()
+  await page.locator('#main-menu [data-tour-id="voyager2"]').click()
   const names = page.locator('#mission-timeline .hud-mission-stop-title')
   await expect(names.first()).toBeHidden()
   const stops = page.locator('#mission-timeline .hud-mission-stop')

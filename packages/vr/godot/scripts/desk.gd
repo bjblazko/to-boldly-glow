@@ -112,13 +112,14 @@ func _hang(what: Node3D, kind: String) -> void:
 
 
 # A bar to take it by, over its upper edge.
-func _give_handle(what: Node3D, kind: String, up: float) -> void:
+func _give_handle(what: Node3D, kind: String, up := 0.0) -> Handle:
 	if flat:
-		return
+		return null
 	var handle := Handle.new(what)
 	handle.position = Vector3(0, up, 0.004)
 	what.add_child(handle)
 	handle.let_go.connect(_keep_place.bind(what, kind + "_near" if close_by else kind))
+	return handle
 
 
 func _keep_place(what: Node3D, spot: String) -> void:
@@ -158,7 +159,7 @@ func open_menu(page := "start") -> void:
 	if flat:
 		_fix(menu, Vector3(0, 0, -1.75), 0.0, 1.0)
 	else:
-		_give_handle(menu, "menu", 0.56)
+		menu.grip = _give_handle(menu, "menu")
 		_hang(menu, "menu")
 
 

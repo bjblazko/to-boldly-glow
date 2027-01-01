@@ -32,6 +32,31 @@ func glow(on: bool) -> void:
 	tween.tween_method(func(lit: float) -> void: look.set_shader_parameter("lit", lit), 0.0 if on else 1.0, 1.0 if on else 0.0, 0.12)
 
 
+# A plain stripe of light in one colour, or running through several.
+static func stripe(size: Vector2, color: Color, at: Vector3, colors: Array[Color] = []) -> MeshInstance3D:
+	var made := StandardMaterial3D.new()
+	made.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	made.no_depth_test = over
+	made.render_priority = 11
+	made.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	made.albedo_color = color
+	if colors.size() > 1:
+		var across := Gradient.new()
+		across.offsets = range(colors.size()).map(func(i: int) -> float: return i / (colors.size() - 1.0))
+		across.colors = colors
+		var picture := GradientTexture2D.new()
+		picture.gradient = across
+		made.albedo_texture = picture
+	var quad := QuadMesh.new()
+	quad.size = size
+	quad.material = made
+	var node := MeshInstance3D.new()
+	node.mesh = quad
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.position = at
+	return node
+
+
 # Writing `tall` m high (its line), over the pane.
 static func label(said: String, tall: float, bold := false, wide := 0.0) -> Writing:
 	var made := Writing.new(said, tall, bold, wide, over)

@@ -1,7 +1,8 @@
 import type { Vec3 } from '../../math/tuples'
 import { msg } from '../../i18n/i18n'
+import { CABIN_BOXES, EAGLE_STOPS, cornersOf, lookedAt, type EagleFrame, stopShot } from './cabinStops'
 import type { VehicleConfig } from '../vehicle/vehicleConfig'
-import { eyeLookingAt, VEHICLE_ROOM_FACING, vehicleShot, type VehicleFrame } from '../vehicle/vehicleCamera'
+import { closeLook, eyeLookingAt, VEHICLE_ROOM_FACING, vehicleShot, type VehicleFrame } from '../vehicle/vehicleCamera'
 import { lookedName, USED_LOOK, USED_SURFACE_WEAR } from '../../spacecraft/modelLook'
 
 // The assemblies of Eagle's two models (see the data pipeline's apollo/lmParts.ts and
@@ -79,6 +80,9 @@ const OUTSIDE_MATERIALS = {
   ascent: { shininess: 24, shine: 0.3 },
 }
 
+// The tour on board: each stop's eye, looking at what is framed there.
+for (const [id, stop] of Object.entries(EAGLE_STOPS)) FRAMES[stopShot(id)] = closeLook(INSIDE, stop.eye, lookedAt('eagle', stop))
+
 export const EAGLE: VehicleConfig = {
   models: [
     { url: 'models/eagle', name: lookedName('lm', true), materials: OUTSIDE_MATERIALS },
@@ -91,6 +95,7 @@ export const EAGLE: VehicleConfig = {
   occlusionReach: 0.25,
   filmLook: { vignette: 0.6, occlusion: 1.0 },
   shot: (id) => vehicleShot(`eagle-${id}`, FRAMES[id] ?? FRAMES.whole),
+  frame: (name) => ({ corners: cornersOf(CABIN_BOXES.eagle[name]), label: msg.lessons.eagleCabin.frames[name as EagleFrame] }),
   partName: (part) => msg.lessons.eagle.parts[part as EaglePart],
   mark: (name) => msg.lessons.eagle.marks[name] ?? { label: name },
 }

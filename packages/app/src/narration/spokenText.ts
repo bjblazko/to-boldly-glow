@@ -82,7 +82,10 @@ const NAMES: Record<Locale, [RegExp, string][]> = {
     [/\bMichael\b/g, 'Maikel'],
     [/\bNeil\b/g, 'Niel'],
     [/\bBuzz\b/g, 'Bass'],
-    [/\bAldrin\b/g, 'Oldrin'],
+    [/\bAldrin(s?)\b/g, 'Oldrin$1'],
+    // The lunar module's abort buttons; unquoted the voice would read the German word for a toilet.
+    [/„Abort Stage“/g, '„Äbort Stäidsch“'],
+    [/„Abort“/g, '„Äbort“'],
     [/\bTranquility Base\b/g, 'Tränkwilliti Bäis'],
     [/\bUSS\b/g, 'U S S'],
     [/\bPurdue University\b/g, 'Pördju Juniwörsiti'],

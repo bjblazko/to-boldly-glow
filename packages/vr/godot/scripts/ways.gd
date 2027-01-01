@@ -41,6 +41,20 @@ static func band(points: PackedVector3Array, color: Color, strength := 0.6, thic
 	return _node(points, thick, look)
 
 
+# A band seen through whatever stands before it.
+static func band_over(points: PackedVector3Array, color: Color, strength: float, thick: float) -> MeshInstance3D:
+	return _node(points, thick, over_look(color, strength))
+
+
+static func over_look(color: Color, strength: float) -> ShaderMaterial:
+	var look := ShaderMaterial.new()
+	look.shader = load("res://shaders/frame.gdshader")
+	look.render_priority = 11
+	look.set_shader_parameter("color", color)
+	look.set_shader_parameter("strength", strength)
+	return look
+
+
 # A way that is drawn as it is gone: set "until" and "from" (0 to 1) on its material_override.
 static func gone(points: PackedVector3Array, color: Color, thick := 0.008) -> MeshInstance3D:
 	var look := ShaderMaterial.new()

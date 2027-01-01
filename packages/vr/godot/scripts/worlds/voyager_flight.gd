@@ -9,7 +9,7 @@ const BIG := {"earth": 420.0, "jupiter": 520.0, "saturn": 330.0}
 const PASSING := 8.0
 # While one looks at it a planet goes by (radians a second), and turns (its days a second).
 const DRIFT := deg_to_rad(0.15)
-const TURNING := 600.0 / 86400.0
+const TURNING := 1.0 / 86400.0
 const TO_SUN := Vector3(-0.55, 0.5, 0.67)
 
 var _probe: Node3D

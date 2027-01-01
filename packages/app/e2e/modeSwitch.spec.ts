@@ -2,21 +2,17 @@ import { expect, test, type Page } from '@playwright/test'
 import { openApp } from './support/appBoot'
 import { openLesson } from './support/hud'
 
-test('the start page lists every lesson by topic and remembers where a lesson was left', async ({ page }) => {
+test('the menu offers every lesson by subject and remembers where a lesson was left', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await openApp(page)
 
-  const lessons = page.locator('#library-topics .hud-lesson-card')
   await page.locator('#start-btn').click()
-  await expect(page.locator('#start-page')).toBeVisible()
-  const all = await lessons.count()
-  expect(all).toBeGreaterThan(3)
-  await page.locator('#library-search').fill('eclipse')
-  await expect(lessons).toHaveCount(1)
-  // Closing the start page without a lesson goes back to exploring.
+  await expect(page.locator('#main-menu')).toBeVisible()
+  await expect(page.locator('#main-menu [data-lesson-id]')).toHaveCount(13)
+  // Closing the menu without a lesson goes back to exploring.
   await page.keyboard.press('Escape')
-  await expect(page.locator('#start-page')).toBeHidden()
+  await expect(page.locator('#main-menu')).toBeHidden()
   await expect(page.locator('body')).toHaveAttribute('data-context', 'explore')
 
   await openLesson(page, 'moonPhases')
@@ -26,10 +22,8 @@ test('the start page lists every lesson by topic and remembers where a lesson wa
   await page.locator('#leave-btn').click()
 
   await page.locator('#start-btn').click()
-  // The search box starts empty again.
-  await expect(page.locator('#library-search')).toHaveValue('')
-  await expect(page.locator('.hud-lesson-card[data-lesson-id="moonPhases"]')).toContainText('Continue at chapter 3')
-  await page.locator('.hud-lesson-card[data-lesson-id="moonPhases"]').click()
+  await expect(page.locator('#main-menu [data-lesson-id="moonPhases"]')).toContainText('Continue at chapter 3')
+  await page.locator('#main-menu [data-lesson-id="moonPhases"]').click()
   await expect(page.locator('#lesson-panel')).toHaveAttribute('data-chapter-id', 'same-face')
   expect(errors).toEqual([])
 })

@@ -14,8 +14,11 @@ const MUSIC_TRACKS = '/src/music/musicTracks.ts'
 // Where Lyra speaks, in bars from the start (see lines.json).
 const LINES: [id: string, bar: number][] = [
   ['intro', 0.25],
-  ['middle', 8],
-  ['outro', 17.1],
+  ['worlds', 3.3],
+  ['apollo', 11.3],
+  ['cabin', 20.2],
+  ['voyager', 23.3],
+  ['outro', 26.1],
 ]
 
 // Nova, played by the app's own synthesizer into an OfflineAudioContext: `bars` bars from the

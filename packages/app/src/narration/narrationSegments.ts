@@ -14,17 +14,19 @@ export const TTS_LANGUAGES: Record<Locale, string> = { en: 'English', de: 'Germa
 
 // The lessons whose chapters the narrator reads out, as the catalog keeps their texts. The planets
 // lesson's planet chapters take the tour's words for each planet instead (see lessonClipId).
-const READ_LESSONS = ['seasons', 'moonPhases', 'solarEclipse', 'voyager', 'voyagerDeepDive', 'saturnV', 'columbia', 'eagle', 'launcher', 'apollo11'] as const
+const READ_LESSONS = ['seasons', 'moonPhases', 'solarEclipse', 'voyager', 'voyagerDeepDive', 'saturnV', 'columbia', 'eagle', 'columbiaCabin', 'eagleCabin', 'launcher', 'apollo11'] as const
 
 // Lessons (or single chapters, as lesson/chapter) whose texts are ready for `npm run narrate` but not
-// spoken yet: until their clips exist they stay silent, and the manifest test lets them be.
+// spoken yet: new ones stay silent, corrected ones are heard with their old words until then. The
+// manifest test lets them be.
 export const UNRECORDED_LESSONS: readonly string[] = []
 
-// The mission tours' stations, likewise (tours/<probe>/<station>).
-const UNRECORDED_MISSIONS: readonly string[] = []
+// The tours' stations, likewise: whole tours or single stations (tours/<tour>/<station>).
+const UNRECORDED_TOURS: readonly string[] = []
 
 export function isUnrecorded(segmentId: string): boolean {
-  return UNRECORDED_LESSONS.some((entry) => segmentId === `lessons/${entry}` || segmentId.startsWith(`lessons/${entry}/`)) || UNRECORDED_MISSIONS.some((probe) => segmentId.startsWith(`tours/${probe}/`))
+  const waiting = [...UNRECORDED_LESSONS.map((entry) => `lessons/${entry}`), ...UNRECORDED_TOURS.map((entry) => `tours/${entry}`)]
+  return waiting.some((id) => segmentId === id || segmentId.startsWith(`${id}/`))
 }
 
 export interface NarrationSegment {

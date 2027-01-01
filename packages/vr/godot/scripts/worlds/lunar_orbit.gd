@@ -7,6 +7,12 @@ extends World
 
 const MOON := 1300.0
 const HEIGHT := 130.0
+# Columbia's period round her (s; 110 km up).
+const MOON_ROUND := 7125.0
+# The place made for the stop of the tour on board one is at.
+const AT_STOP := 9
+# How her cabin lies when one is on a couch, facing her nose; upright one stands in her instead.
+const LYING := Basis(Vector3.RIGHT, Vector3(0, 0, -1), Vector3.UP)
 const TO_SUN := Vector3(0.8, 0.42, 0.42)
 
 var _moon: Node3D
@@ -18,6 +24,7 @@ var _outside := Node3D.new()
 var _far_earth: Node3D
 var _low_earth: Node3D
 var _cast: OrbitCast
+var _stop: CabinStop
 
 
 func _init() -> void:
@@ -35,6 +42,7 @@ func _init() -> void:
 		# The film's: from behind as the stages part, and close by.
 		{"at": Vector3(38.0, 10.0, 112.0), "facing": -26.0, "text": "columbia-whole", "cabin": "", "guided": true, "round": Vector3(0, 0, 34)},
 		{"at": Vector3(26.0, 6.0, 52.0), "facing": -42.0, "text": "columbia-whole", "cabin": "", "guided": true, "round": Vector3(0, 0, 20)},
+		_couch(Vector3(0, 8.42, 0.78), "columbia-inside", "columbia-cabin").merged({"guided": true}),
 	]
 
 
@@ -75,11 +83,26 @@ func _ready() -> void:
 
 
 func arrive(index: int) -> void:
+	if _stop:
+		# Out of her at once: her lamps are set anew for all that is in her.
+		_stop.get_parent().remove_child(_stop)
+		_stop.queue_free()
+		_stop = null
+	var lies := LYING
+	if stage().has("stop"):
+		_stop = CabinStop.new(stage().stop)
+		lies = Basis.IDENTITY if stage().stop.upright else LYING
+		places[AT_STOP].merge(_stop.place(lies), true)
 	var cabin: String = places[index].cabin
 	if cabin != "" and not _cabins.has(cabin):
 		_open(cabin)
 	for name_of: String in _cabins:
 		_cabins[name_of].visible = name_of == cabin
+	if cabin != "" and _cabins[cabin].basis != lies:
+		_cabins[cabin].basis = lies
+		_light_cabin(cabin)
+	if _stop:
+		_cabins[cabin].add_child(_stop)
 	var flies: bool = not stage().get("takes", []).is_empty()
 	if flies and not _cast:
 		_cast = OrbitCast.new(model("orbit-cast"))
@@ -108,11 +131,15 @@ func _set_up(as_told: Dictionary, flies: bool) -> void:
 
 func _open(cabin: String) -> void:
 	var made := model(cabin)
-	made.rotation.x = -PI / 2.0
+	made.basis = LYING
 	add_child(made)
-	var more := 1.5 if cabin == "columbia-today" else 1.0
-	Materials.light_cabin(made, [[Vector3(-0.5, 8.6, 0.42), Color(1.0, 0.8, 0.58), 0.8 * more], [Vector3(0.5, 8.6, 0.42), Color(0.95, 0.92, 0.88), 0.5 * more], [Vector3(0, 8.45, -0.6), Color(0.5, 0.75, 1.0), 0.4 * more]], 2.6, Color(0.22, 0.213, 0.2))
 	_cabins[cabin] = made
+	_light_cabin(cabin)
+
+
+func _light_cabin(cabin: String) -> void:
+	var more := 1.5 if cabin == "columbia-today" else 1.0
+	Materials.light_cabin(_cabins[cabin], [[Vector3(-0.5, 8.6, 0.42), Color(1.0, 0.8, 0.58), 0.8 * more], [Vector3(0.5, 8.6, 0.42), Color(0.95, 0.92, 0.88), 0.5 * more], [Vector3(0, 8.45, -0.6), Color(0.5, 0.75, 1.0), 0.4 * more]], 2.6, Color(0.22, 0.213, 0.2))
 
 
 func allowed(from: Vector3, to: Vector3) -> Vector3:
@@ -127,8 +154,8 @@ func allowed(from: Vector3, to: Vector3) -> Vector3:
 
 
 func _process(delta: float) -> void:
-	# The Moon goes by under one: a round in twenty minutes.
-	_moon.rotate_x(delta * TAU / 1200.0)
+	# The Moon goes by under one, as fast as it did: a round in just under two hours.
+	_moon.rotate_x(delta * TAU / MOON_ROUND)
 	_outside.get_node("eagle").rotate_y(delta * 0.03)
 	if _low_earth:
 		_low_earth.rotate_x(delta * TAU / 5400.0)

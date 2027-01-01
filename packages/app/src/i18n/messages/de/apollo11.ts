@@ -219,7 +219,7 @@ export const apollo11: Messages['lessons']['apollo11'] = {
     loiBurn: { label: 'Bremszündung', value: '5 min 58 s' },
     loiBrake: { label: 'Abgebremst um', value: '889 m/s' },
     orbitHeight: { label: 'Umlaufbahn', value: 'rund 100 bis 120 km hoch' },
-    descentTime: { label: 'Angetriebener Abstieg', value: '12 min 35 s' },
+    descentTime: { label: 'Angetriebener Abstieg', value: '12 min 36 s' },
     landing: { label: 'Landung', value: '20. Juli 1969, 20:17 UTC' },
     firstStep: { label: 'Erster Schritt', value: '21. Juli 1969, 02:56 UTC' },
     onMoon: { label: 'Auf dem Mond', value: '21 h 36 min' },

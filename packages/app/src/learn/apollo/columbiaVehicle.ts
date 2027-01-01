@@ -1,7 +1,8 @@
 import type { Vec3 } from '../../math/tuples'
 import { msg } from '../../i18n/i18n'
+import { CABIN_BOXES, COLUMBIA_STOPS, cornersOf, lookedAt, type ColumbiaFrame, stopShot } from './cabinStops'
 import type { VehicleConfig } from '../vehicle/vehicleConfig'
-import { eyeLookingAt, VEHICLE_ROOM_FACING, vehicleShot, type VehicleFrame } from '../vehicle/vehicleCamera'
+import { closeLook, eyeLookingAt, VEHICLE_ROOM_FACING, vehicleShot, type VehicleFrame } from '../vehicle/vehicleCamera'
 import { lookedName, USED_LOOK, USED_SURFACE_WEAR } from '../../spacecraft/modelLook'
 
 // The assemblies of Columbia's two models (see the data pipeline's apollo/csmParts.ts and
@@ -110,6 +111,9 @@ const CSM_MATERIALS = {
   sps: { shininess: 20, shine: 0.15 },
 }
 
+// The tour on board: each stop's eye, looking at what is framed there.
+for (const [id, stop] of Object.entries(COLUMBIA_STOPS)) FRAMES[stopShot(id)] = closeLook({ ...INSIDE, walk: 'upright' in stop && stop.upright ? { ...CREW_LYING, head: [0, 1, 0] } : CREW_LYING }, stop.eye, lookedAt('columbia', stop))
+
 export const COLUMBIA: VehicleConfig = {
   models: [
     // Outside: more light from all round; the command module's aluminized skin a mirror, the
@@ -126,6 +130,7 @@ export const COLUMBIA: VehicleConfig = {
   // Darker corners and deeper creases than the Saturn V's room: the cabin's drama.
   filmLook: { vignette: 0.7, occlusion: 1.25 },
   shot: (id) => vehicleShot(`columbia-${id}`, FRAMES[id] ?? FRAMES.whole),
+  frame: (name) => ({ corners: cornersOf(CABIN_BOXES.columbia[name]), label: msg.lessons.columbiaCabin.frames[name as ColumbiaFrame] }),
   partName: (part) => msg.lessons.columbia.parts[part as ColumbiaPart],
   mark: (name) => msg.lessons.columbia.marks[name] ?? { label: name },
 }

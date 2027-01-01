@@ -2,6 +2,10 @@ class_name PlanetSystem
 # A planet with its moons and their names, as the grand tour shows it.
 
 
+# What is written beside the worlds, and Earth to compare: the grand tour hides it (Words.tour_names).
+const NAMES := "names"
+
+
 # The planet in the middle ("body"), its `radius` (m) kept as a meta.
 static func make(id: String, radius: float, to_sun: Vector3, day: float) -> Node3D:
 	var whole := Node3D.new()
@@ -31,6 +35,7 @@ static func _name(said: String, radius: float, own: float) -> Writing:
 	line.turned = Writing.Turned.WHOLLY
 	line.position.y = own * 1.2 + radius * 0.06
 	line.modulate.a = 0.7
+	line.add_to_group(NAMES)
 	return line
 
 
@@ -58,6 +63,7 @@ static func day_with_parent(moon: Dictionary, toward: Basis) -> float:
 # toward oneself.
 static func earth_beside(radius: float, own: float, toward: Basis, to_sun: Vector3, day: float) -> Node3D:
 	var ball := Bodies.make("earth", own, to_sun, day)
+	ball.add_to_group(NAMES)
 	ball.position = toward * Vector3(radius * 1.05, -radius * 0.95, radius * 0.45)
 	ball.add_child(_name(Words.say("earth_beside"), maxf(radius, 160.0) * 0.8, own))
 	return ball

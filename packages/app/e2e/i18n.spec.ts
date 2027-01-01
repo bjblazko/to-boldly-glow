@@ -15,7 +15,7 @@ test('?lang=de shows the interface, the bodies and the lessons in German', async
   await page.keyboard.press('Escape')
 
   await page.locator('#start-btn').click()
-  await expect(page.locator('#start-page')).toContainText('Warum hat die Erde Jahreszeiten?')
+  await expect(page.locator('#main-menu')).toContainText('Warum hat die Erde Jahreszeiten?')
 })
 
 test('the language picked in the settings is remembered and wins over the browser', { tag: '@gpu' }, async ({ page }) => {

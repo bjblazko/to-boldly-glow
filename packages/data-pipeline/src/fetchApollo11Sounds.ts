@@ -3,6 +3,7 @@ import { createWriteStream, existsSync, mkdirSync, renameSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import type { ReadableStream } from 'node:stream/web'
 import { fileURLToPath } from 'node:url'
 import { TOUR_RADIO, TOUR_SOUNDS, type RadioStretch, type TourSound } from './apollo/tourSounds'
 
@@ -26,7 +27,7 @@ async function cached(url: string, bytes?: number): Promise<string> {
   mkdirSync(directory, { recursive: true })
   const response = await fetch(url, bytes ? { headers: { Range: `bytes=0-${bytes - 1}` } } : undefined)
   if (!response.ok || !response.body) throw new Error(`${url}: ${response.status}`)
-  await pipeline(Readable.fromWeb(response.body), createWriteStream(`${file}.part`))
+  await pipeline(Readable.fromWeb(response.body as ReadableStream), createWriteStream(`${file}.part`))
   renameSync(`${file}.part`, file)
   return file
 }

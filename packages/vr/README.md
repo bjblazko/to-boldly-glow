@@ -4,7 +4,7 @@ The web app's tours, lessons and Apollo 11 film, told by its two narrators, and 
 through - an observatory above Earth, the planets and their moons, the great comets, the planets' sizes
 side by side, pad 39A with the launch, lunar orbit, Tranquility Base, Voyager and her way - as a native
 app for the Pico Neo 3 (Link): Godot 4.8, OpenXR, Vulkan. The same project also makes a flat version for tablets. An
-experiment; not part of the web app's releases. The plan: `docs/superpowers/specs/2026-12-26-vr-app-design.md`.
+experiment, released separately from the web app (tags `vr-v…`). The plan: `docs/superpowers/specs/2026-12-26-vr-app-design.md`.
 
 ## Controls
 
@@ -37,6 +37,7 @@ Then:
 - `scripts/install.sh` builds the APK, puts it on the connected headset and starts it.
 - `scripts/round.sh` has the installed app visit every place by itself and shows what it logged;
   frame rates count only while the headset is worn.
+- `scripts/release.sh` builds the APK to give away, as a release and signed with the owner's key.
 - `scripts/tablet.sh` builds the flat version, `out/to-boldly-glow-tablet.apk`.
 
 The app writes how fast it runs to `user://speed.log`, anew at each start.

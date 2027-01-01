@@ -5,6 +5,8 @@ render_mode unshaded, blend_mix, cull_disabled, shadows_disabled, depth_draw_nev
 
 uniform float strength = 0.0;
 uniform float now = 0.0;
+// Back to the place it is blown from.
+uniform mat4 home = mat4(1.0);
 
 float noise(vec2 p) {
 	vec2 i = floor(p);
@@ -14,7 +16,7 @@ float noise(vec2 p) {
 }
 
 void fragment() {
-	vec2 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
+	vec2 at = (home * (INV_VIEW_MATRIX * vec4(VERTEX, 1.0))).xz;
 	float r = length(at);
 	float round_it = atan(at.y, at.x);
 	float streaks = noise(vec2(round_it * 14.0 + 50.0, r * 0.12 - now * 3.0)) * 0.6 + noise(vec2(round_it * 34.0 + 150.0, r * 0.3 - now * 6.0)) * 0.4;
