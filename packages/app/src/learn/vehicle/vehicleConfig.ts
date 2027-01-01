@@ -1,3 +1,4 @@
+import type { Vec3 } from '../../math/tuples'
 import type { LessonShot } from '../lessonShot'
 import type { ModelSceneOptions } from '../../spacecraft/modelScene'
 import type { FilmLook } from '../../bloom/filmLook'
@@ -25,5 +26,7 @@ export interface VehicleConfig {
   // The film look where it differs from the vehicle lessons' own.
   filmLook?: Partial<FilmLook>
   partName(part: string): string
+  // What a chapter frames: where it is and what it is called.
+  frame?: (name: string) => { corners: Vec3[]; label: string }
   mark(name: string): { label: string; note?: string }
 }

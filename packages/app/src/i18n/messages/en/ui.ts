@@ -3,16 +3,15 @@ export const ui = {
   beta: 'Beta',
   // After the beta note while the scale is Compact.
   betaCompact: ' · compact scale',
-  // The start page: everything there is to start (the bar's Start button, and a first visit).
+  // What the app opens with, over the moving solar system.
   start: {
-    title: 'Welcome aboard',
-    close: 'Close',
-    grandText: 'From the Sun out to Neptune, and home to Earth, with a narrator telling you what makes each world special.',
-    grandStart: 'Start the tour',
-    grandHint: 'With sound · about 8 minutes',
-    tours: 'More tours',
-    lessons: 'Lessons',
+    label: 'Welcome',
+    invitation: 'Eight planets, one star, one voice to show you everything.',
+    grand: 'Take the grand tour',
+    grandHint: 'With sound · about 13 minutes · leave any time',
+    apollo: 'Experience Apollo 11',
     explore: 'Explore on my own',
+    everything: 'All tours and lessons',
   },
   // The one bar at the bottom.
   bar: {
@@ -40,7 +39,7 @@ export const ui = {
   tours: {
     grand: {
       title: 'The grand tour',
-      meta: 'Narrated · about 8 minutes · the Sun out to Neptune, and home to Earth',
+      meta: 'Narrated · about 13 minutes · the Sun out to Neptune, and home to Earth',
     },
   },
   top: {
@@ -196,8 +195,6 @@ export const ui = {
   lesson: {
     original: 'Hear the original',
     sortHeading: 'Line the planets up by',
-    searchPlaceholder: 'Search lessons…',
-    noMatch: 'No lesson matches',
     chapterCount: (count: number) => `${count} chapters`,
     done: 'Done',
     continueAt: (chapter: number) => `Continue at chapter ${chapter}`,
@@ -227,7 +224,7 @@ export const ui = {
     betaBefore: 'This is a ',
     beta: 'beta version',
     betaAfter: '.',
-    scale: 'The Compact scale, where the app starts, makes the planets bigger and brings them closer, so they can be seen together: sizes and distances are not true to scale. Switch to Realistic under View.',
+    scale: 'The solar system is shown at true scale and in real time. Only the start screen, and the Compact scale under View, draw the planets bigger and closer together, so they can be seen together: sizes and distances are not true to scale there.',
     madeBy: 'Made by Timo Böwing.',
     version: (number: string) => `Version ${number}`,
     projectPage: 'Project page',

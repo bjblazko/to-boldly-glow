@@ -15,10 +15,17 @@ const DRAWINGS: Partial<Record<EntryKey, string>> = {
   'lesson:columbia': `
     <path class="a" d="M24 6l8 12H16z"/><path d="M16 18h16v16H16z"/><path d="M16 22h16"/>
     <path d="M14 25h2v4h-2zM32 25h2v4h-2z"/><path d="M20 34l-2.5 8h13L28 34"/>`,
+  'lesson:columbiaCabin': `
+    <path class="a" d="M4 11V4h7M37 4h7v7M44 37v7h-7M11 44H4v-7"/><g transform="translate(8.4 8.4) scale(.65)"><path class="a" d="M24 6l8 12H16z"/><path d="M16 18h16v16H16z"/><path d="M16 22h16"/>
+    <path d="M14 25h2v4h-2zM32 25h2v4h-2z"/><path d="M20 34l-2.5 8h13L28 34"/></g>`,
   'lesson:eagle': `
     <path class="a" d="M18 10h12l3 5v7H15v-7z"/><path d="M22 7h4v3h-4z"/><path d="M18 15l2 3h3"/>
     <path d="M16 22h16l3 3v5l-3 2H16l-3-2v-5z"/>
     <path d="M14 29 7 41M34 29l7 12M19 32l-9 9M29 32l9 9"/><path d="M4 42h6M38 42h6"/>`,
+  'lesson:eagleCabin': `
+    <path class="a" d="M4 11V4h7M37 4h7v7M44 37v7h-7M11 44H4v-7"/><g transform="translate(8.4 8.4) scale(.65)"><path class="a" d="M18 10h12l3 5v7H15v-7z"/><path d="M22 7h4v3h-4z"/><path d="M18 15l2 3h3"/>
+    <path d="M16 22h16l3 3v5l-3 2H16l-3-2v-5z"/>
+    <path d="M14 29 7 41M34 29l7 12M19 32l-9 9M29 32l9 9"/><path d="M4 42h6M38 42h6"/></g>`,
   'lesson:apollo11': `
     <path d="M3 40c13-5 29-5 42 0"/><path d="M31 38V9"/><path class="a" d="M31 10h11v7H31z"/><path d="M31 12.5h11M31 15h11"/>
     <ellipse class="f" cx="15" cy="32" rx="3.2" ry="5.5" transform="rotate(-18 15 32)"/><path d="M12.6 30.2l4.8-1.6M13.2 33.2l4.8-1.6"/>`,

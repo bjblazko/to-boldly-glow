@@ -1,4 +1,5 @@
-import { CREDIT_GROUPS, type Credit, type CreditGroup } from './credits'
+import type { Credit, CreditGroup } from './credit'
+import { CREDIT_GROUPS } from './credits'
 import { msg } from '../i18n/i18n'
 import { renderControlsHelp } from './controlsHelp'
 import { version } from '../../package.json'

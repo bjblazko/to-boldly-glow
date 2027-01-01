@@ -1,6 +1,6 @@
 import type { MeshPrimitive } from '../../spacecraft/glbMesh'
 import { latheMesh } from '../latheMesh'
-import { plateMesh, strutMesh } from '../shapes'
+import { plateMesh } from '../shapes'
 
 // Simple solids for the moonwalk's things and figures (metres): a box, a ball, a rounded limb.
 
@@ -48,11 +48,6 @@ export function capMesh(middle: Point, radius: number, { from, to, sweep }: { fr
   const sweepRad = (sweep * Math.PI) / 180
   const cap = latheMesh(profile, { texture: look.texture, uv: () => look.uv, segments: 10, startAngle: Math.PI / 2 - sweepRad / 2, sweep: sweepRad })
   return moved(cap, middle)
-}
-
-// A rounded limb from one joint to the next: a rod with a ball at its far end.
-export function limbMesh(from: Point, to: Point, radius: number, look: Look): MeshPrimitive[] {
-  return [strutMesh(from, to, { radius, texture: look.texture, uv: look.uv, sides: 8 }), ballMesh(to, radius, look, { segments: 8 })]
 }
 
 export function moved(primitive: MeshPrimitive, [x, y, z]: Point): MeshPrimitive {

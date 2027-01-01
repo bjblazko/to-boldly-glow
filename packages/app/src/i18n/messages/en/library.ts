@@ -1,25 +1,43 @@
-// The start page's ways of showing the tours and lessons, and the "further" links at the end of
-// each.
+// The menu (library/themes.ts) and the "further" links at the end of each lesson and tour.
 export const library = {
   further: 'Explore further',
-  kinds: { lesson: 'Lesson', tour: 'Tour', film: 'Film' },
-  layout: 'Start page',
-  layoutHint: 'how the tours and lessons are laid out',
-  layouts: { classic: 'Classic', subjects: 'By subject', journey: 'Journey' },
-  subjects: {
-    apollo: 'Apollo 11: to the Moon and back',
-    voyager: 'Voyager: out of the Solar System',
-    earthAndMoon: 'Earth, Moon and Sun',
+  kinds: { lesson: 'Lesson', tour: 'Guided tour', film: 'Film' },
+  title: 'What would you like to experience?',
+  lead: 'Pick a subject – and then how you want to experience it.',
+  close: 'Close',
+  toStart: 'To the start screen',
+  themes: {
     planets: 'The planets',
+    apollo: 'Apollo 11: to the Moon and back',
+    voyager: 'Voyager: out to the stars',
+    earthAndMoon: 'Earth, Moon and Sun',
   },
-  // The journey: outwards from Earth, a step at a time.
-  stages: {
-    earth: 'On Earth',
-    moon: 'Earth and Moon',
-    apollo: 'To the Moon',
-    planets: 'To the planets',
-    beyond: 'Beyond',
+  // What each way is like. One without a line here goes by its own title.
+  ways: {
+    'tour:grand': 'A voice flies with you from the Sun to Neptune',
+    'lesson:planetSizes': 'Get to know the planets and their sizes',
+    'tour:apollo11': 'A voice explains every leg of the journey, with photos',
+    'tour:apollo11Film': 'Like at the cinema: only pictures and the radio of 1969',
+    'lesson:apollo11': 'Understand step by step how the flight was done',
+    'lesson:saturnV': 'Saturn V',
+    'lesson:launcher': 'Launch tower',
+    'lesson:columbia': 'Columbia',
+    'lesson:eagle': 'Eagle',
+    'lesson:columbiaCabin': 'On board Columbia',
+    'lesson:eagleCabin': 'On board Eagle',
+    'tour:voyager1': 'Voyager 1: Jupiter, Saturn, interstellar space',
+    'tour:voyager2': 'Voyager 2: all four giant planets',
+    'lesson:voyager': 'The probe and what it discovered',
+    'lesson:voyagerDeepDive': 'Voyager in depth',
   },
-  next: 'Next',
-  noMatch: 'Nothing matches.',
+  times: {
+    grand: 'about 13 minutes',
+    voyager1: 'about 4 minutes',
+    voyager2: 'about 5 minutes',
+    apollo11: 'about 45 minutes',
+    apollo11Film: 'about 20 minutes',
+  },
+  ownPace: 'at your own pace',
+  apolloLead: 'The same journey, three ways to live it: guided, as a film, or to understand it.',
+  upClose: 'Up close',
 }

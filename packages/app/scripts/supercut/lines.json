@@ -1,5 +1,8 @@
 [
   { "id": "intro", "text": "This is To Boldly Glow: the Solar System, live in your browser." },
-  { "id": "middle", "text": "Fly to any world, take a narrated tour, or learn why the Moon has phases." },
+  { "id": "worlds", "text": "Every world stands where it really is today, at its true size and distance." },
+  { "id": "apollo", "text": "Fly with Apollo 11, from the launch pad down to the Sea of Tranquility." },
+  { "id": "cabin", "text": "Climb aboard Eagle, and find out what every lever was for." },
+  { "id": "voyager", "text": "Or follow Voyager, out past the last of the planets." },
   { "id": "outro", "text": "Free, and open source." }
 ]

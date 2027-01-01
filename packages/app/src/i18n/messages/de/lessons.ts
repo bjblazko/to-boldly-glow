@@ -1,7 +1,9 @@
 import type { Messages } from '../en'
 import { voyagerLesson } from './voyager'
 import { columbia } from './columbia'
+import { columbiaCabin } from './columbiaCabin'
 import { eagle } from './eagle'
+import { eagleCabin } from './eagleCabin'
 import { launcher } from './launcher'
 import { apollo11 } from './apollo11'
 import { saturnV } from './saturnV'
@@ -170,7 +172,7 @@ export const lessons: Messages['lessons'] = {
       'new-moon': {
         title: 'Neumond: Sonne, Mond und Erde in einer Reihe',
         text:
-          'Der Mond umrundet die Erde alle 29,5 Tage. Bei Neumond zieht er zwischen Sonne und Erde hindurch ' +
+          'Alle 29,5 Tage ist Neumond. Dann zieht der Mond zwischen Sonne und Erde hindurch ' +
           '– und wenn die drei genau in einer Linie stehen, verdeckt der Mond das Sonnenlicht und sein ' +
           'Schatten fällt auf die Erde: eine Sonnenfinsternis. Der Schatten hat zwei Teile. Im Kernschatten ' +
           '(zwischen den roten Linien) verdeckt der Mond die ganze Sonne; er läuft knapp hinter der ' +
@@ -253,7 +255,7 @@ export const lessons: Messages['lessons'] = {
         'Die Sonne und alle 8 Planeten nebeneinander, in ihren echten Größenverhältnissen. ' +
         'Die Sonne allein enthält etwa 99,8 % der Masse des Sonnensystems – sie lässt sogar Jupiter, den ' +
         'größten Planeten, klein aussehen, der wiederum die Erde winzig wirken lässt. Diese Reihe zeigt nur ' +
-        'die Größe, nicht den Abstand: Mit ihren echten Abständen (Lichtstunden bis Lichttage voneinander ' +
+        'die Größe, nicht den Abstand: Mit ihren echten Abständen (Lichtminuten bis Lichtstunden voneinander ' +
         'entfernt) lägen die Planeten weit außerhalb jedes einzelnen Bildes. Zuerst stehen sie in ihrer ' +
         'Reihenfolge von der Sonne aus; „Sortieren“ reiht sie nach Größe, Masse, Temperatur und mehr auf. ' +
         'Die folgenden Seiten fliegen nacheinander zu jedem Planeten, mit seinen eigenen Zahlen.',
@@ -263,7 +265,9 @@ export const lessons: Messages['lessons'] = {
   voyagerDeepDive,
   saturnV,
   columbia,
+  columbiaCabin,
   eagle,
+  eagleCabin,
   launcher,
   apollo11,
 }

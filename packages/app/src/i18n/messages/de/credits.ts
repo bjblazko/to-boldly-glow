@@ -16,6 +16,7 @@ export const credits: Messages['credits'] = {
     rolldown: 'Ein paar Zeilen seiner Modul-Laufzeit, aus dem Bündeln der App',
     interTight: 'Die Schrift der Bedienelemente und Beschriftungen',
     ibmPlexMono: 'Die Schrift der Zahlen und Anzeigen',
+    hashWithoutSine: 'Zufallszahlen in den Shadern: für die Sonne, das Polarlicht und die Wolken beim Start',
     solarSystemScope: 'Oberflächenkarten der Sonne und der Planeten außer der Erde, und Saturns Ringe',
     nasaMoonMaps: 'Karten von Io, Europa, Ganymed, Kallisto und Titan',
     cgiMoonKit: 'Karte und Höhen des Mondes (LRO: LROC-WAC-Farbe, LOLA-Höhen), ganz und rund um Tranquility Base',
@@ -44,6 +45,7 @@ export const credits: Messages['credits'] = {
     spdf: 'Die Messwerte der Voyager-Sonden an der Heliopause, 2012 und 2018',
   },
   changes: {
+    hashWithoutSine: 'In die Shadersprache der App übertragen.',
     as506Trajectory: 'Aus der Tabelle des Berichts zu ausgewählten Zeiten abgeschrieben, dazwischen geglättet, die Lage der Rakete aus den gefühlten Beschleunigungen abgeleitet, mit der Erde gedreht und an unsere Parkbahn angeschlossen.',
     launchImagery: 'Aus den Aufnahmen von 2019–2023 entfernt, was nach 1969 gebaut wurde (der SpaceX-Turm und die Starship-Anlage an der Rampe, die Halle am Crawlerweg, die Shuttle-Landebahn, ein Solarpark), mit daneben kopiertem Gelände überdeckt; das Meer jenseits der Befliegung aus MODIS ergänzt.',
     solarSystemScope: 'Verkleinert und umbenannt; die Reliefkarten der Gasriesen sind aus ihren Farbkarten abgeleitet.',

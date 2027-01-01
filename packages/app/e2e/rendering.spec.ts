@@ -160,11 +160,11 @@ test('the tour flies on when the scale is switched mid-flight', async ({ page })
   await renderFrames(page, 40)
 
   await page.locator('.hud-dock-btn[data-panel="view"]:visible').click()
-  await page.locator('#scale-mode-realistic-btn').click()
+  await page.locator('#scale-mode-compact-btn').click()
   await page.locator('.hud-dock-btn[data-panel="view"]:visible').click()
   // The scale eases over 1.5 s.
   await renderFrames(page, 20)
-  await expect(page.locator('#scene')).toHaveAttribute('data-scale-mode', 'realistic')
+  await expect(page.locator('#scene')).toHaveAttribute('data-scale-mode', 'compact')
   const flying = await captureFrame(page)
   await renderFrames(page, 30)
   expect(meanAbsoluteDifference(flying, await captureFrame(page))).toBeGreaterThan(STILL_VIEW_CHANGE)

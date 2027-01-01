@@ -36,7 +36,7 @@ export const de: NarrationScript = {
       'Ihre dichte Luft aus Kohlendioxid hält die Wärme fest und drückt 90-mal stärker als auf ' +
       'der Erde, als wärst du fast einen Kilometer tief im Meer. Außerdem dreht sich die Venus ' +
       'rückwärts, und so langsam, dass ihr Tag länger dauert als ihr Jahr. Die Sonden, die auf ihr ' +
-      'gelandet sind, hielten höchstens zwei Stunden durch.',
+      'gelandet sind, hielten höchstens rund zwei Stunden durch.',
   },
   earth: {
     approach:

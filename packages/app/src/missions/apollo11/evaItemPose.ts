@@ -33,7 +33,14 @@ export function itemPoses(parts: readonly string[], get: number, places: ItemPla
   return { visibility: poses.map((pose) => (pose ? 1 : 0)), folds: poses.map((pose) => rows(pose ?? mat4.create())) }
 }
 
+// How a part is folded from where the model has it standing.
 function partPose(part: ItemPart, get: number, places: ItemPlaces): mat4 | null {
+  const placed = itemPart(part, get, places)
+  return placed && mat4.multiply(placed, placed, mat4.invert(mat4.create(), places.frame(part)) ?? mat4.create())
+}
+
+// A part's own frame (its foot at the origin) in the ground's, or null while it is not out.
+export function itemPart(part: ItemPart, get: number, places: ItemPlaces): mat4 | null {
   const item: EvaItem = PART_OF[part]
   const state = itemState(item, get)
   if (!state) return null
@@ -41,8 +48,7 @@ function partPose(part: ItemPart, get: number, places: ItemPlaces): mat4 | null 
   const opens = OPENS[part]
   if (opens) mat4.multiply(local, local, opens(state.open))
   const frame = places.frame(part)
-  const inverse = mat4.invert(mat4.create(), frame) ?? mat4.create()
-  const standing = mat4.multiply(mat4.create(), mat4.multiply(mat4.create(), frame, local), inverse)
+  const standing = mat4.multiply(mat4.create(), frame, local)
   const carrier = state.held > 0 ? places.crewPlace(ITEM_MOTION[item].carrier, get) : null
   if (!carrier) return standing
   // Carried: the same thing, turned as it will stand, only moved to the carrier's hands - set

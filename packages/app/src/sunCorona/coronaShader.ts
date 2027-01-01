@@ -92,6 +92,7 @@ fn kCorona(b: f32) -> f32 {
   return pow(baumbach, DYNAMIC_RANGE_COMPRESSION);
 }
 
+// After Dave Hoskins, "Hash without Sine" (MIT, shadertoy.com/view/4djSRW).
 fn hash31(p: vec3f) -> f32 {
   var q = fract(p * 0.1031);
   q += dot(q, q.zyx + 31.32);

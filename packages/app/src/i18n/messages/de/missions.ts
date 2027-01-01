@@ -58,7 +58,7 @@ export const missions: Messages['missions'] = {
         caption: 'Saturn mit seinen Monden Tethys und Dione, gesehen von Voyager 1',
         facts: [
           { label: 'Am nächsten', value: '184.000 km vom Saturn-Mittelpunkt' },
-          { label: 'Titan', value: 'Luft 1,5-mal so dicht wie auf der Erde' },
+          { label: 'Titan', value: 'Luftdruck 1,5-mal so hoch wie auf der Erde' },
         ],
       },
       'pale-blue-dot': {

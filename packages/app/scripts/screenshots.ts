@@ -25,12 +25,12 @@ const sunlit = async (page: Page, base: string, body: string, offset: [number, n
   await setSwitch(page, '#body-labels-toggle', false)
 }
 
-// A lesson from the start page, paused (lessons turn their pages by themselves), `nexts` chapters
+// A lesson from the menu, paused (lessons turn their pages by themselves), `nexts` chapters
 // on - each given time for its scene to settle.
 const lessonAt = async (page: Page, base: string, id: string, nexts: number, settle = 2500) => {
   await boot(page, base)
   await page.locator('#start-btn').click()
-  await page.locator(`.hud-lesson-card[data-lesson-id="${id}"]`).click()
+  await page.locator(`#main-menu [data-lesson-id="${id}"]`).click()
   await wait(2500)
   if ((await page.locator('#lesson-autoplay').getAttribute('aria-pressed')) === 'true') await page.locator('#lesson-autoplay').click()
   for (let i = 0; i < nexts; i++) {
@@ -40,11 +40,11 @@ const lessonAt = async (page: Page, base: string, id: string, nexts: number, set
   await wait(settle)
 }
 
-// A mission tour from the start page, jumped to its station `index`, paused there.
+// A mission tour from the menu, jumped to its station `index`, paused there.
 const missionAt = async (page: Page, base: string, tour: string, index: number) => {
   await boot(page, base)
   await page.locator('#start-btn').click()
-  await page.locator(`[data-tour-id="${tour}"]`).click()
+  await page.locator(`#main-menu [data-tour-id="${tour}"]`).click()
   await wait(4000)
   await page.locator(`#mission-timeline li[data-index="${index}"] button`).click()
   await wait(9000)
@@ -91,17 +91,17 @@ const SHOTS: Record<string, Shot> = {
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
     await wait(800)
   },
-  // What a first visit opens: the start page.
+  // What the app opens with.
   start: async (page, base) => {
     await page.goto(`${base}/?lang=en`)
-    await page.locator('#start-page:not([hidden])').waitFor({ timeout: 60_000 })
+    await page.locator('#start-screen:not([hidden])').waitFor({ timeout: 60_000 })
     await page.addStyleTag({ content: '.hud-beta-note { display: none !important; }' })
     await wait(2500)
   },
   'grand-tour': async (page, base) => {
     await boot(page, base)
     await page.locator('#start-btn').click()
-    await page.locator('#start-grand').click()
+    await page.locator('#main-menu [data-tour-id="grand"]').click()
     await wait(9000)
   },
   // Voyager 2 at Neptune, its station's card with NASA's photo, the stations in the bar.

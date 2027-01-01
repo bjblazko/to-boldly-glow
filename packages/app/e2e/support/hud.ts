@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test'
 
-// Opens a lesson from the start page, which the bar's Start button opens.
+// Opens a lesson from the menu, which the bar's Start button opens.
 export async function openLesson(page: Page, lessonId: string): Promise<void> {
   await page.locator('#start-btn').click()
-  await page.locator(`.hud-lesson-card[data-lesson-id="${lessonId}"]`).click()
+  await page.locator(`#main-menu [data-lesson-id="${lessonId}"]`).click()
 }
 
 // Back to exploring: the bar's Leave ends the lesson.
@@ -11,10 +11,10 @@ export async function exitLesson(page: Page): Promise<void> {
   await page.locator('#leave-btn').click()
 }
 
-// The narrated grand tour, from the start page.
+// The narrated grand tour, from the menu.
 export async function startGrandTour(page: Page): Promise<void> {
   await page.locator('#start-btn').click()
-  await page.locator('#start-grand').click()
+  await page.locator('#main-menu [data-tour-id="grand"]').click()
 }
 
 // Flies to a body (and follows it) through the search-everything palette.

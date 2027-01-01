@@ -188,3 +188,30 @@ describe('a set route', () => {
     for (const distance of recedes) expect(distance).toBeLessThan(3)
   })
 })
+
+describe('skipping to the next stop at true scale, in real time', () => {
+  // Seconds from a tour begun beside Earth - looking at it, away from the Sun or not - and sent on to
+  // Mercury while it was speeding up toward the Sun, until it gets there.
+  function secondsToMercury(angle: number): number {
+    const now = ephemerisAt(new Date('2026-12-31T12:00:00Z'))
+    const earth = planetPosition(byId('earth'), now, 0)
+    const [x, y] = [0.005 * Math.cos(angle), 0.005 * Math.sin(angle)]
+    const itinerary = new RouteItinerary([byId('sun'), byId('mercury')])
+    const pacing: TourPacing = { pace: () => ({ transitSeconds: 15, lapSeconds: 30 }), mayDepart: () => true }
+    const controller = new TourController(PLANETS)
+    controller.start({ position: [earth[0] + x, earth[1] + y, earth[2]], forward: [-x, -y, 0] }, now, 0, { itinerary, pacing })
+    for (let frame = 1; frame < 60 * 60; frame++) {
+      if (frame === 150) {
+        itinerary.seek(1)
+        controller.redirect()
+      }
+      controller.update(FRAME, now, 0)
+      if (internals(controller).loop) return frame * FRAME
+    }
+    return Infinity
+  }
+
+  it('gets there whichever way the ship was heading, instead of racing round it in a wide arc', () => {
+    for (let twelfth = 0; twelfth < 12; twelfth++) expect(secondsToMercury((twelfth * Math.PI) / 6), `direction ${twelfth}`).toBeLessThan(45)
+  })
+})

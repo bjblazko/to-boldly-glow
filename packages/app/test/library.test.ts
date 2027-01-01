@@ -1,9 +1,10 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LESSONS_BY_ID } from '../src/learn/lessons/lessonCatalog'
 import { entryOf, type EntryKey } from '../src/library/catalog'
 import { hasPictogram } from '../src/library/pictograms'
 import { RELATED } from '../src/library/related'
-import { journeyStages, subjectShelves } from '../src/library/startShelves'
+import { MODEL_OF, THEMES, wayOf } from '../src/library/themes'
 
 const LESSONS = Object.keys(LESSONS_BY_ID).map((id) => `lesson:${id}` as EntryKey)
 const MISSION_TOURS: EntryKey[] = ['tour:voyager1', 'tour:voyager2', 'tour:apollo11', 'tour:apollo11Film']
@@ -26,12 +27,26 @@ describe('the library', () => {
     expect(RELATED['tour:apollo11']).toEqual(expect.arrayContaining(['lesson:saturnV', 'lesson:launcher', 'lesson:columbia', 'lesson:eagle']))
   })
 
-  it('lays out every lesson and tour in each layout, once', () => {
-    for (const shelves of [subjectShelves(), journeyStages()]) {
-      const keys = shelves.flatMap((shelf) => shelf.keys)
-      expect(new Set(keys).size).toBe(keys.length)
-      expect([...keys].sort()).toEqual([...LESSONS, 'tour:grand', 'tour:voyager1', 'tour:voyager2', 'tour:apollo11'].sort())
+  it('offers every lesson, tour and film in the menu, once', () => {
+    const keys = THEMES.flatMap(({ ways, models }) => [...ways, ...models])
+    expect(new Set(keys).size).toBe(keys.length)
+    expect([...keys].sort()).toEqual([...LESSONS, 'tour:grand', ...MISSION_TOURS].sort())
+  })
+
+  it('says of each what it is, what it is like and how long it takes, and shows its model', () => {
+    for (const { model, ways, models } of THEMES) {
+      expect(existsSync(`public/images/menu/${model}.webp`), model).toBe(true)
+      for (const key of [...ways, ...models]) {
+        const { label, text, time } = wayOf(key)
+        expect([label, text, time].every(Boolean), key).toBe(true)
+      }
+      for (const key of models) expect(existsSync(`public/images/menu/${MODEL_OF[key]}.webp`), key).toBe(true)
     }
+  })
+
+  it("tells Apollo 11's three ways apart", () => {
+    const ways = THEMES.find(({ id }) => id === 'apollo')!.ways.map(wayOf)
+    expect(new Set(ways.map(({ label }) => label)).size).toBe(3)
   })
 
   it('draws every lesson and tour', () => {

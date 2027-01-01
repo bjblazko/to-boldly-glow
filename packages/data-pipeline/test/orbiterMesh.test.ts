@@ -43,7 +43,7 @@ describe('readOrbiterMesh', () => {
 
   it('reads each group with its label, material, texture and triangles', () => {
     expect(mesh.groups.map((group) => [group.label, group.material, group.texture, group.indices.length])).toEqual([['Hull', 0, 'ProjectApollo\\goldfoil.dds', 3], ['Plain', 1, null, 3]])
-    expect(Array.from(mesh.groups[0].uvs)).toEqual([0, 0, 1, 0, 0, 1])
+    expect(Array.from(mesh.groups[0].uvs!)).toEqual([0, 0, 1, 0, 0, 1])
     expect(mesh.groups[1].uvs).toBeNull()
   })
 

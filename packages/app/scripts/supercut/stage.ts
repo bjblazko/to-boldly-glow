@@ -5,9 +5,9 @@ import type { Page } from '@playwright/test'
 
 export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// A fresh app: English, no start page, the narrator's subtitles on.
+// A fresh app: English, no start screen, the narrator's subtitles on.
 export async function boot(page: Page, base: string): Promise<void> {
-  await page.goto(`${base}/?tour=off&lang=en`)
+  await page.goto(`${base}/?tour=off&scale=compact&lang=en`)
   await page.locator('#scene[data-rendered="true"]').waitFor({ timeout: 60_000 })
   await page.addStyleTag({ content: '.hud-beta-note, .hud-camera-hint, .hud-controls { display: none !important; }' })
   await wait(1500)
@@ -99,8 +99,13 @@ export async function glide(page: Page, [dx, dy]: [number, number], ms: number, 
 // its labels stay.
 export async function lessonSceneOnly(page: Page): Promise<void> {
   await page.addStyleTag({
-    content: '.hud-dock, .hud-lesson-panel, .hud-phase-inset, .hud-camera-hint, .hud-controls, .hud-follow-chip { display: none !important; }',
+    content: '[class*="hud-beta"], .hud-dock, .hud-lesson-panel, .hud-phase-inset, .hud-camera-hint, .hud-controls, .hud-follow-chip { display: none !important; }',
   })
+}
+
+// The interface hidden on a mission tour: only the scene stays.
+export async function tourSceneOnly(page: Page): Promise<void> {
+  await page.addStyleTag({ content: '[class*="hud-"] { visibility: hidden !important; }' })
 }
 
 // Holds keys down for `ms`: the app's own camera keys (arrows turn, W/S zoom), which it eases in
@@ -125,6 +130,7 @@ export async function caption(page: Page, text: string, { portrait, top }: { por
   await page.evaluate(
     ([text, portrait, top]) => {
       document.getElementById('supercut-caption')?.remove()
+      if (!text) return
       const element = Object.assign(document.createElement('div'), { id: 'supercut-caption', textContent: text })
       Object.assign(element.style, {
         position: 'fixed', left: '50%', transform: 'translateX(-50%)', zIndex: '9999',
@@ -149,9 +155,9 @@ export async function endCard(page: Page, portrait: boolean): Promise<void> {
     })
     card.innerHTML = `<img src="logo.svg" alt="" style="width:${portrait ? 120 : 110}px;height:auto">
       <div style="font-size:${portrait ? 46 : 54}px;font-weight:700;letter-spacing:-0.01em">To Boldly Glow</div>
-      <div style="font-size:${portrait ? 22 : 24}px;color:#b8bccc;max-width:80vw">The Solar System, live in your browser. Free and open source.</div>
+      <div style="font-size:${portrait ? 22 : 24}px;color:#b8bccc;max-width:80vw">The Solar System in your browser - and now in VR. Free and open source.</div>
       <div style="font:500 ${portrait ? 20 : 24}px var(--hud-mono);margin-top:6px">huepattl.de/products/to-boldly-glow</div>
-      <div style="position:absolute;bottom:${portrait ? 48 : 28}px;left:0;right:0;font-size:${portrait ? 13 : 15}px;color:#8a8fa3;padding:0 24px">Textures: Solar System Scope (CC BY 4.0), NASA/JPL/USGS · Narration: synthetic voice (Qwen3-TTS) · Music: made with the app</div>`
+      <div style="position:absolute;bottom:${portrait ? 48 : 28}px;left:0;right:0;font-size:${portrait ? 13 : 15}px;color:#8a8fa3;padding:0 24px">Textures: Solar System Scope (CC BY 4.0), NASA/JPL/USGS · Apollo models: Project Apollo – NASSP (GPL) · Narration: synthetic voice (Qwen3-TTS) · Music: made with the app</div>`
     document.body.append(card)
   }, portrait)
   await wait(400)

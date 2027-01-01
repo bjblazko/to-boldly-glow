@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a3c"/><stop offset="1" stop-color="#05060f"/></linearGradient>
+<linearGradient id="corona" gradientUnits="userSpaceOnUse" x1="70" y1="380" x2="440" y2="130"><stop offset="0" stop-color="#5eead4"/><stop offset=".35" stop-color="#7dd3fc"/><stop offset=".68" stop-color="#a78bfa"/><stop offset="1" stop-color="#f0abfc"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".45"/><stop offset=".5" stop-color="#7dd3fc" stop-opacity=".2"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/></radialGradient>
+<radialGradient id="diamond"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe9c2" stop-opacity=".9"/><stop offset=".6" stop-color="#f0abfc" stop-opacity=".25"/><stop offset="1" stop-color="#f0abfc" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#tile)"/>
+<path d="M424.1 181.2L489.9 151.9M439.0 275.2L477.2 279.2M404.9 364.2L423.5 377.7M330.8 424.1L331.7 425.9M236.8 439.0L234.4 461.9M147.8 404.9L125.3 435.9M87.9 330.8L22.1 360.1M73.0 236.8L34.8 232.8M107.1 147.8L88.5 134.3M181.2 87.9L180.3 86.1M275.2 73.0L277.6 50.1M364.2 107.1L386.7 76.1" fill="none" stroke="url(#corona)" stroke-width="32" stroke-linecap="round"/>
+<circle cx="256" cy="256" r="122" fill="#05060f" stroke="#f4faff" stroke-width="30"/><circle cx="342.3" cy="169.7" r="46" fill="#fff"/>
+</svg>

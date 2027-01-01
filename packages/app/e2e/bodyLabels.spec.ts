@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { openApp } from './support/appBoot'
+import { openOverview } from './support/appBoot'
 import { goTo } from './support/hud'
 
 test('body labels start off, show each name when switched on, and can be toggled off again', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
 
-  await openApp(page)
+  await openOverview(page)
   // Labels start off in Explore; switch them on first.
   await page.locator('.hud-dock-btn[data-panel="view"]:visible').click()
   await page.locator('#body-labels-toggle').check()

@@ -14,3 +14,9 @@ export async function openApp(page: Page): Promise<void> {
   await page.goto('/?tour=off')
   await waitForFirstFrame(page)
 }
+
+// On the whole system at the compact scale, seen from above - where a test looks at all of it.
+export async function openOverview(page: Page): Promise<void> {
+  await page.goto('/?tour=off&scale=compact')
+  await waitForFirstFrame(page)
+}

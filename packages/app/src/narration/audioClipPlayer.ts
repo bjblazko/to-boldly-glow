@@ -63,7 +63,7 @@ export class AudioClipPlayer implements ClipPlayer {
     this.fetched.add(url)
     this.audio.src = url
     this.waitForData()
-    this.audio.play().catch(() => this.goSilent())
+    this.start()
     this.signals.speaking(!this.audio.muted)
   }
 
@@ -100,7 +100,7 @@ export class AudioClipPlayer implements ClipPlayer {
       this.startedAt = performance.now() - at * 1000
       return this.endSilentlyAfter(this.clipSeconds)
     }
-    this.audio.play().catch(() => this.goSilent())
+    this.start()
     this.signals.speaking(!this.audio.muted)
   }
 
@@ -111,6 +111,14 @@ export class AudioClipPlayer implements ClipPlayer {
     this.audio.pause()
     this.setLoading(false)
     this.signals.speaking(false)
+  }
+
+  // A start broken off (AbortError) is our own doing, by a pause or the next clip: that one is not to
+  // fall silent for it.
+  private start(): void {
+    this.audio.play().catch((error: Error) => {
+      if (error.name !== 'AbortError') this.goSilent()
+    })
   }
 
   // Not heard yet (or stalled): hold the clip's end, and give up if it takes too long.

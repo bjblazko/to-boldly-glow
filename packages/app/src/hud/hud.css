@@ -233,7 +233,7 @@
 /* Hidden interface (in Explore, a lesson or a tour): nothing but the scene and its labels, and one
    quiet key in the top right corner to bring it all back. visibility, not display, so open panels
    return as they were and nothing hidden keeps the keyboard focus. */
-body[data-ui-hidden] :is(.hud-follow-chip, .hud-library, .hud-dock, .hud-sheet, .hud-popover, .hud-palette, .hud-camera-hint, .hud-controls, .hud-touch-pad, .hud-lesson-panel, .hud-mission) {
+body[data-ui-hidden] :is(.hud-follow-chip, .hud-library, .hud-opening, .hud-dock, .hud-sheet, .hud-popover, .hud-palette, .hud-camera-hint, .hud-controls, .hud-touch-pad, .hud-lesson-panel, .hud-mission) {
   visibility: hidden;
 }
 .hud-show-ui {
@@ -314,6 +314,7 @@ body[data-ui-hidden] :is(.hud-follow-chip, .hud-library, .hud-dock, .hud-sheet, 
   }
 }
 /* Follows the scale switch's choice at once, not the end of the scene's eased transition. */
+body[data-opening] .hud-beta-scale,
 body:has(#scale-mode-compact-btn[aria-pressed='true']) .hud-beta-scale {
   display: inline;
 }
@@ -349,6 +350,10 @@ body:has(#scale-mode-compact-btn[aria-pressed='true']) .hud-beta-scale {
   padding: 4px 18px 20px;
   font-size: 14px;
   line-height: 1.5;
+}
+.hud-about-logo {
+  float: right;
+  margin: 8px 0 8px 18px;
 }
 .hud-about-body p {
   margin: 8px 0;
@@ -452,8 +457,7 @@ body:has(#scale-mode-compact-btn[aria-pressed='true']) .hud-beta-scale {
   text-transform: uppercase;
   color: var(--hud-gold);
 }
-.hud-settings .hud-group-title,
-.hud-library-shelf .hud-group-title {
+.hud-settings .hud-group-title {
   margin: 12px 0 10px;
 }
 .hud-group-hint {
@@ -669,33 +673,6 @@ body:has(#scale-mode-compact-btn[aria-pressed='true']) .hud-beta-scale {
 .hud-btn:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
-}
-.hud-btn-primary {
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(40, 0, 60, 0.35);
-  background: linear-gradient(100deg, #ff3bbd, #7b5cff 52%, #22e1ff);
-  box-shadow:
-    var(--hud-lit),
-    var(--hud-ex-cyan),
-    0 18px 36px -14px rgba(255, 59, 189, 0.8),
-    0 0 46px -12px rgba(34, 225, 255, 0.7);
-}
-.hud-btn-primary::after {
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.24) 0 28%, transparent 28%);
-}
-.hud-btn-primary .icon {
-  color: #fff;
-}
-.hud-btn-primary:hover {
-  background: linear-gradient(100deg, #ff3bbd, #7b5cff 52%, #22e1ff);
-  filter: brightness(1.08);
-}
-.hud-btn-primary:active {
-  transform: translate(3px, 3px);
-  box-shadow:
-    var(--hud-lit),
-    1px 1px 0 #63ecff,
-    0 12px 30px -14px rgba(255, 59, 189, 0.8);
 }
 
 .hud-search {
@@ -1463,66 +1440,6 @@ body:has(.hud-library:not([hidden]), .hud-palette:not([hidden])) .hud-camera-hin
 .hud-library > .hud-search {
   margin: 12px 18px 4px;
 }
-.hud-library-topics {
-  min-height: 0;
-  overflow-y: auto;
-  padding: 4px 18px 20px;
-}
-.hud-library-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 10px;
-}
-.hud-lesson-card {
-  position: relative;
-  appearance: none;
-  border: none;
-  border-radius: 0;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 88px;
-  margin: 0 4px 4px 0;
-  padding: 14px 14px 12px;
-  text-align: left;
-  color: var(--hud-text);
-  font: inherit;
-  background: linear-gradient(132deg, rgba(255, 255, 255, 0.1) 0 40%, rgba(255, 255, 255, 0.04) 40%);
-  box-shadow: var(--hud-lit), var(--hud-ring), var(--hud-ex-glass);
-  transition:
-    transform 0.08s ease,
-    box-shadow 0.08s ease,
-    background 0.12s ease;
-}
-.hud-lesson-card:hover {
-  background: linear-gradient(132deg, rgba(255, 255, 255, 0.16) 0 40%, rgba(255, 255, 255, 0.07) 40%);
-  box-shadow: var(--hud-lit), var(--hud-ring), var(--hud-ex-magenta), 0 0 30px -8px rgba(255, 59, 189, 0.7);
-}
-.hud-lesson-card:active {
-  transform: translate(2px, 2px);
-  box-shadow: var(--hud-lit), var(--hud-ring), 1px 1px 0 rgba(255, 255, 255, 0.34);
-}
-.hud-lesson-card:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
-.hud-lesson-card-title {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.hud-lesson-card-meta {
-  margin-top: auto;
-  font-family: var(--hud-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--hud-dim);
-}
-.hud-lesson-card.is-done .hud-lesson-card-meta {
-  color: var(--hud-gold);
-}
-.hud-library-empty,
 .hud-palette-empty {
   margin: 8px 0;
   color: var(--hud-dim);
@@ -2053,6 +1970,13 @@ body[data-ui-hidden] .hud-narration {
 .hud-bar .hud-chapter-count {
   white-space: nowrap;
 }
+/* "12 / 21" beside the phone's other buttons. */
+@media (max-width: 480px) {
+  .hud-bar .hud-chapter-count {
+    font-size: 12px;
+    word-spacing: -6px;
+  }
+}
 body:not([data-context]) .hud-bar-group[data-for='explore'],
 body[data-context='explore'] .hud-bar-group[data-for='explore'],
 body[data-context='lesson'] .hud-bar-group[data-for='lesson'],
@@ -2177,83 +2101,307 @@ body[data-context='explore'] .hud-leave-btn {
   background: rgba(8, 10, 22, 0.6);
 }
 
-/* -------------------- start page -------------------- */
-/* Everything there is to start, in the middle of the scene: the grand tour on top, then the other
-   tours and the lessons, then exploring on one's own. */
-.hud-start {
-  --hud-slab-glow: rgba(255, 59, 189, 0.55);
-  top: 50%;
-  transform: translate(-50%, calc(-50% - 40px));
-  width: min(780px, calc(100vw - 32px));
-  max-height: calc(100vh - 150px);
+/* -------------------- start screen -------------------- */
+/* What the app opens with: the logo above the moving solar system, the way into the grand tour below
+   it. The scene stays free between them. */
+.hud-opening {
+  position: fixed;
+  inset: 0;
   z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(3vh, 14px) 20px max(4.5vh, 18px);
+  overflow-y: auto;
+  text-align: center;
+  font-family: var(--hud-font);
+  color: var(--hud-text);
 }
-.hud-start[hidden] {
+.hud-opening[hidden] {
   display: none;
 }
-.hud-start .hud-library-topics {
+.hud-opening-choices {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  gap: 8px;
+  width: 190px;
+}
+.hud-opening-choices .hud-segmented {
+  margin: 0;
+}
+.hud-opening-brand img {
+  display: block;
+  width: min(16vh, 140px);
+  height: auto;
+  margin: 0 auto;
+}
+.hud-opening-brand h1 {
+  margin: 0;
+  font-size: clamp(32px, 6vh, 56px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-shadow: 0 0 24px #03040a;
+}
+.hud-opening-brand b {
+  font-weight: 650;
+}
+.hud-opening-go {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: 16px;
+  align-items: center;
+  gap: 12px;
 }
-.hud-start-hero {
+.hud-opening-invitation {
+  max-width: 32em;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.4;
+  text-wrap: balance;
+  text-shadow: 0 1px 10px #03040a, 0 0 24px #03040a;
+}
+.hud-opening-main {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 34px;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 650;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(3, 4, 10, 0.55);
+  background: linear-gradient(100deg, #d92f9b, #6a48ee 52%, #0d86b8);
+  box-shadow: var(--hud-lit), 4px 4px 0 rgba(255, 255, 255, 0.24), 0 0 46px -6px rgba(123, 92, 255, 0.9);
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.12s ease;
+}
+.hud-opening-main:hover {
+  box-shadow: var(--hud-lit), 4px 4px 0 rgba(255, 255, 255, 0.4), 0 0 64px -4px rgba(255, 59, 189, 0.95);
+}
+.hud-opening-main:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--hud-lit), 1px 1px 0 rgba(255, 255, 255, 0.34);
+}
+.hud-opening-main .icon {
+  width: 20px;
+  height: 20px;
+}
+.hud-opening-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--hud-dim);
+  text-shadow: 0 1px 8px #03040a;
+}
+.hud-opening-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.hud-opening-way {
+  appearance: none;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--hud-text);
+  background: rgba(20, 26, 51, 0.78);
+}
+.hud-opening-way:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(40, 48, 92, 0.86);
+}
+:is(.hud-opening-main, .hud-opening-way, .hud-way, .hud-model):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+/* Nothing else is offered while it is open; the camera is the scene's own. */
+body[data-opening] :is(.hud-bar, .hud-dock, .hud-follow-chip, .hud-camera-hint, .hud-controls, .hud-touch-pad) {
+  display: none;
+}
+
+/* -------------------- menu -------------------- */
+/* Every tour and lesson, by subject: its model, and the ways into it in their colours. */
+.hud-menu {
+  --way-tour: #ffc94a;
+  --way-film: #ff7fce;
+  --way-lesson: #5fe0ff;
+  top: 50%;
+  transform: translate(-50%, calc(-50% - 36px));
+  width: min(1040px, calc(100vw - 32px));
+  max-height: calc(100vh - 130px);
+  z-index: 6;
+}
+body[data-opening] .hud-menu {
+  transform: translate(-50%, -50%);
+  max-height: calc(100vh - 48px);
+}
+.hud-menu[hidden] {
+  display: none;
+}
+.hud-menu-head {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 18px 10px;
+}
+.hud-menu-head img {
+  width: 54px;
+  height: 54px;
+}
+.hud-menu-title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.hud-menu-lead {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  color: var(--hud-dim);
+}
+.hud-menu-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 18px 18px;
+}
+.hud-theme {
+  display: grid;
+  grid-template-columns: 176px 1fr;
   gap: 18px;
   align-items: center;
-  padding: 16px 18px;
-  background: rgba(255, 255, 255, 0.05);
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.045);
   box-shadow: var(--hud-lit), var(--hud-ring);
 }
-.hud-start-hero-title {
-  margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 700;
+.hud-theme-model {
+  width: 100%;
+  height: auto;
 }
-.hud-start-text {
-  margin: 0 0 12px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--hud-dim);
+/* A subject by itself: its model large, its name already in the head. */
+.hud-menu[data-single] .hud-theme {
+  grid-template-columns: 1fr;
+  justify-items: stretch;
 }
-.hud-start-choices {
+.hud-menu[data-single] .hud-theme-model {
+  width: 260px;
+  margin: 0 auto;
+}
+.hud-menu[data-single] .hud-theme-title {
+  display: none;
+}
+.hud-theme-title {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 650;
+}
+.hud-ways {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
 }
-.hud-start-choices .hud-segmented {
-  margin: 0;
-}
-.hud-start-hero-go {
+.hud-way {
+  --way: var(--way-tour);
+  appearance: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+  padding: 10px 12px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top: 3px solid var(--way);
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: var(--hud-text);
+  background: rgba(255, 255, 255, 0.06);
 }
-.hud-start-hero-go .hud-btn {
-  margin: 0;
-  padding: 15px 16px;
-  font-size: 16px;
+.hud-way[data-kind='film'] {
+  --way: var(--way-film);
 }
-.hud-start-hint {
-  margin: 0;
-  font-family: var(--hud-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-align: center;
+.hud-way[data-kind='lesson'] {
+  --way: var(--way-lesson);
+}
+.hud-way:hover,
+.hud-model:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.hud-way-label {
+  font-weight: 650;
+  color: var(--way);
+}
+.hud-way-text {
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.hud-way-time {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 12.5px;
   color: var(--hud-dim);
 }
-.hud-start-heading {
-  margin: 10px 0 0;
+/* Where one left a lesson. */
+.hud-way-time.is-begun {
+  color: var(--hud-gold);
+}
+.hud-models {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.hud-models-label {
+  margin-right: 4px;
+  font-size: 13px;
+  color: var(--way-lesson);
+}
+.hud-model {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--hud-text);
+  background: rgba(255, 255, 255, 0.05);
+}
+.hud-model-picture {
+  width: 44px;
+  height: 46px;
+  object-fit: cover;
+}
+.hud-model-text {
+  display: flex;
+  flex-direction: column;
+}
+.hud-model .hud-way-time {
   padding: 0;
 }
-.hud-start .hud-search {
-  margin: 0;
+.hud-menu-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
-.hud-start-explore {
-  margin: 0 0 4px;
-}
-body:has(.hud-start:not([hidden])) :is(.hud-camera-hint, .hud-controls) {
+body:has(.hud-menu:not([hidden])) :is(.hud-camera-hint, .hud-controls) {
   display: none;
 }
 
@@ -2264,112 +2412,34 @@ body:has(.hud-start:not([hidden])) :is(.hud-camera-hint, .hud-controls) {
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .hud-start-hero {
+  .hud-menu {
+    transform: translate(-50%, calc(-50% - 30px));
+    max-height: calc(100vh - 110px);
+  }
+  .hud-theme,
+  .hud-ways {
     grid-template-columns: 1fr;
   }
-  .hud-start {
-    transform: translate(-50%, calc(-50% - 30px));
-    max-height: calc(100vh - 130px);
+  .hud-theme-model {
+    width: 132px;
+    margin: 0 auto -8px;
+  }
+  .hud-theme {
+    gap: 8px;
+  }
+  .hud-opening {
+    padding-top: 110px;
+  }
+  .hud-opening-choices {
+    top: 50px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    grid-template-columns: 1fr 1fr;
   }
   .hud-mission-timeline {
     min-width: 140px;
   }
-}
-
-/* A tour offered two ways on its card (Apollo 11: the tour and the film), each its own button. */
-.hud-tour-choice {
-  cursor: default;
-}
-.hud-tour-choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-top: auto;
-}
-.hud-tour-choice-btn {
-  appearance: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 0;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--hud-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.hud-tour-choice-btn:hover {
-  border-color: rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.12);
-}
-.hud-tour-choice-btn:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-.hud-tour-choice-label {
-  font-weight: 600;
-}
-
-/* The start page's layouts (More: Start page): outside the classic one, the tours and lessons are
-   laid out together in #library-topics, and the classic headings and tour list step aside. */
-#start-page:not([data-layout='classic']) .hud-start-classic {
-  display: none;
-}
-/* By subject: each mission's shelf with a coloured edge. */
-.hud-shelf-subjects {
-  padding-left: 12px;
-  border-left: 2px solid var(--hud-accent-learn);
-}
-/* The journey: one line of stages outwards, each step numbered, the next one to take marked. */
-.hud-shelf-journey {
-  position: relative;
-  padding-left: 22px;
-}
-.hud-shelf-journey::before {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 6px;
-  bottom: -14px;
-  width: 2px;
-  background: linear-gradient(var(--hud-gold), rgba(255, 207, 74, 0.15));
-}
-.hud-shelf-journey:last-child::before {
-  bottom: 0;
-}
-.hud-shelf-journey > .hud-group-title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 4px;
-  width: 12px;
-  height: 12px;
-  background: var(--hud-gold);
-  transform: rotate(45deg);
-}
-.hud-step {
-  align-self: flex-start;
-  font-family: var(--hud-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--hud-gold);
-}
-.hud-step-next {
-  position: absolute;
-  top: -9px;
-  right: 8px;
-  padding: 2px 6px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #0b0d18;
-  background: var(--hud-gold);
-}
-.hud-lesson-card.is-next {
-  box-shadow: var(--hud-lit), var(--hud-ring), var(--hud-ex-gold), 0 0 28px -8px rgba(255, 207, 74, 0.7);
 }
 
 /* "Explore further" at the end of a lesson or a tour: what is related, each a link into it. */
@@ -2420,18 +2490,6 @@ body:has(.hud-start:not([hidden])) :is(.hud-camera-hint, .hud-controls) {
   text-transform: uppercase;
   color: var(--hud-gold);
 }
-/* A tour leads its subject's shelf, twice as wide; Apollo 11's two ways need the room anywhere. */
-.hud-shelf-subjects .hud-lesson-card[data-entry^='tour:'],
-.hud-tour-choice {
-  grid-column: span 2;
-}
-.hud-tour-choice-btn .hud-lesson-card-meta {
-  font-family: inherit;
-  font-size: 12px;
-  line-height: 1.35;
-  letter-spacing: 0;
-}
-
 /* Each lesson's and tour's drawing (library/pictograms.ts): line work in the interface's stroke, a
    part picked out in gold - on its card, and small in the links at the end of a lesson or tour. */
 .hud-pict {
@@ -2455,10 +2513,6 @@ body:has(.hud-start:not([hidden])) :is(.hud-camera-hint, .hud-controls) {
 .hud-pict .a.f {
   fill: rgba(255, 207, 74, 0.35);
 }
-.hud-lesson-card:hover .hud-pict {
-  color: #fff;
-  filter: drop-shadow(0 0 6px rgba(255, 207, 74, 0.35));
-}
 .hud-pict-small {
   width: 20px;
   height: 20px;
@@ -2467,31 +2521,4 @@ body:has(.hud-start:not([hidden])) :is(.hud-camera-hint, .hud-controls) {
 }
 .hud-further-link {
   align-items: center;
-}
-
-/* Room to breathe: wider cards, wider gaps, more space between the shelves. */
-.hud-start .hud-library-cards {
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 16px;
-}
-.hud-start .hud-lesson-card {
-  gap: 10px;
-  min-height: 150px;
-  margin: 0 4px 4px 0;
-  padding: 18px 18px 16px;
-}
-.hud-start .hud-library-shelf {
-  margin-bottom: 18px;
-}
-.hud-start .hud-library-shelf .hud-group-title {
-  margin: 18px 0 14px;
-}
-.hud-start-heading {
-  margin-top: 22px;
-}
-/* The journey's step number sits in the card's corner, the drawing leads. */
-.hud-start .hud-step {
-  position: absolute;
-  top: 14px;
-  right: 16px;
 }

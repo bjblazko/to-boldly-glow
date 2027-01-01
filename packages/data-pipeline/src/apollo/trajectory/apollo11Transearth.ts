@@ -29,7 +29,6 @@ export const ENTRY_INTERFACE = {
 export const TRANSEARTH_MIDCOURSE = { get: 150 * 3600 + 29 * 60 + 57.4, altitude: 169087.2 * NMI, speed: 4075.0 * FT, deltaV: 4.8 * FT } // ABTN
 // After the transearth injection, Moon-relative (ABTN).
 export const TEI_CUTOFF = { get: 135 * 3600 + 26 * 60 + 13.69, altitude: 58.1 * NMI, speed: 8589.0 * FT, flightPath: 5.13 }
-export const TEI_IGNITION = 135 * 3600 + 23 * 60 + 42.28
 
 export function entryInterfaceState(): State {
   const jd = RANGE_ZERO_JD + ENTRY_INTERFACE.get / 86400

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openApp } from './support/appBoot'
+import { openOverview } from './support/appBoot'
 
 // The orbit camera's distance and pivot, as the app writes them on the canvas each frame.
 async function orbit(page: Page): Promise<{ radius: number; pivot: number[] }> {
@@ -8,7 +8,7 @@ async function orbit(page: Page): Promise<{ radius: number; pivot: number[] }> {
 }
 
 test('a mouse wheel zooms, and a right-drag moves the pivot', async ({ page }) => {
-  await openApp(page)
+  await openOverview(page)
   const start = await orbit(page)
   await page.mouse.move(640, 300)
   await page.mouse.wheel(0, -300)

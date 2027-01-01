@@ -64,6 +64,7 @@ fn vs(vert: VertexInput) -> VertexOutput {
   return out;
 }
 
+// After Dave Hoskins, "Hash without Sine" (MIT, shadertoy.com/view/4djSRW).
 fn hash21(p: vec2f) -> f32 {
   var q = fract(p * vec2f(0.1031, 0.1030));
   q += dot(q, q.yx + 33.33);

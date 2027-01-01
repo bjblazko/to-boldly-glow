@@ -8,6 +8,7 @@ import type { BodySharpener } from '../bodies/bodyRenderer'
 import type { ModelContext } from '../spacecraft/modelRenderer'
 import type { TourId } from '../tours/tourLibrary'
 import { VoyagerLabels } from '../learn/voyager/voyagerLabels'
+import type { StartStage } from '../start/startStage'
 import { requireElement } from './dom'
 import type { createExplorer } from './explorer'
 
@@ -51,13 +52,14 @@ export function createMissionTours(explorer: Explorer, gpu: { device: GPUDevice;
 export interface Tours {
   // `partIndex`: a stop or station to start at (a link into the tour).
   start: (tour: TourId, partIndex?: number | null) => void
-  // Ends whichever tour flies.
+  // Ends whichever tour flies, and the start screen.
   stopAll: () => void
 }
 
 // The narrated grand tour and the mission tours. Starting one ends the other, and a lesson.
-export function createTours(explorer: Explorer, { learnUi, missions }: { learnUi: LearnUi; missions: MissionTours }): Tours {
+export function createTours(explorer: Explorer, { learnUi, missions, stage }: { learnUi: LearnUi; missions: MissionTours; stage: StartStage }): Tours {
   const stopAll = () => {
+    stage.stop()
     explorer.camera.stopTour()
     missions.session.stop()
     missions.apollo11.stop()

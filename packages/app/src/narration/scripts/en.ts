@@ -39,7 +39,7 @@ export const en = {
       '465 degrees, hot enough to melt lead - hotter even than Mercury. Its thick carbon dioxide ' +
       'air traps the heat, and presses down 90 times harder than Earth’s, as if you were almost a ' +
       'kilometre under the sea. Venus also spins backwards, and so slowly that its day lasts longer than its year. ' +
-      'The landers that reached its surface survived for two hours at most.',
+      'The landers that reached its surface survived for about two hours at most.',
   },
   earth: {
     approach:

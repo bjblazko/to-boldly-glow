@@ -98,8 +98,8 @@
             "seconds": 17.04
           },
           "lessons/columbia/panels": {
-            "hash": "4ffd797fc75ff9a2",
-            "seconds": 18.0
+            "hash": "c69428f5debc8b45",
+            "seconds": 16.48
           },
           "lessons/columbia/seats": {
             "hash": "05a1bf9bc9e7a3e2",
@@ -116,6 +116,82 @@
           "lessons/columbia/whole": {
             "hash": "90f8375a10ea338d",
             "seconds": 19.76
+          },
+          "lessons/columbiaCabin/attitudeBall": {
+            "hash": "5b7d5dad708cc6e9",
+            "seconds": 14.32
+          },
+          "lessons/columbiaCabin/attitudeController": {
+            "hash": "c393417f62b1f536",
+            "seconds": 18.32
+          },
+          "lessons/columbiaCabin/cabinPressure": {
+            "hash": "518e0428d7b29940",
+            "seconds": 21.6
+          },
+          "lessons/columbiaCabin/computer": {
+            "hash": "e6d96b5af2d1c1cd",
+            "seconds": 21.76
+          },
+          "lessons/columbiaCabin/engine": {
+            "hash": "3ef029357d41aef7",
+            "seconds": 21.76
+          },
+          "lessons/columbiaCabin/entryMonitor": {
+            "hash": "3778fef878213316",
+            "seconds": 20.16
+          },
+          "lessons/columbiaCabin/forwardHatch": {
+            "hash": "f254e47202ea42a4",
+            "seconds": 20.8
+          },
+          "lessons/columbiaCabin/fuelCells": {
+            "hash": "a4e73597430aa59d",
+            "seconds": 18.24
+          },
+          "lessons/columbiaCabin/navigation": {
+            "hash": "578e58a612605c10",
+            "seconds": 22.4
+          },
+          "lessons/columbiaCabin/oxygen": {
+            "hash": "d84e59fd0794b47b",
+            "seconds": 23.52
+          },
+          "lessons/columbiaCabin/parachutes": {
+            "hash": "9db71f24f7c8616d",
+            "seconds": 19.6
+          },
+          "lessons/columbiaCabin/sideHatch": {
+            "hash": "453d99908cf7ecae",
+            "seconds": 19.36
+          },
+          "lessons/columbiaCabin/sleep": {
+            "hash": "f4993ad3c8c4b882",
+            "seconds": 19.44
+          },
+          "lessons/columbiaCabin/suitFlow": {
+            "hash": "0fa1743ca3c50308",
+            "seconds": 19.2
+          },
+          "lessons/columbiaCabin/toilet": {
+            "hash": "6e09ba2ba0e14b55",
+            "seconds": 29.68
+          },
+          "lessons/columbiaCabin/translationController": {
+            "hash": "862db958b464abd9",
+            "seconds": 21.68
+          },
+          "lessons/columbiaCabin/warningLights": {
+            "hash": "562c2209fff6865e",
+            "seconds": 16.32
+          },
+          "lessons/columbiaCabin/water": {
+            "hash": "a8079fc85d4094e6",
+            "seconds": 26.48
+          },
+          "lessons/columbiaCabin/welcome": {
+            "hash": "22ef27b31fa1e16c",
+            "seconds": 23.84
           },
           "lessons/eagle/ascent": {
             "hash": "22340f2e29a317f9",
@@ -148,6 +224,90 @@
           "lessons/eagle/whole": {
             "hash": "55dc9f0350fd62ee",
             "seconds": 21.12
+          },
+          "lessons/eagleCabin/abort": {
+            "hash": "a6340ebee08e727b",
+            "seconds": 23.36
+          },
+          "lessons/eagleCabin/air": {
+            "hash": "2c4006c7c51e348e",
+            "seconds": 20.0
+          },
+          "lessons/eagleCabin/attitudeBall": {
+            "hash": "63fba33c36fe1ddb",
+            "seconds": 19.04
+          },
+          "lessons/eagleCabin/attitudeController": {
+            "hash": "59e8f8f510ba62d4",
+            "seconds": 31.52
+          },
+          "lessons/eagleCabin/backpack": {
+            "hash": "69ad3a82ecfade6b",
+            "seconds": 18.32
+          },
+          "lessons/eagleCabin/breakers": {
+            "hash": "bdf5e6bf0c28f216",
+            "seconds": 25.76
+          },
+          "lessons/eagleCabin/computer": {
+            "hash": "9a3bb0224c72e1b0",
+            "seconds": 23.36
+          },
+          "lessons/eagleCabin/engine": {
+            "hash": "fc4fc832d37f2533",
+            "seconds": 19.36
+          },
+          "lessons/eagleCabin/forwardHatch": {
+            "hash": "c30ec60c2d039c32",
+            "seconds": 18.32
+          },
+          "lessons/eagleCabin/hoses": {
+            "hash": "3e22d3e05c03049b",
+            "seconds": 19.28
+          },
+          "lessons/eagleCabin/overheadHatch": {
+            "hash": "e06dcf905e7f3368",
+            "seconds": 18.88
+          },
+          "lessons/eagleCabin/oxygen": {
+            "hash": "c15e2914e1b59ada",
+            "seconds": 23.52
+          },
+          "lessons/eagleCabin/sleep": {
+            "hash": "74fa46923589f32f",
+            "seconds": 19.6
+          },
+          "lessons/eagleCabin/tapeMeter": {
+            "hash": "b119509e0a0bba49",
+            "seconds": 20.08
+          },
+          "lessons/eagleCabin/telescope": {
+            "hash": "a43c2ab5890506f3",
+            "seconds": 14.8
+          },
+          "lessons/eagleCabin/thrustController": {
+            "hash": "1716a381fc90f20f",
+            "seconds": 23.68
+          },
+          "lessons/eagleCabin/toilet": {
+            "hash": "297e88fe9f23fc41",
+            "seconds": 23.52
+          },
+          "lessons/eagleCabin/warningLights": {
+            "hash": "e42bd0f0d8271e8f",
+            "seconds": 21.12
+          },
+          "lessons/eagleCabin/water": {
+            "hash": "bba244718e38935e",
+            "seconds": 26.72
+          },
+          "lessons/eagleCabin/welcome": {
+            "hash": "8d90d7fd94083aa7",
+            "seconds": 21.68
+          },
+          "lessons/eagleCabin/windowScale": {
+            "hash": "2ea0e2d0c6019a59",
+            "seconds": 32.88
           },
           "lessons/launcher/arms": {
             "hash": "a4677c5e4d04fd6b",
@@ -222,8 +382,8 @@
             "seconds": 34.4
           },
           "lessons/planetSizes/lineup": {
-            "hash": "e6c4be81266727de",
-            "seconds": 43.2
+            "hash": "afd29c2f8b250383",
+            "seconds": 44.8
           },
           "lessons/planetSizes/order-day": {
             "hash": "78052c6e34532d7d",
@@ -346,8 +506,8 @@
             "seconds": 28.96
           },
           "lessons/solarEclipse/new-moon": {
-            "hash": "cc6ffddb17563cbd",
-            "seconds": 36.48
+            "hash": "646df13a62d6dc5b",
+            "seconds": 34.08
           },
           "lessons/solarEclipse/partial": {
             "hash": "a83cf4f6e2e4bdef",
@@ -594,8 +754,8 @@
             "seconds": 10.32
           },
           "tours/grand/venus-orbit": {
-            "hash": "d056838a9276b5ee",
-            "seconds": 28.88
+            "hash": "e3b9123f28f2d8bc",
+            "seconds": 30.56
           },
           "tours/voyager1/heliopause": {
             "hash": "564bd702c7256cbd",
@@ -756,8 +916,8 @@
             "seconds": 14.72
           },
           "lessons/columbia/panels": {
-            "hash": "d4d257f0a61d5b05",
-            "seconds": 16.72
+            "hash": "06c630727402fe5d",
+            "seconds": 14.88
           },
           "lessons/columbia/seats": {
             "hash": "c1ab5db12662b23e",
@@ -774,6 +934,82 @@
           "lessons/columbia/whole": {
             "hash": "1fe43e0f299bd80f",
             "seconds": 17.28
+          },
+          "lessons/columbiaCabin/attitudeBall": {
+            "hash": "98f2a0082fe99079",
+            "seconds": 14.16
+          },
+          "lessons/columbiaCabin/attitudeController": {
+            "hash": "8b8a7bd8e1ceb6b2",
+            "seconds": 19.6
+          },
+          "lessons/columbiaCabin/cabinPressure": {
+            "hash": "1b7a8bbd2e4a80ec",
+            "seconds": 23.52
+          },
+          "lessons/columbiaCabin/computer": {
+            "hash": "0e6c610324f4abec",
+            "seconds": 21.04
+          },
+          "lessons/columbiaCabin/engine": {
+            "hash": "7c8d0fc5be9a4a53",
+            "seconds": 19.04
+          },
+          "lessons/columbiaCabin/entryMonitor": {
+            "hash": "002a15e3aac268c7",
+            "seconds": 20.24
+          },
+          "lessons/columbiaCabin/forwardHatch": {
+            "hash": "14796a10ee0036a7",
+            "seconds": 17.04
+          },
+          "lessons/columbiaCabin/fuelCells": {
+            "hash": "c9f2b8110f57e714",
+            "seconds": 17.84
+          },
+          "lessons/columbiaCabin/navigation": {
+            "hash": "44f128f44734c79c",
+            "seconds": 23.2
+          },
+          "lessons/columbiaCabin/oxygen": {
+            "hash": "6381bf4533481771",
+            "seconds": 23.12
+          },
+          "lessons/columbiaCabin/parachutes": {
+            "hash": "68808a574e60e232",
+            "seconds": 20.4
+          },
+          "lessons/columbiaCabin/sideHatch": {
+            "hash": "e6a9617c4e85de91",
+            "seconds": 18.64
+          },
+          "lessons/columbiaCabin/sleep": {
+            "hash": "f64b63267774c5fe",
+            "seconds": 16.48
+          },
+          "lessons/columbiaCabin/suitFlow": {
+            "hash": "394a5361ccb3071d",
+            "seconds": 17.52
+          },
+          "lessons/columbiaCabin/toilet": {
+            "hash": "bbcc0b66ef9e500c",
+            "seconds": 28.8
+          },
+          "lessons/columbiaCabin/translationController": {
+            "hash": "ffe8cd0a14ba5822",
+            "seconds": 20.0
+          },
+          "lessons/columbiaCabin/warningLights": {
+            "hash": "b035b1a414c41d94",
+            "seconds": 15.76
+          },
+          "lessons/columbiaCabin/water": {
+            "hash": "5abc83760b43c487",
+            "seconds": 23.04
+          },
+          "lessons/columbiaCabin/welcome": {
+            "hash": "0af6f5d937831109",
+            "seconds": 22.64
           },
           "lessons/eagle/ascent": {
             "hash": "548b00a104dcf742",
@@ -806,6 +1042,90 @@
           "lessons/eagle/whole": {
             "hash": "75574d83aef36f89",
             "seconds": 16.96
+          },
+          "lessons/eagleCabin/abort": {
+            "hash": "9f08b45e69643ec3",
+            "seconds": 22.16
+          },
+          "lessons/eagleCabin/air": {
+            "hash": "cd06281fe53e21de",
+            "seconds": 17.76
+          },
+          "lessons/eagleCabin/attitudeBall": {
+            "hash": "8ba3d84b810466fb",
+            "seconds": 20.72
+          },
+          "lessons/eagleCabin/attitudeController": {
+            "hash": "d89ca226c995ea0f",
+            "seconds": 28.64
+          },
+          "lessons/eagleCabin/backpack": {
+            "hash": "091aa4b38243bfb8",
+            "seconds": 18.96
+          },
+          "lessons/eagleCabin/breakers": {
+            "hash": "88203dad1ee76fc0",
+            "seconds": 25.36
+          },
+          "lessons/eagleCabin/computer": {
+            "hash": "57082275d0b55d12",
+            "seconds": 23.92
+          },
+          "lessons/eagleCabin/engine": {
+            "hash": "a83df3e5b685d746",
+            "seconds": 18.08
+          },
+          "lessons/eagleCabin/forwardHatch": {
+            "hash": "eaa9383aeffd52e5",
+            "seconds": 19.04
+          },
+          "lessons/eagleCabin/hoses": {
+            "hash": "3ac36bd9126e1f4c",
+            "seconds": 19.04
+          },
+          "lessons/eagleCabin/overheadHatch": {
+            "hash": "3a069524fb2d78e2",
+            "seconds": 16.56
+          },
+          "lessons/eagleCabin/oxygen": {
+            "hash": "60c9efe2affebef8",
+            "seconds": 18.72
+          },
+          "lessons/eagleCabin/sleep": {
+            "hash": "a2c344e8663692ff",
+            "seconds": 19.28
+          },
+          "lessons/eagleCabin/tapeMeter": {
+            "hash": "dbfff74727bf2bbd",
+            "seconds": 22.24
+          },
+          "lessons/eagleCabin/telescope": {
+            "hash": "b168cbbfd173ba70",
+            "seconds": 15.52
+          },
+          "lessons/eagleCabin/thrustController": {
+            "hash": "05b1fea8070799ad",
+            "seconds": 21.36
+          },
+          "lessons/eagleCabin/toilet": {
+            "hash": "39a0fc712e848560",
+            "seconds": 23.28
+          },
+          "lessons/eagleCabin/warningLights": {
+            "hash": "653c0dd318f6ed60",
+            "seconds": 21.12
+          },
+          "lessons/eagleCabin/water": {
+            "hash": "7c4403495d10a639",
+            "seconds": 25.76
+          },
+          "lessons/eagleCabin/welcome": {
+            "hash": "641267ef8c289b12",
+            "seconds": 20.24
+          },
+          "lessons/eagleCabin/windowScale": {
+            "hash": "cd9cb5e5107f34fb",
+            "seconds": 29.84
           },
           "lessons/launcher/arms": {
             "hash": "7cdb50e701628f99",
@@ -880,8 +1200,8 @@
             "seconds": 30.0
           },
           "lessons/planetSizes/lineup": {
-            "hash": "f6887e228d3b840f",
-            "seconds": 39.76
+            "hash": "13e6d49b27a58cb2",
+            "seconds": 37.28
           },
           "lessons/planetSizes/order-day": {
             "hash": "e301e56405e205bf",
@@ -1004,8 +1324,8 @@
             "seconds": 25.6
           },
           "lessons/solarEclipse/new-moon": {
-            "hash": "a6526e15bedf9862",
-            "seconds": 35.36
+            "hash": "1a3d73b0d7d35807",
+            "seconds": 33.6
           },
           "lessons/solarEclipse/partial": {
             "hash": "3989e736a8be104f",
@@ -1252,8 +1572,8 @@
             "seconds": 10.72
           },
           "tours/grand/venus-orbit": {
-            "hash": "2e467a75e26b086d",
-            "seconds": 29.6
+            "hash": "4f25d906a86b55f7",
+            "seconds": 29.04
           },
           "tours/voyager1/heliopause": {
             "hash": "6f8775eff2cbac03",
@@ -1422,8 +1742,8 @@
             "seconds": 17.52
           },
           "lessons/columbia/panels": {
-            "hash": "61bd3b6f2bf0060b",
-            "seconds": 17.28
+            "hash": "e0e4fbdd2d7b4b8a",
+            "seconds": 16.8
           },
           "lessons/columbia/seats": {
             "hash": "81b44355e1927999",
@@ -1440,6 +1760,82 @@
           "lessons/columbia/whole": {
             "hash": "e35118e7d8110503",
             "seconds": 20.72
+          },
+          "lessons/columbiaCabin/attitudeBall": {
+            "hash": "27fac2f39715fb94",
+            "seconds": 13.92
+          },
+          "lessons/columbiaCabin/attitudeController": {
+            "hash": "19d552f7ba944ab9",
+            "seconds": 21.68
+          },
+          "lessons/columbiaCabin/cabinPressure": {
+            "hash": "7111a9dd42609371",
+            "seconds": 22.64
+          },
+          "lessons/columbiaCabin/computer": {
+            "hash": "532ea43aba7e8e09",
+            "seconds": 22.32
+          },
+          "lessons/columbiaCabin/engine": {
+            "hash": "53b371a990f41f27",
+            "seconds": 23.92
+          },
+          "lessons/columbiaCabin/entryMonitor": {
+            "hash": "945059fef3e4864a",
+            "seconds": 20.96
+          },
+          "lessons/columbiaCabin/forwardHatch": {
+            "hash": "c5310321ccec2b60",
+            "seconds": 21.92
+          },
+          "lessons/columbiaCabin/fuelCells": {
+            "hash": "2074e06a89ac919c",
+            "seconds": 20.4
+          },
+          "lessons/columbiaCabin/navigation": {
+            "hash": "6d9bcff641dd0265",
+            "seconds": 23.44
+          },
+          "lessons/columbiaCabin/oxygen": {
+            "hash": "67a6aa8b7d34081c",
+            "seconds": 25.84
+          },
+          "lessons/columbiaCabin/parachutes": {
+            "hash": "793ca7695b74161a",
+            "seconds": 23.84
+          },
+          "lessons/columbiaCabin/sideHatch": {
+            "hash": "594a0b39db566fee",
+            "seconds": 21.04
+          },
+          "lessons/columbiaCabin/sleep": {
+            "hash": "b5b6ae1ada3dada0",
+            "seconds": 19.84
+          },
+          "lessons/columbiaCabin/suitFlow": {
+            "hash": "264e4f9c1972ddd8",
+            "seconds": 20.56
+          },
+          "lessons/columbiaCabin/toilet": {
+            "hash": "7db01d1ea5a26aad",
+            "seconds": 32.56
+          },
+          "lessons/columbiaCabin/translationController": {
+            "hash": "4595ca6a0919447e",
+            "seconds": 22.64
+          },
+          "lessons/columbiaCabin/warningLights": {
+            "hash": "66e46bda353f2d32",
+            "seconds": 18.0
+          },
+          "lessons/columbiaCabin/water": {
+            "hash": "36dca9779a95fe53",
+            "seconds": 26.4
+          },
+          "lessons/columbiaCabin/welcome": {
+            "hash": "b89f7e6eb095c5bb",
+            "seconds": 25.76
           },
           "lessons/eagle/ascent": {
             "hash": "f8bae08dbddd9cb2",
@@ -1472,6 +1868,90 @@
           "lessons/eagle/whole": {
             "hash": "6de084de9d9d1c39",
             "seconds": 21.76
+          },
+          "lessons/eagleCabin/abort": {
+            "hash": "7266fb62f8366524",
+            "seconds": 25.44
+          },
+          "lessons/eagleCabin/air": {
+            "hash": "2b3513c95fd43d91",
+            "seconds": 20.0
+          },
+          "lessons/eagleCabin/attitudeBall": {
+            "hash": "635d0fe899b976b7",
+            "seconds": 20.96
+          },
+          "lessons/eagleCabin/attitudeController": {
+            "hash": "6b156a3bb7d5c60a",
+            "seconds": 32.08
+          },
+          "lessons/eagleCabin/backpack": {
+            "hash": "32958aa851f7016d",
+            "seconds": 21.36
+          },
+          "lessons/eagleCabin/breakers": {
+            "hash": "17b7643f479fe344",
+            "seconds": 28.08
+          },
+          "lessons/eagleCabin/computer": {
+            "hash": "bfec1586d2fd7dd9",
+            "seconds": 24.56
+          },
+          "lessons/eagleCabin/engine": {
+            "hash": "2ed18f1cbace128e",
+            "seconds": 22.0
+          },
+          "lessons/eagleCabin/forwardHatch": {
+            "hash": "945d4ce52ebe954e",
+            "seconds": 18.8
+          },
+          "lessons/eagleCabin/hoses": {
+            "hash": "26a1651ac4412666",
+            "seconds": 21.12
+          },
+          "lessons/eagleCabin/overheadHatch": {
+            "hash": "63dbacebf9296da9",
+            "seconds": 20.56
+          },
+          "lessons/eagleCabin/oxygen": {
+            "hash": "436f5aee5b7ecf8f",
+            "seconds": 23.36
+          },
+          "lessons/eagleCabin/sleep": {
+            "hash": "94d9aa78c78e9725",
+            "seconds": 22.4
+          },
+          "lessons/eagleCabin/tapeMeter": {
+            "hash": "a73c897dfcda31ae",
+            "seconds": 23.2
+          },
+          "lessons/eagleCabin/telescope": {
+            "hash": "4be9d75a5b5c332f",
+            "seconds": 16.0
+          },
+          "lessons/eagleCabin/thrustController": {
+            "hash": "2b2e7756eb9969cf",
+            "seconds": 21.68
+          },
+          "lessons/eagleCabin/toilet": {
+            "hash": "057e18466cab1910",
+            "seconds": 26.08
+          },
+          "lessons/eagleCabin/warningLights": {
+            "hash": "da691a87c2b83cb2",
+            "seconds": 23.52
+          },
+          "lessons/eagleCabin/water": {
+            "hash": "80748ef7bfc98327",
+            "seconds": 29.6
+          },
+          "lessons/eagleCabin/welcome": {
+            "hash": "f5ff63075610bf26",
+            "seconds": 21.28
+          },
+          "lessons/eagleCabin/windowScale": {
+            "hash": "a2b3a75b8ecbd942",
+            "seconds": 33.36
           },
           "lessons/launcher/arms": {
             "hash": "193d13a969108184",
@@ -1546,8 +2026,8 @@
             "seconds": 34.96
           },
           "lessons/planetSizes/lineup": {
-            "hash": "06bba9e8755b98bf",
-            "seconds": 44.08
+            "hash": "c235036d21d74904",
+            "seconds": 43.52
           },
           "lessons/planetSizes/order-day": {
             "hash": "94b27e6740b72517",
@@ -1670,8 +2150,8 @@
             "seconds": 28.32
           },
           "lessons/solarEclipse/new-moon": {
-            "hash": "39a028e5ad532efd",
-            "seconds": 41.6
+            "hash": "b16dedb07a377476",
+            "seconds": 36.0
           },
           "lessons/solarEclipse/partial": {
             "hash": "ec03b55e0a212dde",
@@ -1918,8 +2398,8 @@
             "seconds": 11.36
           },
           "tours/grand/venus-orbit": {
-            "hash": "30615663286c4563",
-            "seconds": 31.28
+            "hash": "34e25b2ede8bb4e1",
+            "seconds": 31.12
           },
           "tours/voyager1/heliopause": {
             "hash": "7d0f9a010d495256",
@@ -2080,8 +2560,8 @@
             "seconds": 15.84
           },
           "lessons/columbia/panels": {
-            "hash": "1577f368c4d8bc44",
-            "seconds": 16.8
+            "hash": "798a0eeb2c7d8f57",
+            "seconds": 16.88
           },
           "lessons/columbia/seats": {
             "hash": "8059dbbec99fa34f",
@@ -2098,6 +2578,82 @@
           "lessons/columbia/whole": {
             "hash": "2c8eaf85677e62bf",
             "seconds": 17.92
+          },
+          "lessons/columbiaCabin/attitudeBall": {
+            "hash": "8b07d0031207bc99",
+            "seconds": 14.24
+          },
+          "lessons/columbiaCabin/attitudeController": {
+            "hash": "f5fbfe02091d2c98",
+            "seconds": 19.36
+          },
+          "lessons/columbiaCabin/cabinPressure": {
+            "hash": "f13a491036176232",
+            "seconds": 19.36
+          },
+          "lessons/columbiaCabin/computer": {
+            "hash": "e2cec0ed5fa52257",
+            "seconds": 19.76
+          },
+          "lessons/columbiaCabin/engine": {
+            "hash": "0b2d7fd48da28a0d",
+            "seconds": 19.2
+          },
+          "lessons/columbiaCabin/entryMonitor": {
+            "hash": "258bb065aca108a4",
+            "seconds": 20.64
+          },
+          "lessons/columbiaCabin/forwardHatch": {
+            "hash": "a12c88dccd6c4075",
+            "seconds": 21.68
+          },
+          "lessons/columbiaCabin/fuelCells": {
+            "hash": "0bea7a6142ab4124",
+            "seconds": 18.4
+          },
+          "lessons/columbiaCabin/navigation": {
+            "hash": "fa6c0e52bb611d9c",
+            "seconds": 22.0
+          },
+          "lessons/columbiaCabin/oxygen": {
+            "hash": "9a4a2168404ca559",
+            "seconds": 23.76
+          },
+          "lessons/columbiaCabin/parachutes": {
+            "hash": "5171f1c83689116d",
+            "seconds": 20.4
+          },
+          "lessons/columbiaCabin/sideHatch": {
+            "hash": "ac4fdff097a46dbc",
+            "seconds": 17.28
+          },
+          "lessons/columbiaCabin/sleep": {
+            "hash": "8ce39dd30285a859",
+            "seconds": 16.88
+          },
+          "lessons/columbiaCabin/suitFlow": {
+            "hash": "1287a3aa39ab36f1",
+            "seconds": 17.68
+          },
+          "lessons/columbiaCabin/toilet": {
+            "hash": "56f6437982f9cc56",
+            "seconds": 29.12
+          },
+          "lessons/columbiaCabin/translationController": {
+            "hash": "002e2696a114fa5f",
+            "seconds": 20.32
+          },
+          "lessons/columbiaCabin/warningLights": {
+            "hash": "8e43bba8ba5474f7",
+            "seconds": 14.4
+          },
+          "lessons/columbiaCabin/water": {
+            "hash": "641fe26d47aca2cd",
+            "seconds": 22.56
+          },
+          "lessons/columbiaCabin/welcome": {
+            "hash": "2b8cb625a7f69f49",
+            "seconds": 21.28
           },
           "lessons/eagle/ascent": {
             "hash": "c1ea4e3b1edbe93b",
@@ -2130,6 +2686,90 @@
           "lessons/eagle/whole": {
             "hash": "ab347a4c8652487b",
             "seconds": 19.36
+          },
+          "lessons/eagleCabin/abort": {
+            "hash": "8965321132eb6c55",
+            "seconds": 19.2
+          },
+          "lessons/eagleCabin/air": {
+            "hash": "9e487e0ef74546d9",
+            "seconds": 19.2
+          },
+          "lessons/eagleCabin/attitudeBall": {
+            "hash": "fedf629e51223557",
+            "seconds": 20.0
+          },
+          "lessons/eagleCabin/attitudeController": {
+            "hash": "f5a2ea8db82b9a43",
+            "seconds": 25.44
+          },
+          "lessons/eagleCabin/backpack": {
+            "hash": "429bed5e48d5ba4f",
+            "seconds": 19.36
+          },
+          "lessons/eagleCabin/breakers": {
+            "hash": "6b021ff82fcd87c8",
+            "seconds": 24.08
+          },
+          "lessons/eagleCabin/computer": {
+            "hash": "0fdae81c7a5e2192",
+            "seconds": 22.64
+          },
+          "lessons/eagleCabin/engine": {
+            "hash": "b03dc1842208a9ea",
+            "seconds": 19.12
+          },
+          "lessons/eagleCabin/forwardHatch": {
+            "hash": "d0bb5ad0d1c5bdaf",
+            "seconds": 18.64
+          },
+          "lessons/eagleCabin/hoses": {
+            "hash": "d566ae7a485fa002",
+            "seconds": 17.2
+          },
+          "lessons/eagleCabin/overheadHatch": {
+            "hash": "eded2ffe414de3cc",
+            "seconds": 16.72
+          },
+          "lessons/eagleCabin/oxygen": {
+            "hash": "de41c90eb3f90325",
+            "seconds": 20.16
+          },
+          "lessons/eagleCabin/sleep": {
+            "hash": "3142146c159b8004",
+            "seconds": 18.08
+          },
+          "lessons/eagleCabin/tapeMeter": {
+            "hash": "ea989d1f6da70a27",
+            "seconds": 19.76
+          },
+          "lessons/eagleCabin/telescope": {
+            "hash": "1ad1ab0bcab1cc76",
+            "seconds": 15.36
+          },
+          "lessons/eagleCabin/thrustController": {
+            "hash": "4a36552a9b05c11c",
+            "seconds": 21.68
+          },
+          "lessons/eagleCabin/toilet": {
+            "hash": "cf13f35c04f42624",
+            "seconds": 24.16
+          },
+          "lessons/eagleCabin/warningLights": {
+            "hash": "a86af1441019c677",
+            "seconds": 22.08
+          },
+          "lessons/eagleCabin/water": {
+            "hash": "07f4140b7db4fa23",
+            "seconds": 29.04
+          },
+          "lessons/eagleCabin/welcome": {
+            "hash": "c863f2baf91b19cb",
+            "seconds": 19.92
+          },
+          "lessons/eagleCabin/windowScale": {
+            "hash": "3876ba8e34114ffb",
+            "seconds": 31.28
           },
           "lessons/launcher/arms": {
             "hash": "bc879bc09b8c4f0c",
@@ -2204,8 +2844,8 @@
             "seconds": 33.36
           },
           "lessons/planetSizes/lineup": {
-            "hash": "1ec0572cdb369402",
-            "seconds": 36.88
+            "hash": "0418f16413d0864a",
+            "seconds": 36.08
           },
           "lessons/planetSizes/order-day": {
             "hash": "e7a68365c00cbf95",
@@ -2328,8 +2968,8 @@
             "seconds": 25.2
           },
           "lessons/solarEclipse/new-moon": {
-            "hash": "ef4679726b02e117",
-            "seconds": 35.6
+            "hash": "d569678878f9545e",
+            "seconds": 34.64
           },
           "lessons/solarEclipse/partial": {
             "hash": "97e3e2ddc08172cd",
@@ -2576,8 +3216,8 @@
             "seconds": 10.56
           },
           "tours/grand/venus-orbit": {
-            "hash": "d9f9ef7540d84ed1",
-            "seconds": 29.68
+            "hash": "69a493c29811af24",
+            "seconds": 28.4
           },
           "tours/voyager1/heliopause": {
             "hash": "b427563977e763b0",

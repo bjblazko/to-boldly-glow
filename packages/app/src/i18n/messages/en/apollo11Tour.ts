@@ -50,7 +50,7 @@ export const apollo11Tour = {
       facts: [
         { label: 'First stage off', value: '2 min 42 s, 66 km up' },
         { label: 'Second stage off', value: '9 min 08 s, 187 km up' },
-        { label: 'In orbit', value: '11 min 39 s, 7.8 km/s' },
+        { label: 'In orbit', value: '11 min 49 s, 7.8 km/s' },
       ],
     },
     earthOrbit: {

@@ -28,6 +28,12 @@ export interface MoonDefinition {
    */
   siderealOrbitPeriodDays: number
   /**
+   * Where on its orbit it was at J2000, degrees (0 if not given: then its place on the orbit is not
+   * the real one). For the Moon its mean longitude from the vernal equinox, so that its phase is right
+   * to about half a day (its orbit is drawn as a circle). Source: Meeus, Astronomical Algorithms, ch. 47.
+   */
+  orbitAngleAtEpochDegrees?: number
+  /**
    * Real orbital inclination, degrees, relative to the parent's equatorial plane (the Laplace
    * plane, for the regular moons) - EXCEPT for the Moon, whose real orbital plane precesses
    * relative to the ECLIPTIC rather than Earth's equator (see
@@ -77,6 +83,7 @@ export const MOONS: MoonDefinition[] = [
     orbitDistanceKm: 384_400,
     compactOrbitVisualRadius: 1.7,
     siderealOrbitPeriodDays: 27.321661,
+    orbitAngleAtEpochDegrees: 218.316,
     orbitInclinationToParentEquatorDegrees: 5.145, // to the ecliptic, not Earth's equator - see field doc
     orbitAscendingNodeDegrees: 0,
     textureUrl: 'textures/moon.jpg',

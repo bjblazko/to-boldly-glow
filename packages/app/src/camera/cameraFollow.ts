@@ -117,6 +117,10 @@ export class CameraFollowController {
     this.flyToDurationSeconds = options.flyToDurationSeconds ?? 1.5
   }
 
+  get followed(): SolarSystemEntity | null {
+    return this.followedEntity
+  }
+
   get followedEntityId(): string | null {
     return this.followedEntity?.id ?? null
   }
@@ -136,6 +140,17 @@ export class CameraFollowController {
     this.followedEntity = entity
     this.flyTo = { from, to: { target, radius, azimuth, elevation: from.elevation, upAxis }, elapsedSeconds: 0, durationSeconds: this.flyToDurationSeconds }
     this.lastFramingRadius = radius
+  }
+
+  // Ends the flight there at once.
+  arrive(): void {
+    if (this.flyTo) applyInterpolatedPose(this.orbitCamera, this.flyTo, 1)
+    this.flyTo = null
+  }
+
+  // Follows the entity again from where the camera is (put back after a lesson).
+  resume(entity: SolarSystemEntity): void {
+    this.followedEntity = entity
   }
 
   stopFollowing(): void {

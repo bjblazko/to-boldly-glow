@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
+<linearGradient id="abg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141a3c"/><stop offset="1" stop-color="#05060f"/></linearGradient>
+<linearGradient id="aedge" gradientUnits="userSpaceOnUse" x1="70" y1="380" x2="440" y2="130"><stop offset="0" stop-color="#5eead4"/><stop offset=".35" stop-color="#7dd3fc"/><stop offset=".68" stop-color="#a78bfa"/><stop offset="1" stop-color="#f0abfc"/></linearGradient>
+<radialGradient id="aglow"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#e0f2fe" stop-opacity=".85"/><stop offset=".5" stop-color="#7dd3fc" stop-opacity=".28"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/></radialGradient>
+<radialGradient id="awarm"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffe9c2" stop-opacity=".9"/><stop offset=".6" stop-color="#f0abfc" stop-opacity=".25"/><stop offset="1" stop-color="#f0abfc" stop-opacity="0"/></radialGradient>
+<clipPath id="atile"><rect width="512" height="512" rx="116"/></clipPath></defs><g clip-path="url(#atile)"><rect width="512" height="512" fill="url(#abg)"/><circle cx="214" cy="560" r="372" fill="#7dd3fc" opacity=".07"/><circle cx="214" cy="560" r="354" fill="#7dd3fc" opacity=".12"/>
+<circle cx="214" cy="560" r="338" fill="url(#aedge)"/><circle cx="200" cy="592" r="338" fill="#080b1f"/>
+<circle cx="351.5" cy="251.2" r="150" fill="url(#aglow)"/><path d="M473.5 251.2L364.2 263.9L351.5 373.2L338.7 263.9L229.5 251.2L338.7 238.5L351.5 129.2L364.2 238.5Z" fill="#fff"/></g></svg>

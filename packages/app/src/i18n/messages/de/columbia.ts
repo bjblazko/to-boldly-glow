@@ -46,8 +46,8 @@ export const columbia: Messages['lessons']['columbia'] = {
       title: 'Die Hauptinstrumententafel',
       text:
         'Über den Liegen wölbt sich die Hauptinstrumententafel: Schalter, Anzeigen und Warnlampen für jedes ' +
-        'System an Bord und die Tastatur des Steuercomputers. Links saß der Kommandant, in der Mitte der ' +
-        'Pilot des Kommandomoduls, rechts der Pilot der Mondfähre.',
+        'System an Bord und die Tastatur des Steuercomputers. Beim Start lag links ' +
+        'Armstrong, in der Mitte Aldrin, rechts Collins.',
     },
     seats: {
       title: 'Drei Liegen',

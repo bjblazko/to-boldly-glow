@@ -47,7 +47,7 @@ export const apollo11Tour: typeof English = {
       facts: [
         { label: 'Erste Stufe aus', value: '2 min 42 s, 66 km hoch' },
         { label: 'Zweite Stufe aus', value: '9 min 08 s, 187 km hoch' },
-        { label: 'Im Orbit', value: '11 min 39 s, 7,8 km/s' },
+        { label: 'Im Orbit', value: '11 min 49 s, 7,8 km/s' },
       ],
     },
     earthOrbit: {

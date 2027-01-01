@@ -6,6 +6,7 @@ import { defineConfig } from '@playwright/test'
 // a GPU (npm run test:e2e). A single test elsewhere carries the tag @gpu instead.
 const GPU_SPECS = [
   'apollo11Tour.spec.ts',
+  'cabinTours.spec.ts',
   'columbiaLesson.spec.ts',
   'coronaAndNightSide.spec.ts',
   'eagleLesson.spec.ts',

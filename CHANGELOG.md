@@ -7,6 +7,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0-beta.3] - 2027-01-01
+
+### Added
+
+- To Boldly Glow VR, a first test version as an app of its own for the Pico Neo 3 (Link): the tours, lessons and
+  the Apollo 11 film as places to be in - above Earth, at the planets, on pad 39A, in Eagle, on the Moon
+  (`packages/vr`; released separately).
+- A start screen: the logo above the solar system, seen obliquely from above with its orbits and names,
+  its planets on their way at twelve days a second - and one button into the grand tour. It opens every
+  time (not for links into a lesson or tour, nor with `?tour=off`).
+- A new logo: a total eclipse whose corona glows in the app's colors.
+- Guided tours on board Eagle and Columbia, on the web and in the VR app: 20 and 18 stops, each control or
+  piece of equipment framed and explained - the hand controllers, abort buttons, computer, engine switches
+  and breakers, oxygen, water, food, toilet and sleeping places, and why the landing scale is on both panes
+  of Eagle's window. In English and German, read aloud by Lyra and Orion.
+- `?scale=compact` opens with the whole Solar System at the compact scale.
+
+### Changed
+
+- The menu (the bar's Start) is laid out by subject, each with its 3D model and the ways to experience
+  it, told apart by name, color and a sentence: guided tour, film, lesson. The three layouts of the start
+  page, their switch in More and the lessons' own search box are gone; Search in the bar finds lessons.
+- Exploring starts beside Earth at true scale and in real time, no longer in the compact view.
+- The grand tour flies at true scale and in real time (it ran an hour a second, at either scale); it takes
+  about 13 minutes, and now says so.
+- The grand tour shows the planets without orbit paths and names; both can be switched on in Display on the
+  way, and come back after it as they were. In the VR app the moons' names are off there, too (Settings).
+- "Experience Apollo 11" on the start screen shows Apollo 11 alone - its tour, film and lesson large, the
+  craft below - instead of the whole menu.
+- After a lesson or a mission tour the camera follows the body it followed before.
+
+### Fixed
+
+- The Moon stands where it really is on its orbit, so its phase is right for the date to about half a day
+  (it was some 140 degrees off), on the web and in the VR app.
+- Earth's day and night lie where they really are: the globe was turned about an hour too far, in the
+  Apollo 11 tour about 5 degrees of longitude.
+- The time controls show the rate and the pause as they are after a tour or coming back to Earth has
+  set the clock.
+- The narrator no longer stays silent after skipping on quickly, or after a link straight to a stop of the
+  Apollo 11 tour.
+- Facts: the planets' spacing in light-minutes to light-hours; Titan's air pressure (not its density) 1.5
+  times Earth's; Apollo 11's powered descent 12 min 36 s and orbit after 11 min 49 s; who lay where in
+  Columbia at the launch; new moon every 29.5 days (an orbit takes 27.3); about two hours for the
+  longest-lived lander on Venus. The narrators say the corrected texts.
+- Grand tour: skipping to the next stop while the ship was speeding off elsewhere could send it round its
+  target in a wide arc, never arriving (at true scale). It now goes no faster than it can curve.
+- "Licenses and thanks" names Dave Hoskins' "Hash without Sine" (MIT), which the shaders of the Sun, the
+  aurora and the launch's clouds follow, and links its license text.
+
 ## [0.10.0-beta.2] - 2026-12-26
 
 ### Fixed
@@ -763,7 +813,8 @@ background music, and a download that runs from the disk without a web server.
   across all workspace packages, including a critical arbitrary-file-read alert in vitest's UI
   server. All dev-only tooling, never shipped to users.
 
-[Unreleased]: https://github.com/bjblazko/to-boldly-glow/compare/v0.10.0-beta.2...HEAD
+[Unreleased]: https://github.com/bjblazko/to-boldly-glow/compare/v0.10.0-beta.3...HEAD
+[0.10.0-beta.3]: https://github.com/bjblazko/to-boldly-glow/compare/v0.10.0-beta.2...v0.10.0-beta.3
 [0.10.0-beta.2]: https://github.com/bjblazko/to-boldly-glow/compare/v0.10.0-beta.1...v0.10.0-beta.2
 [0.10.0-beta.1]: https://github.com/bjblazko/to-boldly-glow/compare/v0.9.0...v0.10.0-beta.1
 [0.9.0]: https://github.com/bjblazko/to-boldly-glow/compare/v0.8.0...v0.9.0

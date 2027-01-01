@@ -3,6 +3,7 @@ import { createWriteStream, existsSync, mkdirSync, renameSync, writeFileSync } f
 import { basename, dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
+import type { ReadableStream } from 'node:stream/web'
 import { fileURLToPath } from 'node:url'
 import { APOLLO11_CLIPS, type OriginalClip } from './apollo/originalAudio'
 
@@ -26,7 +27,7 @@ async function cached(url: string): Promise<string> {
   mkdirSync(directory, { recursive: true })
   const response = await fetch(url)
   if (!response.ok || !response.body) throw new Error(`${url}: ${response.status}`)
-  await pipeline(Readable.fromWeb(response.body), createWriteStream(`${file}.part`))
+  await pipeline(Readable.fromWeb(response.body as ReadableStream), createWriteStream(`${file}.part`))
   renameSync(`${file}.part`, file)
   return file
 }

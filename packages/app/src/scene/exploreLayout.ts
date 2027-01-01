@@ -44,8 +44,13 @@ export function realOrientation(definition: BodyDefinition, ephemeris: Ephemeris
   return {
     poleDirection,
     tilt: axisAlignmentRotation(poleDirection),
-    spinRadians: rotationAngleRadians(ephemeris.daysSinceEpoch, definition.siderealRotationHours),
+    spinRadians: spinAtEpoch(definition) + rotationAngleRadians(ephemeris.daysSinceEpoch, definition.siderealRotationHours),
   }
+}
+
+// The sphere's mesh has its prime meridian on -Y, 90 degrees short of the equinox (+X).
+function spinAtEpoch({ primeMeridianAtEpochDegrees: meridian }: BodyDefinition): number {
+  return meridian === undefined ? 0 : ((meridian + 90) * Math.PI) / 180
 }
 
 function moonPoses(planets: PlanetPose[], ephemeris: Ephemeris, scaleBlend: number): MoonPose[] {
