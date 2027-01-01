@@ -46,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Apollo 11 tour about 5 degrees of longitude.
 - The time controls show the rate and the pause as they are after a tour or coming back to Earth has
   set the clock.
+- The narrator no longer stays silent after skipping on quickly, or after a link straight to a stop of the
+  Apollo 11 tour.
 - Facts: the planets' spacing in light-minutes to light-hours; Titan's air pressure (not its density) 1.5
   times Earth's; Apollo 11's powered descent 12 min 36 s and orbit after 11 min 49 s; who lay where in
   Columbia at the launch; new moon every 29.5 days (an orbit takes 27.3); about two hours for the
